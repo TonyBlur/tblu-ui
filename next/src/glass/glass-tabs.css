@@ -1,0 +1,54 @@
+/* Shared by the React studio and DOM applications. The shader samples these same colors and corners. */
+.tblu-glass-tabs {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  inline-size: fit-content;
+  padding: 4px;
+  border-radius: var(--tblu-tabs-radius, 999px);
+  background-color: rgb(0 0 0 / .05);
+  color: #202124;
+  vertical-align: middle;
+}
+:where([data-theme=dark]) .tblu-glass-tabs { background-color: rgb(255 255 255 / .08); color: white; }
+.tblu-glass-tabs__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-inline-size: 34px;
+  block-size: 34px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--tblu-tabs-radius, 999px);
+  background: transparent;
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .8125rem;
+  line-height: 1.25;
+  color: #67676e;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: color .2s;
+}
+.tblu-glass-tabs[data-size=sm] .tblu-glass-tabs__item { block-size: 28px; font-size: .75rem; }
+.tblu-glass-tabs[data-size=lg] .tblu-glass-tabs__item { block-size: 40px; padding-inline: 16px; font-size: .875rem; }
+:where([data-theme=dark]) .tblu-glass-tabs__item { color: #aaaab0; }
+.tblu-glass-tabs__item:hover { color: inherit; }
+.tblu-glass-tabs__item[aria-checked=true] { color: var(--tblu-accent, var(--tblu-color-accent-ink, #185fc3)); }
+.tblu-glass-tabs__item:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
+.tblu-glass-tabs__highlight { position: absolute; inset: 0; border-radius: inherit; background-color: color-mix(in srgb, var(--tblu-accent, #185fc3) 20%, var(--tblu-panel, #fff)); pointer-events: none; }
+:where([data-theme=dark]) .tblu-glass-tabs__highlight { background-color: color-mix(in srgb, var(--tblu-accent, #98c9ff) 24%, var(--tblu-panel, #242635)); }
+.tblu-glass-tabs[data-glass-moving] .tblu-glass-tabs__highlight { opacity: 0; }
+.tblu-glass-tabs[data-glass-moving] .tblu-glass-tabs__item { transition: none; }
+.tblu-glass-tabs[data-glass-traveling] .tblu-glass-tabs__item[aria-checked=true] { color: #67676e; }
+:where([data-theme=dark]) .tblu-glass-tabs[data-glass-traveling] .tblu-glass-tabs__item[aria-checked=true] { color: #aaaab0; }
+.tblu-glass-tabs__icon, .tblu-glass-tabs__label { position: relative; z-index: 20; }
+.tblu-glass-tabs__icon { display: flex; }
+.tblu-glass-tabs__item svg { inline-size: 16px; block-size: 16px; flex: none; }
+@media (prefers-reduced-motion: reduce) { .tblu-glass-tabs__item { transition: none; } }

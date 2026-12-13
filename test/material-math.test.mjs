@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bevelProfile, fillBevelPixels, fillSurfacePixels, geometryKey, isSelectedSurface, normalizeRadii } from '../src/material-math.mjs';
+import { bevelProfile, fillBevelPixels, fillSurfacePixels, geometryKey, isSelectedSurface, normalizeRadii } from '../next/src/dom/material-math.mjs';
 
 // Frozen reference protects the visible bevel, including fractional/downsampled maps.
 function reference(columns, rows, width, height, radius, ratio) {
@@ -52,6 +52,19 @@ test('mixed corner geometry keeps square corners undistorted and elliptical cent
   assert.deepEqual(at(60,40),[128,128,128,255]);
   assert.notDeepEqual(at(100,4),[128,128,128,255]);
 });
+test('the runtime lens bends all four straight edges of a rounded panel', () => {
+  const width = 120, height = 80, radius = 16;
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  const corners = normalizeRadii([String(radius)], width, height);
+  fillSurfacePixels(pixels, width, height, width, height, corners, 1, bevelProfile(width, height, radius));
+  const at = (x, y) => [...pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 2)];
+  assert.ok(at(60, 2)[1] < 128);
+  assert.ok(at(60, 77)[1] > 128);
+  assert.ok(at(2, 40)[0] < 128);
+  assert.ok(at(117, 40)[0] > 128);
+  assert.deepEqual(at(60, 40), [128, 128]);
+  assert.deepEqual(at(0, 0), [128, 128]);
+});
 test('selection contract supports tabs, switches, commands and explicit surface selection', () => {
   const element = attributes => ({ getAttribute:name=>attributes[name] ?? null, matches:()=>false });
   for(const attribute of ['aria-selected','aria-checked','aria-pressed','aria-expanded','data-tblu-selected']) {
@@ -59,6 +72,8 @@ test('selection contract supports tabs, switches, commands and explicit surface 
     assert.equal(isSelectedSurface(element({[attribute]:'false'})),false,attribute);
   }
   assert.equal(isSelectedSurface(element({'data-tblu-selected':''})),true);
+  assert.equal(isSelectedSurface(element({'aria-current':'page'})),true);
+  assert.equal(isSelectedSurface(element({'aria-current':'false'})),false);
   assert.equal(isSelectedSurface(element({})),false);
   assert.equal(isSelectedSurface({getAttribute:()=>null,matches:selector=>selector.includes(':state')}),true);
   assert.equal(isSelectedSurface({getAttribute:()=>null,matches:selector=>{ if(selector.includes(':state')) throw new SyntaxError('Unsupported state'); return false; }}),false);

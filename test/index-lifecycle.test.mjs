@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountUI, createPopover } from '../src/index.js';
+import { mountUI, createPopover } from '../next/src/dom/index.js';
 
 // Browser-boundary fake; the actual package mount and overlay implementations are imported.
 class Target {
@@ -27,6 +27,7 @@ class Element extends Target {
   getAttribute(name){return this.attributes.get(name)??null;}
   hasAttribute(name){return this.attributes.has(name);}
   removeAttribute(name){this.attributes.delete(name);}
+  replaceChildren(...nodes){for(const child of [...this.children])child.remove();this.append(...nodes);}
   append(...nodes){for(const child of nodes){child.parentElement?.children.splice(child.parentElement.children.indexOf(child),1);child.parentElement=this;this.children.push(child);child.isConnected=this.isConnected;}}
   remove(){if(this.parentElement)this.parentElement.children.splice(this.parentElement.children.indexOf(this),1);this.parentElement=null;this.isConnected=false;}
   contains(node){return node===this||this.children.some(child=>child.contains(node));}
@@ -45,9 +46,10 @@ function boundary() {
   view.getComputedStyle=()=>({getPropertyValue:()=>''});
   view.MutationObserver=class{constructor(callback){this.callback=callback;observers.push(this);}observe(){}disconnect(){this.disconnected=true;}};
   view.ResizeObserver=class{constructor(){observers.push(this);}observe(){}unobserve(){}disconnect(){this.disconnected=true;}};
+  view.IntersectionObserver=view.ResizeObserver;
   view.CustomEvent=class{constructor(type,options){this.type=type;Object.assign(this,options);}};
   doc.defaultView=view;doc.createElement=name=>new Element(doc,name);doc.createElementNS=(_,name)=>new Element(doc,name);
-  doc.documentElement=new Element(doc,'html');doc.body=new Element(doc,'body');doc.documentElement.append(doc.body);
+  doc.documentElement=new Element(doc,'html');doc.head=new Element(doc,'head');doc.body=new Element(doc,'body');doc.documentElement.append(doc.body);
   doc.querySelectorAll=selector=>doc.documentElement.querySelectorAll(selector);
   const root=new Element(doc,'section'),button=new Element(doc,'button');button.classList.add('tblu-button');root.append(button);doc.body.append(root);
   const flushFrames=()=>{const queued=[...frames];frames.clear();queued.forEach(([,callback])=>callback());};
@@ -55,11 +57,16 @@ function boundary() {
 }
 test('concurrent calls share one promise/controller; destroy closes scoped portals and restores the baseline',async()=>{
   const {doc,root,button,observers,preferences,frames}=boundary();
-  root.setAttribute('data-tblu-theme','authored');root.style.setProperty('--tblu-color-accent','#112233','important');
+  root.setAttribute('data-tblu-theme','authored');root.setAttribute('lang','fr');root.style.setProperty('--tblu-color-accent','#112233','important');
   const pending=mountUI(root,{enhanceNative:false,material:'solid'}),second=mountUI(root,{enhanceNative:false,theme:'dark'});
   assert.equal(pending,second,'cache exists before async registration starts');
   const [first,other]=await Promise.all([pending,second]);assert.equal(first,other);
   assert.equal(first.theme.material,'solid');assert.equal(button.getAttribute('data-tblu-surface'),'control');
+  first.setTheme({radii:{button:10}});first.setTheme({radii:{input:18}});
+  assert.equal(first.theme.radii.button,10);assert.equal(first.theme.radii.input,18);
+  assert.equal(root.style.getPropertyValue('--tblu-radius-button'),'10px');
+  first.setLocale('zh-CN');assert.equal(root.getAttribute('lang'),'zh-CN');
+  assert.throws(()=>first.setLocale('not_a_locale'));assert.equal(root.getAttribute('lang'),'zh-CN');
   const popup=createPopover(button,{content:doc.createElement('p'),title:'Information'});
   assert.equal(doc.listenerCount,4,'document modality plus overlay dismissal listeners');
   await first.destroy();await other.destroy();
@@ -68,19 +75,21 @@ test('concurrent calls share one promise/controller; destroy closes scoped porta
   assert.ok(observers.every(observer=>observer.disconnected));assert.ok(preferences.every(preference=>preference.listenerCount===0));
   assert.equal(root.getAttribute('data-tblu-theme'),'authored');assert.equal(root.style.getPropertyValue('--tblu-color-accent'),'#112233');assert.equal(root.style.getPropertyPriority('--tblu-color-accent'),'important');
   assert.equal(root.classList.contains('tblu-root'),false);assert.equal(button.hasAttribute('data-tblu-surface'),false);
+  assert.equal(root.style.getPropertyValue('--tblu-radius-button'),'');
+  assert.equal(root.getAttribute('lang'),'fr','destroy restores the authored locale');
   const remounted=await mountUI(root,{enhanceNative:false,material:'solid'});assert.notEqual(remounted,first);await remounted.destroy();
 });
 test('failed async initialization rolls back state and permits a subsequent successful mount',async()=>{
   const {doc,root,observers,preferences}=boundary();
   root.style.setProperty('--tblu-lens-blur','7px','important');
-  const create=doc.createElementNS;doc.createElementNS=()=>{throw new Error('Synthetic DOM allocation failure');};
+  const create=doc.createElement;doc.createElement=()=>{throw new Error('Synthetic DOM allocation failure');};
   const failed=mountUI(root,{enhanceNative:false,material:'solid'});
   assert.equal(mountUI(root,{enhanceNative:false}),failed);
   await assert.rejects(failed,/allocation failure/);
   assert.equal(root.classList.contains('tblu-root'),false);assert.equal(root.hasAttribute('data-tblu-theme'),false);
   assert.equal(root.style.getPropertyValue('--tblu-lens-blur'),'7px');assert.equal(root.style.getPropertyPriority('--tblu-lens-blur'),'important');
   assert.ok(observers.every(observer=>observer.disconnected));assert.ok(preferences.every(preference=>preference.listenerCount===0));
-  doc.createElementNS=create;
+  doc.createElement=create;
   const recovered=await mountUI(root,{enhanceNative:false,material:'solid'});await recovered.destroy();
 });
 test('SVG class mutations use the class attribute and ignore runtime-only class changes',async()=>{

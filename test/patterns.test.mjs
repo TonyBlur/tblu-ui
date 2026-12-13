@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeTokens,stepQuantity,passwordIndicators,formatPhoneDigits,isoWeekPeriod,zonedDateTimeCandidates,mountFormValidation} from '../src/patterns-forms.js';
-import {paginationState,searchCommands} from '../src/patterns-navigation.js';
-import {evaluateQuery,fileAcceptance,mountCollection,validateFileTree} from '../src/patterns-collections.js';
-import {moveKanbanTask,validateWizard,normalizeAgendaEvent,mountMessageComposer} from '../src/patterns-workflow.js';
-import {normalizeChartData,chartGeometry,createIntegrationSlot} from '../src/patterns-content.js';
+import {normalizeTokens,stepQuantity,passwordIndicators,formatPhoneDigits,isoWeekPeriod,weeksInMonth,zonedDateTimeCandidates,mountFormValidation} from '../next/src/dom/patterns-forms.js';
+import {paginationState,searchCommands,mountTabs} from '../next/src/dom/patterns-navigation.js';
+import {evaluateQuery,fileAcceptance,mountCollection,validateFileTree} from '../next/src/dom/patterns-collections.js';
+import {moveKanbanTask,validateWizard,normalizeAgendaEvent,mountMessageComposer} from '../next/src/dom/patterns-workflow.js';
+import {normalizeChartData,chartGeometry,createIntegrationSlot} from '../next/src/dom/patterns-content.js';
 
 test('selection and structured entry preserve values and honor quantity bounds',()=>{
   assert.deepEqual(normalizeTokens([' Design ','design','Research','','Research']),['Design','Research']);
@@ -20,6 +20,11 @@ test('ISO week boundaries and explicit timezone conversion handle DST gaps and o
   assert.deepEqual(zonedDateTimeCandidates('2026-03-08','02:30','America/New_York'),[]);
   assert.deepEqual(zonedDateTimeCandidates('2026-11-01','01:30','America/New_York'),['2026-11-01T05:30:00.000Z','2026-11-01T06:30:00.000Z']);
   assert.deepEqual(zonedDateTimeCandidates('2026-10-15','09:30','Asia/Shanghai'),['2026-10-15T01:30:00.000Z']);
+});
+test('month-scoped week choices preserve complete weeks across year boundaries',()=>{
+  const weeks=weeksInMonth(2021,1);assert.equal(weeks.length,5);assert.equal(weeks[0].value,'2020-W53');assert.equal(weeks.at(-1).end,'2021-01-31');
+  assert.equal(weeksInMonth(2026,3).length,6);assert.deepEqual(weeksInMonth(2026,13),[]);
+  for(let month=1;month<=12;month++){const periods=weeksInMonth(2026,month);assert.ok(periods.length>=4&&periods.length<=6);assert.equal(new Set(periods.map(p=>p.value)).size,periods.length);}
 });
 test('pagination clamps pages and supports explicitly unknown totals; command search folds accents',()=>{
   assert.equal(paginationState({total:11,page:9,pageSize:5}).page,3);
@@ -71,6 +76,17 @@ class FakeNode extends EventTarget {
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(node=>node!==this);this.isConnected=false;}
 }
 const fakeDocument=()=>{const doc={defaultView:{CustomEvent},createElement:()=>new FakeNode(doc)};return doc;};
+
+test('tabs preserve panel hiding, choose the first enabled tab and reject invalid targets',()=>{
+  const doc=fakeDocument(),host=new FakeNode(doc),first=new FakeNode(doc),second=new FakeNode(doc);first.nodeType=second.nodeType=1;
+  const api=mountTabs(host,{items:[{id:'disabled',label:'Unavailable',disabled:true,content:first},{id:'ready',label:'Ready',content:second}]});
+  assert.equal(api.getActive(),'ready');
+  const panels=[api.element.children[1],api.element.children[3]];
+  for(const panel of panels){assert.notEqual(panel.className,'tblu-stack');assert.equal(panel.children[0].className,'tblu-stack');}
+  assert.throws(()=>api.setActive('disabled'),RangeError);assert.throws(()=>api.setActive('missing'),RangeError);api.destroy();
+  const disabled=mountTabs(host,{items:[{id:'none',disabled:true,content:first}]});assert.equal(disabled.getActive(),'');disabled.destroy();
+  assert.throws(()=>mountTabs(host,{orientation:'diagonal'}),TypeError);
+});
 test('form validation includes unnamed native fields while excluding duplicate visual adapters',()=>{
   const doc=fakeDocument();doc.defaultView.FormData=class{*[Symbol.iterator](){}};
   const form=new FakeNode(doc),field=new FakeNode(doc),adapter=new FakeNode(doc);field.name='';field.willValidate=true;field.validity={valid:false};field.validationMessage='This field is required';field.hasAttribute=key=>field.attributes.has(key);adapter.hasAttribute=key=>key==='data-tblu-adapter';adapter.validity={valid:false};form.elements=[field,adapter];
@@ -98,4 +114,14 @@ test('specialist adapter releases stale async engines and destroys the current o
   const newer=slot.attach(()=>({destroy(){currentDestroyed++;}}));await newer;
   resolveOld({destroy(){oldDestroyed++;}});assert.equal(await older,false);assert.equal(oldDestroyed,1);
   await slot.destroy();assert.equal(currentDestroyed,1);assert.equal(host.children.length,0);
+});
+
+test('integration slot does not retry a throwing stale disposer and removes its root after failed cleanup',async()=>{
+  const doc=fakeDocument(),host=new FakeNode(doc),slot=createIntegrationSlot(host);let finish,calls=0;
+  const pending=slot.attach(()=>new Promise(resolve=>finish=resolve));await Promise.resolve();
+  await slot.detach();finish({destroy(){calls++;throw Error('stale cleanup failed');}});
+  await assert.rejects(pending,/stale cleanup failed/);assert.equal(calls,1);
+  await slot.attach(()=>({destroy(){throw Error('active cleanup failed');}}));
+  await assert.rejects(slot.destroy(),/active cleanup failed/);assert.equal(host.children.length,0);
+  await slot.destroy();
 });

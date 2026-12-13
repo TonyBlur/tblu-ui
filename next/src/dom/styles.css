@@ -1,0 +1,50 @@
+@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components;
+@import '@awesome.me/webawesome/dist/styles/themes/default.css' layer(tblu.tokens);
+@import './tokens.css';
+@import './components.css';
+@import './primitives.css';
+@import './patterns.css';
+@import './geometry.css';
+@import '../glass/glass-tabs.css';
+@import '../glass/surface-light.css';
+@import '../glass/scrollbars.css';
+@import '../glass/toast-effects.css';
+
+:root[data-checkbox-shape=circle] { --tblu-checkbox-radius:50%; }
+.tblu-root [data-glass-field]:focus-within { outline: none; }
+.tblu-root [data-glass-field] :is(input, textarea):focus { outline: none; }
+.tblu-root [data-glass-field] :is(input, textarea) { caret-color: var(--tblu-color-accent); }
+.tblu-root [data-glass-field]:focus-within > svg { color: var(--tblu-color-accent-ink); }
+.tblu-root [data-glass-field][data-glass-ready]:focus-within { box-shadow: none; }
+@media (forced-colors: active) {
+  .tblu-root :is(.tblu-search, .tblu-control-input, .tblu-control-textarea):focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+
+@font-face { font-family: Geist; src: url('../fonts/Geist-Variable.woff2?no-inline') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Cal Sans"; src: url('../fonts/CalSansVF.woff2?no-inline') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url('../fonts/GeistMono-Variable.woff2?no-inline') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+.tblu-root[data-tblu-theme=dark] { color-scheme: dark; }
+.tblu-root[data-tblu-theme=light] { color-scheme: light; }
+.tblu-root[data-tblu-material=liquid] [data-tblu-next-surface]:not([data-glass-ready]) { backdrop-filter: blur(var(--tblu-lens-blur, 3px)); }
+.tblu-root [data-tblu-next-surface][data-glass-ready] { background-image: none !important; }
+.tblu-root [data-glass-popup] { overflow: visible !important; }
+.tblu-root .tblu-next-popup-content { position: relative; min-width: 0; max-height: inherit; }
+.tblu-root .tblu-overlay-panel[data-glass-popup] { box-shadow: none; backdrop-filter: none; }
+.tblu-root .tblu-overlay-panel[data-glass-popup] .tblu-menu { padding: 0; }
+.tblu-root .tblu-overlay-panel[data-glass-popup] .tblu-menu-item { border-radius: var(--tblu-radius-menu-item); }
+.tblu-root .tblu-overlay-panel[data-glass-popup].settings-popover .tblu-next-popup-content { max-height: calc(100dvh - 76px); overflow: auto; }
+
+.tblu-root .tblu-overlay-panel {
+  --tblu-popup-max-block: min(calc(100dvh - 32px), var(--auto-size-available-height, 100dvh));
+  max-block-size: var(--tblu-popup-max-block);
+  overflow: auto;
+}
+.tblu-root .tblu-overlay-panel[data-glass-popup] .tblu-next-popup-content {
+  max-block-size: max(0px, calc(var(--tblu-popup-max-block) - 44px));
+  overflow: auto;
+}
+.tblu-root .tblu-overlay-panel[data-glass-popup]:has(.tblu-menu) { padding: 6px; }
+.tblu-root .tblu-overlay-panel[data-glass-popup]:has(.tblu-menu) .tblu-next-popup-content {
+  max-block-size: max(0px, calc(var(--tblu-popup-max-block) - 12px));
+}

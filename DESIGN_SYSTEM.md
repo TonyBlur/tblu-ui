@@ -1,5 +1,7 @@
 # Design system contract
 
+The only component source is next/src. Use the same renderer, shape preferences and tokens for every interaction in the studio, adapters and host integrations. Confirm hover, press, release, keyboard focus, disabled state and reduced motion in both themes. Check narrow layouts and live drag feedback locally before delivery. Keep one canonical example per catalog ID.
+
 This file defines how tblu-ui is used and extended. The consuming application must follow the same contract across every screen. New visual rules belong in the framework, with a studio example and verification, before they are used by the application.
 
 ## Ownership and cascade layers
@@ -26,7 +28,18 @@ The normal integration path is:
 
 Mounting the same root returns its current instance. Do not mount competing material or control adapters on that root.
 
+## Optical material, type and motion
+
+- Follow the [Dinggao optical examples](https://github.com/VaneAi888/dinggao-ui) for a restrained backdrop, optical highlights at the surface edge and different refraction distances for red, green and blue. tblu-ui samples the live DOM backdrop through a rounded bevel map. At 12% dispersion the channel scales are 1.12, 1.00 and 0.88 times the base scale. Setting dispersion to zero uses one displacement pass.
+- Follow the [Liquid Glass UI screen layout](https://liquidglass.onemorethink.dev/docs/layout) by reserving pronounced optical effects for controls and focal samples. Keep reading surfaces subdued, align controls within rows and use the same spacing scale. Unsupported backdrop filtering and reduced transparency retain an opaque, readable surface.
+- Use locally bundled Cal Sans for display headings, Geist for controls and body copy, and Geist Mono for code and measurements. The type tokens include CJK and system fallbacks.
+- Use an elastic selection lens for grouped view switches, a wider thumb while dragging a liquid range, and trigger-relative spring expansion for liquid menus. Keep the material stationary on ordinary hover and honor reduced-motion preferences.
+- Apply `data-tblu-optics="lens"` to the few surfaces that need RGB refraction. Cards and ordinary controls use tint and edge highlights. A popup has one frosted surface with flat action rows. Liquid menus stretch from the trigger through a temporary neck, and reduce to immediate transitions when motion is disabled.
+- Desktop navigation supports full width, icon rail and hidden modes. Narrow screens use a drawer and resume the saved desktop mode when widened.
+
 ## Shared tokens
+
+Shape is configurable per component family through `ui.setTheme({radii:{...}})` and the `--tblu-radius-*` tokens. Sidebar navigation options default to 14px rounded rectangles. Button, icon button, input, textarea, tag, menu surface, menu item, sidebar item, card, panel, dialog, table body, floating table header, tab, checkbox, switch track, tooltip and toast shapes must remain independent. Native adapters and Web Component parts consume the same family tokens; nested optical layers inherit the surface geometry. See the API shape contract and the studio's dedicated Component shapes page.
 
 | Family | Public examples | Rule |
 | --- | --- | --- |
@@ -94,13 +107,13 @@ The material lifecycle owns observers, geometry refresh, and cleanup. Never leav
 
 ## Icons
 
-Use `icon(name)` or `iconURL(name)` from tblu-ui. Known application glyphs and internal control glyphs belong to the same MingCute family. The occasional regular-style counterpart is from that same family. Icons are decorative by default; controls supply the accessible name.
+Use Lucide for both React and the DOM icon registry. Keep SVG child geometry intact when removing the outer dimensions. Controls supply accessible names.
 
 Do not download a second icon pack, use emoji as action glyphs, or paste an unrelated SVG into a framework control. Add a missing icon to the shared registry with its license attribution and a consistent 24 px geometry.
 
 ## Overlay behavior
 
-Anchored surfaces must flip or shift to stay inside the viewport. Menu items are pill shaped and share action dimensions. Escape and pointer interaction outside the overlay close it. Keyboard users can navigate enabled items with arrow keys, Home, and End. On Escape, focus returns to the anchor. Tab continues page navigation without pulling focus back to the trigger. Selected actions return focus only if the application has not moved it elsewhere. Action callbacks execute synchronously inside the click before closing animations are awaited; rejected work is delivered through `onError` or `tblu-error`.
+Anchored surfaces must flip or shift to stay inside the viewport. Menu panels and items use their independent shape tokens (28px and 14px by default) and share action dimensions. Escape and pointer interaction outside the overlay close it. Keyboard users can navigate enabled items with arrow keys, Home, and End. Initial focus waits for the surface to become visible. On Escape, focus returns to the anchor. Tab continues through native and delegated controls without escaping a parent modal or pulling focus back to the trigger. Selected actions return focus only if the application has not moved it elsewhere. Action callbacks execute synchronously inside the click before closing animations are awaited; rejected work is delivered through `onError` or `tblu-error`.
 
 Only one active overlay is retained for a given anchor. Repeating its trigger toggles it closed. A removed anchor or `destroyOverlays(root)` releases the portal, observers, and listeners and restores author-provided ARIA attributes. Scoped themes are copied to the portal and kept synchronized without duplicating stylesheet imports.
 
@@ -135,3 +148,19 @@ A consuming application should keep one integration adapter that maps legacy mar
 Move common visual rules into tblu-ui, replace legacy styles with the shared contract, then remove duplicate application rules. Keep the existing behavior and form semantics covered while migrating. The adapter is a transition boundary; new code should use public classes directly.
 
 Use a pinned Git commit, tag, or locked package version for reproducible deployments. Framework changes should include a changelog, examples, and tests. Breaking changes to tokens, markup, semantics, or API require a clear migration note and an appropriate version bump.
+
+## View switching and foreground geometry
+
+- Grid/list uses one shared two-icon switch with a moving selection background. It exposes the current mode, supports keyboard input and preserves collection selection.
+- A floating table header stays inside its card. Only its bounded body rows scroll vertically; moving the card through the page also moves the header. Its stable optical surface is separate from horizontally scrolling headings, with a standard height of 48px. Scroll offsets must never move the optical rim.
+- Masonry fills the shortest column using current card heights and preserves DOM/focus order. A later card must not be assigned below a long column while a shorter column has room.
+- Sidebar navigation owns an inset scroll viewport with space below the brand/header. Negative scroll-container margins must not move scrollbars or scrolled content outside the sidebar.
+- A narrow-screen navigation drawer has a visible circular close action, modal semantics, a contained Tab cycle and blocked background input/scrolling. Dismissal returns focus to its opener; crossing to desktop removes modal behavior. Use `mountResponsiveSidebar()` for the shared interaction lifecycle.
+- The studio application header remains visible while its page scrolls. This does not change table headers: those remain attached to their own card and row viewport.
+- Enhanced `wa-drawer` panels use the shared dialog radius, menu fill and material filter. At widths up to 850px they open from the bottom; on desktop they retain their authored placement. Set `data-tblu-responsive="false"` before mounting for an intentionally fixed-placement drawer.
+- Time wheels show only selectable ticks, with the selected value centered. Native time fields default to one-minute steps. The appointment example offers an explicit five-minute switch; enabling it advances an off-grid minute to the next valid tick within its bounds.
+- Week selection uses complete ISO weeks grouped by calendar month, with visible date ranges and previous/next month navigation. It must not expose a 53-button annual wall.
+- Media transports group play/pause, bounded ten-second skip, mute/volume, speed, elapsed time and seek on one surface. Muting preserves volume; changing sources retains playback preferences, resets progress and disables transport until metadata is ready. Video fullscreen is offered only where the browser supports it.
+- Progress tracks and fills use the same height and radius. Close controls have an independent circular default. Slider previews move continuously, keep source values valid, and animate to their permitted resting position.
+- Toasts, menus and dialogs use their own shape family. Elevation controls depth, not corner geometry. The default toast is a capsule and its close action follows the shared circular icon button.
+- Sidebar resize grips sit 8px outside the sidebar edge by default; their larger invisible target remains draggable.

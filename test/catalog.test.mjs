@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {componentCatalog,categories,filterCatalog} from '../src/catalog.mjs';
+import {componentCatalog,categories,filterCatalog} from '../next/src/dom/catalog.mjs';
 test('coverage inventory consolidates types and supports scenario and text discovery',()=>{
   assert.equal(componentCatalog.length,112);
   assert.equal(new Set(componentCatalog.map(item=>item.id)).size,112);

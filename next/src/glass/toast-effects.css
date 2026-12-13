@@ -1,0 +1,24 @@
+.tblu-toast-stack-expand[data-stack-edge] {
+  position: absolute;
+  z-index: 101;
+  inset-inline-end: 6px;
+  max-inline-size: calc(100% - 12px);
+  pointer-events: auto;
+}
+.tblu-toast-stack-expand[data-stack-edge="bottom"] {
+  bottom: calc(100% + var(--glass-toast-gap));
+}
+.tblu-toast-stack-expand[data-stack-edge="top"] {
+  top: calc(100% + var(--glass-toast-gap));
+}
+.tblu-toast-ripple {
+  --ripple-color: var(--tblu-accent, var(--tblu-color-accent-ink, #3291ff));
+  position: fixed;
+  z-index: 2147482999;
+  pointer-events: none;
+  width: min(460px, 100vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 15px color-mix(in srgb, var(--ripple-color) 60%, transparent),
+    0 0 12px color-mix(in srgb, var(--ripple-color) 48%, transparent);
+}

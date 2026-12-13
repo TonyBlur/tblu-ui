@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bridgeProperty, selectOptions, selectedValue, normalColor, equivalentValue } from '../src/control-helpers.mjs';
+import { bridgeProperty, selectOptions, selectedValue, normalColor, equivalentValue, preserveFocus } from '../next/src/dom/control-helpers.mjs';
 
 test('native property bridges preserve coercion and restore the original descriptor',()=>{
   class Source { get value() { return this.current ?? ''; } set value(value) { this.current = String(value); } }
@@ -28,4 +28,27 @@ test('select values retain multiple selection and optgroup disabled state',()=>{
 test('color values cannot replace a native color source with unsupported formats',()=>{
   assert.equal(normalColor('#AbC'),'#aabbcc'); assert.equal(normalColor('#123456'),'#123456');
   assert.equal(normalColor('rgba(1,2,3,0.5)'),null); assert.equal(normalColor('javascript:alert(1)'),null);
+});
+
+test('wrapping a focused input retains its selection without scrolling',()=>{
+  const doc={body:{},documentElement:{}};let options,range;
+  const input={isConnected:true,selectionStart:2,selectionEnd:7,selectionDirection:'backward',focus(value){options=value;doc.activeElement=this;},setSelectionRange(...value){range=value;}};
+  doc.activeElement=input;
+  assert.equal(preserveFocus(doc,()=>{doc.activeElement=doc.body;return 'wrapped';}),'wrapped');
+  assert.equal(doc.activeElement,input);assert.deepEqual(options,{preventScroll:true});assert.deepEqual(range,[2,7,'backward']);
+});
+
+test('enhancement respects intentional focus changes, detached fields and inactive documents',()=>{
+  const doc={body:{},documentElement:{}};let calls=0;
+  const input={isConnected:true,focus(){calls++;}},other={};
+  doc.activeElement=input;preserveFocus(doc,()=>{doc.activeElement=other;});assert.equal(calls,0);
+  doc.activeElement=input;preserveFocus(doc,()=>{input.isConnected=false;doc.activeElement=doc.body;});assert.equal(calls,0);
+  assert.equal(preserveFocus(doc,()=>42),42);assert.equal(calls,0);
+});
+
+test('focus restores through an enhanced control bridge even if another enhancement fails',()=>{
+  const doc={body:{},documentElement:{}};const trigger={};
+  const input={isConnected:true,focus(){doc.activeElement=trigger;}};doc.activeElement=input;
+  assert.throws(()=>preserveFocus(doc,()=>{doc.activeElement=doc.body;throw new Error('failed');}),/failed/);
+  assert.equal(doc.activeElement,trigger);
 });

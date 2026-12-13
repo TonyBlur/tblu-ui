@@ -1,0 +1,253 @@
+{
+  "date": "2026-10-15",
+  "desktopWidth": 1280,
+  "narrowWidth": 589,
+  "desktop": [
+    {
+      "overflow": 0,
+      "route": "#/overview",
+      "shown": 1
+    },
+    {
+      "overflow": 0,
+      "route": "#/playground",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/materials",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/shapes",
+      "shown": 1
+    },
+    {
+      "overflow": 0,
+      "route": "#/buttons",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/sidebar-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/layout-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/motion",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/overlay-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/inputs",
+      "shown": 1
+    },
+    {
+      "overflow": 0,
+      "route": "#/surfaces",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/data",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/states",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-foundations",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-navigation",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-forms",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-temporal",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-collections",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-feedback",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-media",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-workflow",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-content",
+      "shown": 1
+    }
+  ],
+  "narrow": [
+    {
+      "overflow": -10,
+      "route": "#/overview",
+      "shown": 1
+    },
+    {
+      "overflow": 0,
+      "route": "#/playground",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/materials",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/shapes",
+      "shown": 1
+    },
+    {
+      "overflow": 0,
+      "route": "#/buttons",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/sidebar-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/layout-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/motion",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/overlay-settings",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/inputs",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/surfaces",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/data",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/states",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-foundations",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-navigation",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-forms",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-temporal",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-collections",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-feedback",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-media",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-workflow",
+      "shown": 1
+    },
+    {
+      "overflow": -10,
+      "route": "#/catalog-content",
+      "shown": 1
+    }
+  ],
+  "rangeKeyboard": [
+    21,
+    81
+  ],
+  "rangePointer": [
+    31,
+    91
+  ],
+  "ratingPointer": [
+    4.5,
+    5
+  ],
+  "modalMenuGapPx": 12,
+  "fileOutsideOpened": false
+}

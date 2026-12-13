@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 
 // Only the browser portal boundary is stubbed. The actual picker implementation,
 // property bridge and date/time constraint logic are exercised below.
-const source = (await fs.readFile(new URL('../src/temporal.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
-const prefix = `import {bridgeProperty} from ${JSON.stringify(new URL('../src/control-helpers.mjs',import.meta.url).href)};
-import {parseISODate,addDateDays,addDateMonths,calendarDates,localeWeekStart,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime} from ${JSON.stringify(new URL('../src/temporal-math.mjs',import.meta.url).href)};
+const source = (await fs.readFile(new URL('../next/src/dom/temporal.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
+const prefix = `import {bridgeProperty} from ${JSON.stringify(new URL('../next/src/dom/control-helpers.mjs',import.meta.url).href)};
+import {parseISODate,addDateDays,addDateMonths,calendarDates,localeWeekStart,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime} from ${JSON.stringify(new URL('../next/src/dom/temporal-math.mjs',import.meta.url).href)};
 const portals = [];
 function createPopover(anchor,{content,onClose}) {
   const doc=anchor.ownerDocument,popup=doc.createElement('div'),panel=doc.createElement('div'); panel.append(content);popup.append(panel);doc.body.append(popup);popup.panel=panel;popup.updateComplete=Promise.resolve();
@@ -70,12 +70,14 @@ class Element {
   emit(type,options={}){const event={type,bubbles:true,preventDefault(){this.prevented=true;},stopPropagation(){this.stopped=true;},...options};this.dispatchEvent(event);return event;}
   focus(){this.ownerDocument.activeElement=this;}scrollIntoView(){}
   get listenerCount(){return [...this.listeners.values()].reduce((count,set)=>count+set.size,0);}
+  get clientHeight(){return this.isConnected&&this.ownerDocument?.popupLayoutReady!==false?200:0;}
 }
 function boundary(kind,value) {
   const doc=new Element(null,'document');doc.nodeType=9;doc.ownerDocument=null;
   doc.createElement=name=>new Element(doc,name);doc.getElementById=id=>doc.querySelectorAll('[id]').find(node=>node.id===id)||null;
   const observers=[];
   doc.defaultView={queueMicrotask,Event:class{constructor(type,options){this.type=type;Object.assign(this,options);}},MutationObserver:class{constructor(callback){this.callback=callback;observers.push(this);}observe(){}disconnect(){this.disconnected=true;}}};
+  const delayed=new Map();let timer=0;doc.defaultView.setTimeout=fn=>{delayed.set(++timer,fn);return timer;};doc.defaultView.clearTimeout=id=>delayed.delete(id);doc.flushTimers=()=>{const tasks=[...delayed.values()];delayed.clear();tasks.forEach(fn=>fn());};doc.pendingTimers=()=>delayed.size;
   doc.documentElement=doc.createElement('html');doc.documentElement.lang='en-GB';doc.body=doc.createElement('body');doc.append(doc.documentElement);doc.documentElement.append(doc.body);doc.connect(true);
   const label=doc.createElement('label');label.className='tblu-field';const caption=doc.createElement('span');caption.textContent=kind==='date'?'Appointment date':'Appointment time';
   const source=doc.createElement('input');source.type=kind;source.name='appointment';source.defaultValue=value;source.setAttribute('aria-label',caption.textContent);source.setAttribute('tabindex','2');label.append(caption,source);doc.body.append(label);
@@ -109,4 +111,68 @@ test('time columns apply constrained seconds and reset closes the portal',async(
   popup.querySelector('[data-time-part="second"][data-time-value="20"]').emit('click');popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'09:00:20');assert.equal(text.value,'09:00:20');
   trigger.emit('click');await settle();source.value=source.defaultValue;doc.emit('reset');await settle();assert.equal(text.value,'09:00:10');assert.equal(portals.at(-1).isConnected,false);
   controller.destroy();
+});
+
+test('calendar year and month navigation changes the view before committing a day',async()=>{
+  const {source,trigger,controller}=boundary('date','2024-09-15');source.min='2023-01-01';source.max='2027-12-31';trigger.emit('click');await settle();const popup=portals.at(-1);
+  popup.querySelector('[data-calendar-choose="year"]').emit('click');assert.ok(popup.querySelectorAll('[data-calendar-pick="year"]').length>0);
+  popup.querySelector('[data-calendar-pick="year"][data-calendar-value="2025"]').emit('click');assert.equal(source.value,'2024-09-15');
+  popup.querySelector('[data-calendar-pick="month"][data-calendar-value="4"]').emit('click');assert.ok(popup.querySelector('[data-calendar-date="2025-04-15"]'));
+  popup.querySelector('[data-calendar-date="2025-04-15"]').emit('click');assert.equal(source.value,'2025-04-15');controller.destroy();
+});
+
+test('time wheels keep the selected value centered and omit direct numeric entry',async()=>{
+  const {source,text,trigger,controller}=boundary('time','09:30');trigger.emit('click');await settle();const popup=portals.at(-1),lists=popup.querySelectorAll('.tblu-time-options');
+  assert.equal(text.readOnly,true);assert.equal(popup.querySelector('[data-time-typed]'),null);assert.equal(lists[0].scrollTop,9*40);assert.equal(lists[1].scrollTop,30*40);
+  popup.querySelector('[data-time-part="hour"][data-time-value="10"]').emit('click');assert.equal(source.value,'09:30');popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'10:30');controller.destroy();
+});
+
+test('time wheels wait for a visible popup layout before centering and focusing',async()=>{
+  const {doc,source,trigger,controller}=boundary('time','09:30');let reveal,disconnected=0;
+  doc.popupLayoutReady=false;doc.defaultView.ResizeObserver=class{constructor(fn){reveal=fn;}observe(){}disconnect(){disconnected++;}};
+  trigger.emit('click');await settle();const popup=portals.at(-1),lists=popup.querySelectorAll('.tblu-time-options');
+  assert.equal(lists[0].scrollTop,undefined,'hidden layout cannot accept a scroll offset');
+  doc.popupLayoutReady=true;reveal();
+  assert.equal(lists[0].scrollTop,360);assert.equal(lists[1].scrollTop,1200);
+  assert.equal(doc.activeElement.dataset.timeValue,'9');assert.ok(disconnected);
+  doc.activeElement.emit('keydown',{key:'ArrowDown'});
+  popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'10:30');controller.destroy();
+});
+
+test('refresh does not repeatedly write observed reflected boolean attributes',()=>{
+  const {source,text,trigger,controller}=boundary('time','09:30');
+  const writes=[];
+  for(const node of [text,trigger])for(const property of ['disabled','readOnly']){
+    let value=node[property];
+    Object.defineProperty(node,property,{configurable:true,get:()=>value,set:next=>{
+      writes.push(property);value=next;
+    }});
+  }
+  controller.refresh();controller.refresh();
+  assert.deepEqual(writes,[],'unchanged reflected setters must not restart MutationObserver refreshes');
+  source.disabled=true;controller.refresh();
+  assert.deepEqual(writes,['disabled','disabled']);writes.length=0;
+  controller.refresh();assert.deepEqual(writes,[]);
+  controller.destroy();
+});
+
+test('time-wheel scroll settles to available values and cancels pending work when closed',async()=>{
+  const {doc,source,trigger,controller}=boundary('time','09:30');source.min='09:00';source.max='10:00';source.step='900';trigger.emit('click');await settle();const popup=portals.at(-1);
+  const minute=popup.querySelectorAll('.tblu-time-options')[1];assert.deepEqual(minute.querySelectorAll('button').map(option=>option.dataset.timeValue),['0','15','30','45']);minute.scrollTop=3*40;minute.emit('scroll');doc.flushTimers();assert.equal(popup.querySelectorAll('.tblu-time-options')[1].scrollTop,3*40);assert.equal(source.value,'09:30');
+  const hour=popup.querySelectorAll('.tblu-time-options')[0];assert.deepEqual(hour.querySelectorAll('button').map(option=>option.dataset.timeValue),['9','10']);assert.equal(hour.scrollTop,0);
+  popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'09:45');trigger.emit('click');await settle();portals.at(-1).querySelectorAll('.tblu-time-options')[0].emit('scroll');assert.ok(doc.pendingTimers());controller.destroy();assert.equal(doc.pendingTimers(),0);
+});
+
+test('unrestricted time wheels select seconds without direct numeric entry',async()=>{
+  const {source,trigger,controller}=boundary('time','09:30');source.step='any';trigger.emit('click');await settle();const popup=portals.at(-1);
+  const second=popup.querySelector('[data-time-part="second"][data-time-value="17"]');assert.equal(second.disabled,false);second.emit('click');popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'09:30:17');controller.destroy();
+});
+
+test('fractional time wheels preserve lower-part precision and offer bounded millisecond choices',async()=>{
+  const {source,trigger,controller}=boundary('time','09:30:17.5');source.step='.5';trigger.emit('click');await settle();const popup=portals.at(-1);
+  assert.equal(popup.querySelector('.tblu-time-grid').dataset.columns,'4');assert.equal(popup.querySelectorAll('[data-time-part="millisecond"]').length,2);
+  popup.querySelector('[data-time-part="hour"][data-time-value="10"]').emit('click');assert.equal(popup.querySelector('[data-time-part="millisecond"][data-time-value="500"]').getAttribute('aria-selected'),'true');
+  popup.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'10:30:17.5');
+  source.step='.001';source.value='10:30:17.511';trigger.emit('click');await settle();const fine=portals.at(-1);assert.equal(fine.querySelectorAll('[data-time-part="millisecond"]').length,1000);
+  fine.querySelector('[data-time-part="second"][data-time-value="18"]').emit('click');fine.querySelector('[data-time-part="millisecond"][data-time-value="512"]').emit('click');fine.querySelector('[data-time-apply]').emit('click');assert.equal(source.value,'10:30:18.512');controller.destroy();
 });

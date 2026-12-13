@@ -1,0 +1,21 @@
+/* Shared scrollbars for the document, in-page scroll areas, and portalled surfaces. */
+:root {
+  --tblu-scroll-thumb: color-mix(in srgb, var(--tblu-color-muted, var(--tblu-muted, #535e73)) 48%, transparent);
+  --tblu-scroll-thumb-hover: var(--tblu-color-accent-mid, var(--tblu-accent, #185fc3));
+}
+:where(html, html *) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--tblu-scroll-thumb) transparent;
+}
+@supports selector(::-webkit-scrollbar) {
+  :where(html, html *) { scrollbar-width: auto; scrollbar-color: auto; }
+  :where(html, html *)::-webkit-scrollbar { width: 7px; height: 7px; }
+  :where(html, html *)::-webkit-scrollbar-track,
+  :where(html, html *)::-webkit-scrollbar-corner { background: transparent; }
+  :where(html, html *)::-webkit-scrollbar-button { width: 0; height: 0; display: none; }
+  :where(html, html *)::-webkit-scrollbar-thumb { background: var(--tblu-scroll-thumb); border-radius: 999px; }
+  :where(html, html *)::-webkit-scrollbar-thumb:hover { background: var(--tblu-scroll-thumb-hover); }
+}
+@media (forced-colors: active) {
+  :root { --tblu-scroll-thumb: GrayText; --tblu-scroll-thumb-hover: Highlight; }
+}

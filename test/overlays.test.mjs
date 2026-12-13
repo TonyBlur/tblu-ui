@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 
 // Import the actual overlay implementation with its browser-only imports replaced
 // by boundary stubs. No overlay logic is duplicated in this harness.
-const source = (await fs.readFile(new URL('../src/overlays.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
-const moduleSource = `const icon = () => '<svg></svg>'; const createMaterial = () => ({refresh(){},destroy(){}}); const menuEnter = () => {}; const menuLeave = () => Promise.resolve();\n${source}`;
-const { createPopover, openMenu, destroyOverlays } = await import(`data:text/javascript,${encodeURIComponent(moduleSource)}`);
+const source = (await fs.readFile(new URL('../next/src/dom/overlays.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
+const moduleSource = `const mountGlassPopup=()=>null; const icon = () => '<svg></svg>'; const createMaterial = () => ({refresh(){},destroy(){}}); const menuEnter = () => {}; const menuLeave = () => Promise.resolve(); const stopPopupMotion = () => {};\n${source}`;
+const { createPopover, openMenu, destroyOverlays, nextTabTarget } = await import(`data:text/javascript,${encodeURIComponent(moduleSource)}`);
 
 class Target {
   listeners = new Map();
@@ -23,7 +23,7 @@ class Element extends Target {
     Object.defineProperty(this, 'className', { get: () => [...classes].join(' '), set: value => { classes.clear(); String(value).split(/\s+/).forEach(name => classes.add(name)); } });
     const properties = new Map(); this.style = { setProperty: (name, value) => properties.set(name, value), removeProperty: name => properties.delete(name), getPropertyValue: name => properties.get(name) || '' };
     this.properties = properties;
-    if (name === 'wa-popup') this.updateComplete = Promise.resolve(true);
+    if (name === 'wa-popup') { this.updateComplete = Promise.resolve(true); this.setAttribute('data-current-placement','bottom-end'); }
   }
   append(...nodes) { for (const child of nodes) { child.parentElement = this; this.children.push(child); child.connect(this.isConnected); } }
   connect(value) { this.isConnected = value; this.children.forEach(child => child.connect(value)); }
@@ -36,14 +36,14 @@ class Element extends Target {
   matches(selector) {
     if (selector === 'button:not(:disabled)') return this.localName === 'button' && !this.disabled;
     if (selector === '.tblu-root') return this.classList.contains('tblu-root');
-    return selector.split(',').some(part => part === this.localName || part === '[inert]' && this.inert || part === '[hidden]' && this.hasAttribute('hidden') || part === '[aria-hidden=true]' && this.getAttribute('aria-hidden') === 'true' || part === '[tabindex]' && this.hasAttribute('tabindex'));
+    return selector.split(',').some(part => part === this.localName || part === 'dialog[open]' && this.localName === 'dialog' && this.hasAttribute('open') || part === '[aria-modal=true]' && this.getAttribute('aria-modal') === 'true' || part === '[inert]' && this.inert || part === '[hidden]' && this.hasAttribute('hidden') || part === '[aria-hidden=true]' && this.getAttribute('aria-hidden') === 'true' || part === '[tabindex]' && this.hasAttribute('tabindex'));
   }
   closest(selector) { for (let node = this; node; node = node.parentElement) if (node.matches(selector)) return node; return null; }
   querySelectorAll(selector) { return this.children.flatMap(child => [...(child.matches(selector) ? [child] : []), ...child.querySelectorAll(selector)]); }
   getClientRects() { return this.isConnected ? [{}] : []; }
   focus() { this.ownerDocument.activeElement = this; }
 }
-function browserBoundary() {
+function browserBoundary({positioned=true}={}) {
   const doc = new Target(); doc.nodeType = 9;
   const observers = [];
   doc.defaultView = {
@@ -57,7 +57,7 @@ function browserBoundary() {
   };
   doc.documentElement = new Element(doc, 'html'); doc.documentElement.connect(true);
   doc.body = new Element(doc, 'body'); doc.documentElement.append(doc.body); doc.activeElement = doc.body;
-  doc.createElement = name => new Element(doc, name);
+  doc.createElement = name => {const element=new Element(doc,name);if(name==='wa-popup'&&!positioned)element.removeAttribute('data-current-placement');return element;};
   doc.querySelectorAll = selector => doc.documentElement.querySelectorAll(selector);
   const anchor = doc.createElement('button'), next = doc.createElement('button'); doc.body.append(anchor, next);
   const content = () => doc.createElement('p');
@@ -84,6 +84,17 @@ test('removing an anchor closes its portal instead of leaving orphaned listeners
   const { doc, anchor, content, flush } = browserBoundary();
   const popup = createPopover(anchor, { content: content() }); await settle(); anchor.remove(); flush();
   assert.equal(popup.isConnected, false); assert.equal(doc.listenerCount, 0); assert.equal(anchor.getAttribute('aria-expanded'), null);
+});
+
+test('nested portal choices keep ancestors open; Escape closes only the top layer',async()=>{
+ const {doc,anchor,content}=browserBoundary(),nested=doc.createElement('button'),body=content();body.append(nested);
+ const parent=createPopover(anchor,{content:body}),child=createPopover(nested,{content:content()});
+ doc.dispatchEvent({type:'pointerdown',composedPath:()=>[child.panel,child,doc.body]});await settle();
+ assert.equal(parent.isConnected,true);assert.equal(child.isConnected,true);
+ const event={type:'keydown',key:'Escape',defaultPrevented:false,preventDefault(){this.defaultPrevented=true;}};doc.dispatchEvent(event);await child.hidePopover();
+ assert.equal(parent.isConnected,true);assert.equal(child.isConnected,false);assert.equal(doc.activeElement,nested);
+ const another=createPopover(nested,{content:content()});await parent.hidePopover({immediate:true});
+ assert.equal(another.isConnected,false);assert.equal(doc.listenerCount,0);
 });
 
 test('menu callbacks retain user activation, handle rejected work, and restore focus', async () => {
@@ -115,4 +126,30 @@ test('a scoped theme is copied to its portal and refreshed without a stylesheet 
   scope.dataset.tbluTheme = 'light'; scope.style.setProperty('--tblu-color-accent', '#654321'); flush();
   assert.equal(popup.dataset.tbluTheme, 'light'); assert.equal(popup.style.getPropertyValue('--tblu-color-accent'), '#654321');
   await destroyOverlays(scope); assert.equal(popup.isConnected, false);
+});
+
+test('menu tab order includes delegated web controls and honors explicit tab exclusions',()=>{
+  const {doc,anchor,next}=browserBoundary(),picker=doc.createElement('wa-color-picker'),popup=doc.createElement('div');
+  next.remove();picker.tabIndex=-1;doc.body.append(picker,next,popup);
+  assert.equal(nextTabTarget(anchor,popup,false),picker);
+  picker.setAttribute('tabindex','-1');assert.equal(nextTabTarget(anchor,popup,false),next);
+  picker.removeAttribute('tabindex');picker.disabled=true;assert.equal(nextTabTarget(anchor,popup,false),next);
+  assert.equal(nextTabTarget(next,popup,true),anchor);
+});
+
+test('menu tab exits stay in the containing modal instead of focusing background controls',()=>{
+  const {doc,anchor,next}=browserBoundary(),modal=doc.createElement('dialog'),first=doc.createElement('button'),popup=doc.createElement('div');
+  modal.setAttribute('open','');anchor.remove();doc.body.append(modal);modal.append(first,anchor,popup);
+  assert.equal(nextTabTarget(anchor,popup,false),first);
+  assert.equal(nextTabTarget(first,popup,true),anchor);
+  assert.equal(nextTabTarget(first,popup,false),anchor);
+  assert.notEqual(nextTabTarget(anchor,popup,false),next);
+});
+
+test('menu waits for visible placement and cancels pending focus when closed or focus moves elsewhere',async()=>{
+  const {doc,anchor,next,flush}=browserBoundary({positioned:false});anchor.focus();
+  const popup=openMenu(anchor,{items:[{label:'Ready'}]});await settle();assert.equal(doc.activeElement,anchor);
+  popup.setAttribute('data-current-placement','bottom-end');flush();assert.equal(await popup.ready,true);await settle();assert.equal(doc.activeElement,popup.panel.children[0].children[0]);await popup.hidePopover({immediate:true});
+  anchor.focus();const closed=openMenu(anchor,{items:[{label:'Too late'}]});await closed.hidePopover({immediate:true});assert.equal(await closed.ready,false);await settle();assert.equal(doc.activeElement,anchor);
+  const moved=openMenu(anchor,{items:[{label:'Keep new focus'}]});await settle();next.focus();moved.setAttribute('data-current-placement','bottom-end');flush();await moved.ready;assert.equal(doc.activeElement,next);await moved.hidePopover({immediate:true});
 });

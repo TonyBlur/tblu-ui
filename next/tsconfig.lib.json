@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "library/types",
+    "allowJs": false
+  },
+  "include": [
+    "src/index.ts"
+  ],
+  "exclude": [
+    "src/studio"
+  ]
+}

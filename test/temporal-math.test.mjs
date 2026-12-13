@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISODate,isoFromEpoch,addDateDays,addDateMonths,calendarDates,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime } from '../src/temporal-math.mjs';
+import { parseISODate,isoFromEpoch,addDateDays,addDateMonths,calendarDates,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime } from '../next/src/dom/temporal-math.mjs';
 
 test('Gregorian dates validate leap years, early years and DST-safe day arithmetic',()=>{
   assert.equal(parseISODate('2023-02-29'),null); assert.ok(parseISODate('2024-02-29')); assert.equal(parseISODate('0000-01-01'),null);
@@ -39,4 +39,19 @@ test('seconds options and fractional typed values remain constrained and bounded
   assert.deepEqual(timeCandidates(seconds).map(value=>formatTime(value,{seconds:true})),['09:00:05','09:00:10','09:00:15','09:00:20','09:00:25']);
   const fractional = timeConstraints({step:.5}); assert.equal(timeAllowed(parseTime('00:00:01.5'),fractional),true); assert.ok(timeCandidates(fractional).length <= 86400);
   assert.equal(timeAllowed(parseTime('00:00:01.25'),fractional),false);
+});
+
+test('unrestricted seconds and fractional reference samples stay available and bounded',()=>{
+  assert.ok(timeCandidates(timeConstraints({step:'any'})).includes(parseTime('09:30:17')));
+  for(const step of [.5,.001,.0015]){const rules=timeConstraints({step}),reference=nearestAllowedTime(parseTime('09:30:17.511'),rules),values=timeCandidates(rules,{reference});assert.ok(values.length<=86400);assert.ok(values.includes(reference));assert.ok(values.every(value=>timeAllowed(value,rules)));}
+});
+
+test('nearest native time preserves precision within wheel parts, including overnight constraints',()=>{
+  const rules=timeConstraints({step:.5}),value=parseTime('10:30:17.5');
+  assert.equal(nearestAllowedTime(value,rules,{min:36000,max:39599.999}),value);
+  const narrow=timeConstraints({min:'09:30:17.25',max:'09:30:18.5',step:.25});
+  assert.equal(nearestAllowedTime(parseTime('09:30:17.1'),narrow,{min:parseTime('09:30:17'),max:parseTime('09:30:17.999')}),parseTime('09:30:17.25'));
+  assert.equal(nearestAllowedTime(parseTime('10:30'),narrow,{min:36000,max:39599.999}),null);
+  const overnight=timeConstraints({min:'22:00:00.5',max:'02:00:00.5',step:.5});assert.equal(nearestAllowedTime(parseTime('01:30:17.5'),overnight),parseTime('01:30:17.5'));
+  const submillisecond=timeConstraints({min:'00:00:00.001',step:.0015});assert.equal(nearestAllowedTime(.003,submillisecond),.004);assert.ok(timeAllowed(.004,submillisecond));
 });

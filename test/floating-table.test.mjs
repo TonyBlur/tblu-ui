@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mountFloatingTableHeader} from '../src/floating-table.js';
+import {mountFloatingTableHeader} from '../next/src/dom/floating-table.js';
 
 class Target {
   listeners=new Map();
@@ -78,14 +78,15 @@ test('real header controls move intact; geometry and accessible textual headings
 });
 test('scroll synchronization and column resize remain live; destroy releases listeners and pending work',()=>{
   const f=fixture(),ui=mountFloatingTableHeader(f.root,{classes:{body:'authored extra'}});
-  f.body.scrollLeft=110;f.body.dispatchEvent({type:'scroll'});assert.equal(ui.header.scrollLeft,110);
-  ui.header.scrollLeft=220;ui.header.dispatchEvent({type:'scroll'});assert.equal(f.body.scrollLeft,220);
+  f.body.scrollLeft=110;f.body.dispatchEvent({type:'scroll'});assert.equal(ui.headerScroller.scrollLeft,110);
+  assert.equal(ui.header.scrollLeft,0,'the outer surface and its rim never scroll with the headings');
+  ui.headerScroller.scrollLeft=220;ui.headerScroller.dispatchEvent({type:'scroll'});assert.equal(f.body.scrollLeft,220);
   f.col1.style.width='400px';f.col1.width=400;f.col2.width=240;f.table.width=640;f.root.dispatchEvent({type:'columns-resized'});
   assert.equal(f.table.style.minWidth,'640px');assert.equal(ui.headerTable.style.minWidth,'640px');assert.deepEqual([...ui.headerTable.querySelectorAll('col')].map(col=>col.style.width),['400px','240px']);
   f.view.dispatchEvent({type:'resize'});assert.equal(f.frames.size,1);
   ui.destroy();ui.destroy();assert.equal(f.frames.size,0);assert.ok(f.observers.every(observer=>observer.disconnected));
-  assert.equal(f.root.listenerCount,0);assert.equal(f.body.listenerCount,0);assert.equal(ui.header.listenerCount,0);assert.equal(f.view.listenerCount,0);
-  f.body.scrollLeft=330;f.body.dispatchEvent({type:'scroll'});assert.equal(ui.header.scrollLeft,220);
+  assert.equal(f.root.listenerCount,0);assert.equal(f.body.listenerCount,0);assert.equal(ui.header.listenerCount,0);assert.equal(ui.headerScroller.listenerCount,0);assert.equal(f.view.listenerCount,0);
+  f.body.scrollLeft=330;f.body.dispatchEvent({type:'scroll'});assert.equal(ui.headerScroller.scrollLeft,220);
   assert.equal(f.body.classList.contains('authored'),true);assert.equal(f.body.classList.contains('extra'),false);assert.equal(f.table.style.minWidth,'500px');
 });
 test('automatic-layout tables get measured header columns without altering the body colgroup',()=>{

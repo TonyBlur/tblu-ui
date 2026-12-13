@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountSidebarResize } from '../src/sidebar.js';
+import { mountSidebarResize } from '../next/src/dom/sidebar.js';
 
 class Style {
   values = new Map();

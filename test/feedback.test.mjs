@@ -1,6 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {openDialog,showToast,attachTooltip,destroyFeedback} from '../src/feedback.js';
+import {readFileSync} from 'node:fs';
+// Keep the real DOM adapter and replace only React's rendering boundary.
+const source=readFileSync(new URL('../next/src/dom/feedback.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+const renderer=`const icon=()=>'<svg></svg>';
+function mountToastHost(doc) {
+  const nodes=new Map();
+  doc.getElementById=id=>nodes.get(id);
+  function toaster(message,options) {
+    const node=doc.createElement('div');
+    const id='toast-'+nodes.size;
+    node.textContent=message;
+    node.options=options;
+    nodes.set(id,node);
+    doc.body.append(node);
+    return id;
+  }
+  toaster.dismiss=id=>{
+    const node=nodes.get(id);
+    if(node){ nodes.delete(id); node.remove(); node.options.onDismiss(); }
+  };
+  return {toaster};
+}`;
+const {openDialog,showToast,attachTooltip,destroyFeedback,dismissDialogs}=await import('data:text/javascript,'+encodeURIComponent(renderer+source));
 
 class Target {
   listeners=new Map();
@@ -66,6 +88,20 @@ test('native modal preserves content/focus, animates Escape close once, and supp
   const form=doc.createElement('form'),customHeader=doc.createElement('header');form.append(customHeader);
   const own=openDialog({document:doc,title:'Application form',content:form,ownHeader:false});assert.equal(own.element.children[0],form);assert.equal(own.element.querySelectorAll('header').length,1);await own.destroy();
 });
+test('nested dialogs restore focus inside the still-open parent, without escaping its modal scope',async()=>{
+  const {doc,anchor}=boundary(),content=doc.createElement('div'),opener=doc.createElement('button');
+  content.append(opener);
+  const parent=openDialog({document:doc,title:'Parent',content,initialFocus:opener});
+  const child=openDialog({document:doc,title:'Child',content:doc.createElement('p')});
+  await child.close({immediate:true});
+  assert.equal(parent.element.open,true);assert.equal(doc.activeElement,opener);
+  const another=openDialog({document:doc,title:'Another child',content:doc.createElement('p')});
+  await parent.close({immediate:true});
+  assert.equal(doc.activeElement,another.element,'removing a parent must not focus the underlying page');
+  await another.close({immediate:true});
+  assert.notEqual(doc.activeElement,anchor,'a disconnected opener cannot be focused');
+});
+
 test('dialog action callbacks retain activation; rejected actions stay open and report errors',async()=>{
   const {doc,errors}=boundary();let activated=false;
   const ui=openDialog({document:doc,title:'Save',content:doc.createElement('p'),actions:[{label:'Save changes',variant:'primary',onSelect:()=>{activated=true;return Promise.reject(new Error('Rejected save'));}}]});
@@ -75,21 +111,34 @@ test('dialog action callbacks retain activation; rejected actions stay open and 
   await ui.destroy();
   const failingClose=openDialog({document:doc,title:'Close',content:doc.createElement('p'),onClose:()=>{throw new Error('Close callback');}});await failingClose.destroy();assert.equal(errors.at(-1).error.message,'Close callback');
 });
-test('toast expiry pauses on hover/focus, safely announces text, and one root keeps one notification',async()=>{
-  const {doc,advance,timers}=boundary();let closed=0;
-  const ui=showToast({document:doc,message:'<b>Saved</b>',duration:100,onClose:()=>closed++});assert.equal(ui.element.getAttribute('role'),'status');assert.equal(ui.element.querySelector('.tblu-toast-message').textContent,'<b>Saved</b>');
-  advance(40);ui.element.dispatchEvent({type:'pointerenter'});assert.equal(timers.size,0);advance(300);assert.equal(ui.element.isConnected,true);
-  ui.element.dispatchEvent({type:'focusin'});ui.element.dispatchEvent({type:'pointerleave'});assert.equal(timers.size,0);
-  ui.element.dispatchEvent({type:'focusout',relatedTarget:null});advance(59);await settle();assert.equal(ui.element.isConnected,true);advance(1);await settle();assert.equal(ui.element.isConnected,false);assert.equal(closed,1);assert.equal(ui.element.listenerCount,0);
-  const previous=showToast({document:doc,message:'First',duration:0}),next=showToast({document:doc,message:'Failed',variant:'danger',duration:0});assert.equal(previous.element.isConnected,false);assert.equal(next.element.getAttribute('role'),'alert');assert.equal(timers.size,0);await next.destroy();
+test('modal escape dismissal is configurable and geometry rejects invalid values',async()=>{
+  const {doc}=boundary();const dialog=openDialog({document:doc,title:'Confirmation',content:doc.createElement('p'),closeOnEscape:false,width:880,backdropBlur:12});
+  dialog.element.dispatchEvent({type:'cancel',preventDefault(){}});await settle();assert.equal(dialog.element.open,true);await dialog.close({immediate:true});assert.equal(dialog.element.isConnected,false);
+  assert.throws(()=>openDialog({document:doc,content:doc.createElement('p'),width:100}),/geometry/);
 });
-test('toast actions pause expiry during async work, report rejection, and restore focus when dismissed',async()=>{
-  const {doc,anchor,advance,errors,timers}=boundary();let reject;
-  const ui=showToast({document:doc,message:'Saved',duration:100,action:{label:'Undo',onClick:()=>new Promise((_,fail)=>{reject=fail;})}});
-  const button=ui.element.querySelector('.tblu-toast-actions').querySelector('button');button.focus();ui.element.dispatchEvent({type:'focusin'});
-  const work=click(button);ui.element.dispatchEvent({type:'focusout',relatedTarget:null});ui.element.dispatchEvent({type:'pointerleave'});advance(500);assert.equal(ui.element.isConnected,true);assert.equal(timers.size,0);
-  reject(new Error('Undo failed'));await work;assert.equal(errors[0].source,'toast');assert.equal(ui.element.isConnected,true);assert.equal(button.disabled,false);
-  await ui.destroy();assert.equal(doc.activeElement,anchor);assert.equal(timers.size,0);
+test('route dismissal closes modals without tearing down tooltip bindings',async()=>{
+ const {doc,anchor}=boundary();const tooltip=attachTooltip(anchor,{text:'Persistent description'}),dialog=openDialog({document:doc,title:'Route task',content:doc.createElement('p')});
+ await dismissDialogs(doc);assert.equal(dialog.element.isConnected,false);assert.equal(tooltip.element.isConnected,true);assert.ok(anchor.getAttribute('aria-describedby'));await destroyFeedback(doc);
+});
+test('toasts stack independently and pass text, timing and translated labels to the shared host',async()=>{
+  const {doc}=boundary();let closed=0;
+  const first=showToast({document:doc,message:'<b>Saved</b>',duration:100,onClose:()=>closed++});
+  const second=showToast({document:doc,message:'Failed',variant:'danger',duration:0,closeLabel:'Dismiss'});
+  assert.equal(first.element.textContent,'<b>Saved</b>');
+  assert.equal(first.element.options.duration,100);
+  assert.equal(second.element.options.type,'error');
+  assert.equal(second.element.options.data.closeLabel,'Dismiss');
+  assert.equal(second.element.options.duration,Infinity);
+  await first.close();await first.destroy();assert.equal(closed,1);assert.ok(second.element.isConnected);
+  await second.close();
+});
+test('toast actions report rejected work, remain retryable and dismiss on success',async()=>{
+  const {doc,errors}=boundary();let retry=false;
+  const ui=showToast({document:doc,message:'Saved',action:{label:'Undo',async onClick(){if(!retry)throw new Error('Undo failed')}}});
+  const action=ui.element.options.action;
+  assert.equal(action.dismiss,false);await action.onAction();
+  assert.equal(errors[0].source,'toast');assert.ok(ui.element.isConnected);
+  retry=true;await action.onAction();assert.equal(ui.element,undefined);
 });
 test('tooltips remove OS titles, preserve author IDs, and clean up automatically after anchor removal',async()=>{
   const {doc,anchor,observers}=boundary();anchor.setAttribute('title','Original title');
@@ -98,19 +147,28 @@ test('tooltips remove OS titles, preserve author IDs, and clean up automatically
   anchor.id='author-target';const second=attachTooltip(anchor,{text:'Details'});anchor.remove();observers.filter(observer=>!observer.disconnected).forEach(observer=>observer.callback([]));assert.equal(second.element.isConnected,false);assert.equal(anchor.id,'author-target');assert.equal(anchor.getAttribute('title'),'Original title');
   await destroyFeedback(doc);
 });
+test('tooltip description preserves the trigger name and existing description tokens',()=>{
+  const {doc,anchor,observers}=boundary();anchor.setAttribute('aria-label','Open navigation');anchor.setAttribute('aria-labelledby','author-label');anchor.setAttribute('aria-describedby','author-help');
+  const ui=attachTooltip(anchor,{text:'Navigation help'});anchor.setAttribute('aria-labelledby','author-label '+ui.element.id);
+  observers.filter(observer=>!observer.disconnected).forEach(observer=>observer.callback([]));
+  assert.equal(anchor.getAttribute('aria-labelledby'),'author-label');assert.equal(anchor.getAttribute('aria-label'),'Open navigation');assert.equal(anchor.getAttribute('aria-describedby'),'author-help '+ui.element.id+'-description');
+  const description=doc.querySelector('#'+ui.element.id+'-description');assert.equal(description.hidden,true);assert.equal(description.textContent,'Navigation help');
+  ui.setText('Updated help');assert.equal(description.textContent,'Updated help');
+  ui.destroy();assert.equal(anchor.getAttribute('aria-describedby'),'author-help');assert.equal(anchor.getAttribute('aria-labelledby'),'author-label');
+});
 test('destroyFeedback disposes timers/modals/tooltips for one scope without touching another',async()=>{
   const {doc,timers}=boundary(),scope=doc.createElement('section'),other=doc.createElement('section');scope.className=other.className='tblu-root';doc.body.append(scope,other);
   const anchor=doc.createElement('button');scope.append(anchor);anchor.setAttribute('title','Scoped help');
   const dialog=openDialog({root:scope,title:'Scoped modal',content:doc.createElement('p')}),toast=showToast({root:scope,message:'Scoped message',duration:1000}),tooltip=attachTooltip(anchor,{text:'Scoped tooltip'});
   const retained=showToast({root:other,message:'Other scope',duration:0});await destroyFeedback(scope);
-  assert.equal(dialog.element.isConnected,false);assert.equal(toast.element.isConnected,false);assert.equal(tooltip.element.isConnected,false);assert.equal(anchor.getAttribute('title'),'Scoped help');assert.equal(timers.size,0);assert.equal(retained.element.isConnected,true);await retained.destroy();
+  assert.equal(dialog.element.isConnected,false);assert.equal(toast.element,undefined);assert.equal(tooltip.element.isConnected,false);assert.equal(anchor.getAttribute('title'),'Scoped help');assert.equal(timers.size,0);assert.equal(retained.element.isConnected,true);await retained.destroy();
 });
 
 test('one connection observer disposes externally removed feedback and clears pending expiry',async()=>{
   const {doc,anchor,observers,timers}=boundary();
-  const dialog=openDialog({document:doc,title:'Dialog',content:doc.createElement('p')}),toast=showToast({document:doc,message:'Toast',duration:1000}),tooltip=attachTooltip(anchor,{text:'Help'});
+  const dialog=openDialog({document:doc,title:'Dialog',content:doc.createElement('p')}),tooltip=attachTooltip(anchor,{text:'Help'});
   assert.equal(observers.filter(observer=>!observer.disconnected).length,1,'a document shares one connection observer');
-  dialog.element.remove();toast.element.remove();tooltip.element.remove();observers.filter(observer=>!observer.disconnected).forEach(observer=>observer.callback([]));await settle();
+  dialog.element.remove();tooltip.element.remove();observers.filter(observer=>!observer.disconnected).forEach(observer=>observer.callback([]));await settle();
   assert.equal(timers.size,0);assert.equal(dialog.element.open,false);assert.ok(observers.every(observer=>observer.disconnected));
   await destroyFeedback(doc);
 });

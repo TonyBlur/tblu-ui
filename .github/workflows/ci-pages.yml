@@ -32,17 +32,19 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - name: Install locked dependencies
-        run: npm ci
+        run: npm run setup
       - name: Check the design system contract
         run: npm run check
       - name: Test component and adapter behavior
         run: npm test
       - name: Build the component studio
         run: npm run build
-        env:
-          PAGES_BASE: /tblu-ui/
+      - name: Build the shared library
+        run: npm --prefix next run build:library
+      - name: Check the built exports and package behavior
+        run: node --test next/test/*.test.mjs
       - name: Inspect the distributable package
-        run: npm pack --dry-run --ignore-scripts
+        run: npm pack ./next --dry-run --ignore-scripts
       - name: Configure GitHub Pages
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
@@ -50,7 +52,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: demo-dist
+          path: next/dist
 
   deploy:
     name: Deploy the component studio
