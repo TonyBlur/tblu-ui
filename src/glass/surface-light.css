@@ -1,21 +1,41 @@
 /* Separate the decorative light from the glass canvas and the focus outline. */
+@property --tblu-direct-light {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
 :where([data-glass-host], [data-glass-light-item], .tblu-sidebar-item, [data-tblu-surface])::before {
   content: "";
   pointer-events: none;
   position: absolute;
-  inset: 0;
-  padding: 1px;
+  inset: var(--tblu-light-inset, 0px);
+  padding: var(--tblu-light-width, 1px);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
   z-index: 1;
   border-radius: inherit;
   background:
-    radial-gradient(ellipse 92px 60px at var(--tblu-hover-light-x, 50%) var(--tblu-hover-light-y, 50%), color-mix(in srgb, var(--tblu-accent, #98c9ff) var(--tblu-direct-light, 0%), transparent), transparent 88%),
-    radial-gradient(ellipse 100% 120% at var(--tblu-ambient-x, 50%) var(--tblu-ambient-origin, top), color-mix(in srgb, var(--tblu-accent, #98c9ff) calc(var(--tblu-ambient-strength, 0) * 100%), transparent), transparent 78%);
+    radial-gradient(
+      ellipse 84px 56px at var(--tblu-hover-light-x, 50%) var(--tblu-hover-light-y, 50%),
+      color-mix(in srgb, var(--tblu-hover-light-core, #ffffff) calc(var(--tblu-direct-light, 0%) * 0.92), transparent) 0%,
+      color-mix(in srgb, var(--tblu-hover-light-color, var(--tblu-accent, var(--tblu-color-accent, #98c9ff))) calc(var(--tblu-direct-light, 0%) * 0.62), transparent) 38%,
+      transparent 86%
+    ),
+    radial-gradient(
+      ellipse 100% 120% at var(--tblu-ambient-x, 50%) var(--tblu-ambient-origin, top),
+      color-mix(in srgb, var(--tblu-hover-light-color, var(--tblu-accent, var(--tblu-color-accent, #98c9ff))) calc(var(--tblu-ambient-strength, 0) * 100%), transparent),
+      transparent 78%
+    );
   opacity: 0;
-  transition: opacity var(--tblu-timing, 230ms) ease;
+  transition: opacity var(--tblu-timing, 230ms) ease, --tblu-direct-light var(--tblu-timing, 230ms) ease;
 }
-:where([data-glass-hover-lit])::before { --tblu-direct-light: 88%; opacity: var(--tblu-hover-light-opacity, 1); }
+:where([data-glass-host].border, .tblu-glass-base.border, .tblu-glass-textarea)::before {
+  --tblu-light-inset: -1px;
+}
+:where([data-glass-hover-lit])::before {
+  --tblu-direct-light: var(--tblu-hover-light-strength, 88%);
+  opacity: var(--tblu-hover-light-opacity, 1);
+}
 /* A live lens paints its own moving edge. Never leave a second, stationary
    rim underneath it, including when a navigation row also receives light. */
 [data-glass-host][data-glass-ready]::before,
@@ -34,3 +54,4 @@
 @media (prefers-reduced-motion: reduce) {
   :where([data-glass-host], [data-glass-light-item], .tblu-sidebar-item, [data-tblu-surface])::before { transition: none; }
 }
+:where([data-tblu-motion=reduced]) :where([data-glass-host], [data-glass-light-item], .tblu-sidebar-item, [data-tblu-surface])::before { transition: none; }

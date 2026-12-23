@@ -210,7 +210,7 @@ export function Materials({material, setMaterial, values, setValues, reset}: {
           iconPosition="start" blur={values.blur} tint={values.tint} pulse={pulse} onClick={() => setPulse(value => value + 1)}
           optics={{ refraction: values.bend, dispersion: values.dispersion, rim: values.rim }}>
           {copy('液态玻璃', 'Liquid glass')}
-        </GlassButton> : <div data-card-material={material} className="studio-optic-card studio-card-material tblu-glass-base" style={studioCardMaterial(material, values).style}>
+        </GlassButton> : <div data-glass-host={material === 'frosted' ? '' : undefined} data-card-material={material} className={`studio-optic-card studio-card-material tblu-glass-base ${material === 'frosted' ? 'border' : ''}`} style={studioCardMaterial(material, values).style}>
           {material === 'frosted' ? <><Layers3 size={24} />{copy('磨砂玻璃', 'Frosted glass')}</> : <><Square size={24} />{copy('实色', 'Solid')}</>}
         </div>}
       </div>

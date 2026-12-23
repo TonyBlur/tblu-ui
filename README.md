@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="src/studio/mark.svg" width="72" height="72" alt="tblu-ui" />
+
 # tblu-ui
 
 **One optical design system for React and the DOM**
@@ -10,7 +12,7 @@ Liquid Glass · Frosted Glass · Solid Surfaces · Light & Dark Themes · Zero W
 
 </div>
 
-![tblu-ui Studio overview in dark liquid glass](docs/images/studio-dark.png)
+![tblu-ui Studio overview in dark liquid glass](docs/images/studio-dark-en.png)
 
 ## Highlights
 
@@ -20,12 +22,12 @@ Liquid Glass · Frosted Glass · Solid Surfaces · Light & Dark Themes · Zero W
 - **Configurable geometry & typography** — 18 independent component shape families (`--tblu-radius-*`), locally bundled `Cal Sans`, `Geist`, and `Geist Mono` fonts with CJK fallbacks, and shared Lucide icons.
 - **112-type interactive bilingual studio** — Organized across 12 pages in English and Simplified Chinese, with optional specialist adapters for FullCalendar, ECharts, Tiptap, and CodeMirror.
 
-![tblu-ui Studio materials panel in light theme](docs/images/studio-light.png)
+![tblu-ui Studio materials panel in light theme](docs/images/studio-light-en.png)
 
 <details>
 <summary>More screenshots — DataTable &amp; FloatingToolbar</summary>
 
-![tblu-ui DataTable and contextual FloatingToolbar in dark mode](docs/images/studio-collections-dark.png)
+![tblu-ui DataTable and contextual FloatingToolbar in dark mode](docs/images/studio-collections-dark-en.png)
 
 </details>
 

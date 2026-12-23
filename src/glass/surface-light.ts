@@ -23,6 +23,20 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
   const lit = new Set<HTMLElement>()
   const enabled = (el: HTMLElement) => !preference.matches && !el.closest('[data-glass-light=off], [data-tblu-material=solid]')
   const hoverEnabled = (el: HTMLElement) => enabled(el) && !el.matches('[data-glass-morphing], [aria-expanded=true]:is([aria-haspopup=menu], [aria-haspopup=listbox], [aria-haspopup=dialog], [role=combobox])')
+  function syncBorderInset(el: HTMLElement) {
+    const cs = win.getComputedStyle(el)
+    const bt = parseFloat(cs.borderTopWidth) || 0
+    const br = parseFloat(cs.borderRightWidth) || 0
+    const bb = parseFloat(cs.borderBottomWidth) || 0
+    const bl = parseFloat(cs.borderLeftWidth) || 0
+    if (bt || br || bb || bl) {
+      el.style.setProperty('--tblu-light-inset', `${-bt}px ${-br}px ${-bb}px ${-bl}px`)
+      el.style.setProperty('--tblu-light-width', `${Math.max(1, bt, br, bb, bl)}px`)
+    } else {
+      el.style.removeProperty('--tblu-light-inset')
+      el.style.removeProperty('--tblu-light-width')
+    }
+  }
   function clearHover() {
     current?.removeAttribute('data-glass-hover-lit')
     if (current?.matches(itemSelector)) requestAmbient()
@@ -43,7 +57,10 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
     const target = event.target instanceof Element ? event.target.closest<HTMLElement>(surface) : null
     if (!target || !inScope(target) || !hoverEnabled(target) ||
         target.matches(':disabled, [aria-disabled=true]') || target.closest('[inert]')) return clearHover()
-    if (current !== target) clearHover()
+    if (current !== target) {
+      clearHover()
+      syncBorderInset(target)
+    }
     current = target
     point = { x: event.clientX, y: event.clientY }
     if (!frame) frame = win.requestAnimationFrame(paintHover)

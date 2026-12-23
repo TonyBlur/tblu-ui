@@ -230,3 +230,26 @@ npm.cmd run build
   - 书签多选弹出 `FloatingToolbar`，批量操作与清空选择正常；
   - 表格粘性表头（`mountFloatingTableHeader`）随卡片滚动、无表头白晕、行分割线笔直；
   - 右键菜单 / 操作菜单 / 确认弹窗 / Toast / 表单校验与设置分组行在键盘 `Tab` / 方向键 / `Escape` 下操作顺畅。
+
+---
+
+## 六、开发期增量同步记录（供 `tblu-bookmark` AI 实时核对）
+
+> 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并同步重打本地 `D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.1.tgz`。
+
+### 2026-12-24 · 磨砂玻璃悬停边缘反光修复（React + DOM 双端生效）
+
+- **问题根因**：
+  1. 带 `1px` 边框的磨砂宿主此前 `::before` 使用 `inset: 0`，绘制在 padding-box 内侧，形成 1px 双层内边与圆角曲率偏差；
+  2. 鼠标移出时 `--tblu-direct-light` 未注册为可插值 `@property`，离开瞬间 0ms 闪灭；
+  3. 浅色模式下直接复用深蓝文本强调色 `--tblu-accent`，导致浅色磨砂卡片边缘呈深蓝墨渍感；且 `@tblu/ui/dom` 中未定义 `--tblu-accent`，导致 DOM 端自定义主题色未同步到悬停/邻项反光；
+  4. `.tblu-record::before` 与 `[data-glass-host]::before` 冲突；`.tblu-sidebar` / `.tblu-search` 缺少默认 `position: relative` 兜底。
+- **修复内容（无 Breaking Change，无需应用侧改代码）**：
+  - `surface-light.css` 注册 `@property --tblu-direct-light` 实现进出双端平滑淡入淡出，默认使用 `inset: var(--tblu-light-inset, 0px)` 并在带边框宿主自动对齐 `-1px`（同时 `surface-light.ts` 在切换悬停目标时按实际计算边框宽度动态同步 `--tblu-light-inset` / `--tblu-light-width`）；
+  - React（`styles.css`）与 DOM（`dom/tokens.css`）均新增深浅主题专用高光色 Token：`--tblu-hover-light-color`、`--tblu-hover-light-core`、`--tblu-hover-light-strength`，DOM 端自动绑定 `--tblu-color-accent`，确保 `tblu-bookmark` 切换任意主题色时磨砂边缘反光与侧栏邻项环境光同步变色；
+  - `.tblu-record` 悬停/选中底色迁移至 `::after`，`GlassTextarea` 补齐 `1px` 边框，DOM `.tblu-sidebar` / `.tblu-search` 补齐 `position: relative` 兜底。
+- **`tblu-bookmark` 动作**：重新拉取 / 复制最新重打的 `D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.1.tgz` 即可自动获得上述全部 DOM 与样式修复，无需额外改动业务代码。
+- **最新交付包校验值**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.1.tgz`（`855.8 kB`，108 files）
+  - SHA-256：`2D890EC18D858BC1F88315C1D9367F2B7DB5B14FF657944E4AF0DAFB11E8B8F3`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（149/149）、`npm run build`、无头 Chromium 深浅双主题磨砂悬停与液态回归实测。

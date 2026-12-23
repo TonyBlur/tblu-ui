@@ -5,6 +5,9 @@
     --tblu-font-mono:'Geist Mono','SF Mono',Consolas,monospace;
     --tblu-font-size:13px; --tblu-line-height:1.55;
     --tblu-color-accent:#0284c7; --tblu-color-accent-ink:var(--tblu-color-accent);
+    --tblu-hover-light-color:color-mix(in srgb,var(--tblu-color-accent) 82%,white);
+    --tblu-hover-light-core:color-mix(in srgb,var(--tblu-color-accent) 52%,white);
+    --tblu-hover-light-strength:78%;
     --tblu-color-bg:#f1f3f5; --tblu-color-surface:#ffffff; --tblu-color-text:#171f29;
     --tblu-color-muted:#526475; --tblu-color-border:#2848581c; --tblu-color-danger:#ad3347;
     --tblu-color-control-border:color-mix(in srgb,var(--tblu-color-muted) 75%,var(--tblu-color-bg));
@@ -30,6 +33,9 @@
     --tblu-color-bg:#101317; --tblu-color-surface:#1b2027; --tblu-color-text:#f0f3f7;
     --tblu-color-muted:#adbac7; --tblu-color-border:#c4e2f317; --tblu-color-danger:#fa98a6;
     --tblu-color-accent-ink:color-mix(in srgb,var(--tblu-color-accent) 60%,#c0ece7);
+    --tblu-hover-light-color:color-mix(in srgb,var(--tblu-color-accent) 56%,white);
+    --tblu-hover-light-core:color-mix(in srgb,var(--tblu-color-accent) 22%,white);
+    --tblu-hover-light-strength:88%;
     --tblu-color-accent-soft:color-mix(in srgb,var(--tblu-color-accent) 20%,transparent);
     --tblu-menu-fill:color-mix(in srgb,var(--tblu-color-bg) 88%,transparent);
     --tblu-lens-brightness:.82; color-scheme:dark;
