@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeTheme,normalizeRadii,radiusDefaults,radiusToken} from '../next/src/dom/theme.mjs';
+import {normalizeTheme,normalizeRadii,radiusDefaults,radiusToken} from '../src/dom/theme.mjs';
 test('theme contract validates controls and keeps unknown application settings out of the UI layer',()=>{
   assert.equal(normalizeTheme({theme:'dark',blur:16,contrast:0,applicationSecret:'not portable'}).theme,'dark');
+  assert.equal(normalizeTheme({material:'frosted'}).material,'frosted');
   assert.equal('applicationSecret' in normalizeTheme({applicationSecret:'not portable'}),false);
   for(const value of [{theme:'blue'},{material:'metal'},{motion:false},{accent:'red'},{blur:0},{contrast:.5},{contrast:'0.2'},{motionDuration:99},{motionDistance:49},{pressScale:.8},{textOverflow:'hidden'}]) assert.throws(()=>normalizeTheme(value));
 });

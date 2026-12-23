@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {normalizeRadii,radiusDefaults} from '../next/src/dom/theme.mjs'
+import {normalizeRadii,radiusDefaults} from '../src/dom/theme.mjs'
 test('single-line and multi-line controls retain independent defaults',()=>{
   assert.equal(radiusDefaults.input,'pill')
   assert.equal(typeof radiusDefaults.textarea,'number')

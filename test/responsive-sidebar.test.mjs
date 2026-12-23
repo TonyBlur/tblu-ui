@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mountResponsiveSidebar} from '../next/src/dom/responsive-sidebar.js';
+import {mountResponsiveSidebar} from '../src/dom/responsive-sidebar.js';
 
 class Target {
   listeners=new Map();attributes=new Map();children=[];tabIndex=0;disabled=false;isConnected=true;

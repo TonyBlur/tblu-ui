@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {liveValue, snapValue} from '../next/src/glass/controls/drag-value.ts'
+import {liveValue, snapValue} from '../src/glass/controls/drag-value.ts'
 
 test('single slider emits while dragging, skips repeat steps and restores on cancellation', () => {
   const report = liveValue(0.1)

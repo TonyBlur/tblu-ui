@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {shiftRange,mountRangeBand,mountCardLayout} from '../next/src/dom/interaction-controls.js';
-import {breadcrumbParts,mountViewSwitch} from '../next/src/dom/patterns-shell.js';
+import {shiftRange,mountRangeBand,mountCardLayout} from '../src/dom/interaction-controls.js';
+import {breadcrumbParts,mountViewSwitch} from '../src/dom/patterns-shell.js';
 test('range band movement preserves its span while clamping and respecting steps',()=>{
   assert.deepEqual(shiftRange(20,80,10),[30,90]);assert.deepEqual(shiftRange(20,80,99),[40,100]);assert.deepEqual(shiftRange(20,80,-99),[0,60]);
   assert.deepEqual(shiftRange(.2,.6,.15,{min:0,max:1,step:.1}),[.3,.7]);assert.throws(()=>shiftRange(80,20,2));

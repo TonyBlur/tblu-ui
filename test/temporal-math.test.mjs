@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseISODate,isoFromEpoch,addDateDays,addDateMonths,calendarDates,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime } from '../next/src/dom/temporal-math.mjs';
+import { parseISODate,isoFromEpoch,addDateDays,addDateMonths,calendarDates,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime } from '../src/dom/temporal-math.mjs';
 
 test('Gregorian dates validate leap years, early years and DST-safe day arithmetic',()=>{
   assert.equal(parseISODate('2023-02-29'),null); assert.ok(parseISODate('2024-02-29')); assert.equal(parseISODate('0000-01-01'),null);

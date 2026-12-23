@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {snapRangeValue,mountContinuousRange} from '../next/src/dom/continuous-range.js';
+import {snapRangeValue,mountContinuousRange} from '../src/dom/continuous-range.js';
 
 test('snapping honors a min-based grid, fractional steps, any and an off-grid maximum',()=>{
   assert.equal(snapRangeValue(5.4,{min:1,max:10,step:2}),5);

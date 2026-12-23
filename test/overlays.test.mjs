@@ -4,8 +4,8 @@ import fs from 'node:fs/promises';
 
 // Import the actual overlay implementation with its browser-only imports replaced
 // by boundary stubs. No overlay logic is duplicated in this harness.
-const source = (await fs.readFile(new URL('../next/src/dom/overlays.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
-const moduleSource = `const mountGlassPopup=()=>null; const icon = () => '<svg></svg>'; const createMaterial = () => ({refresh(){},destroy(){}}); const menuEnter = () => {}; const menuLeave = () => Promise.resolve(); const stopPopupMotion = () => {};\n${source}`;
+const source = (await fs.readFile(new URL('../src/dom/overlays.js', import.meta.url), 'utf8')).replace(/^import .*;\r?\n/gm, '');
+const moduleSource = `const mountAnchorPopup=(el,anchor,opts={})=>{if(!el._deferPlacement)el.setAttribute('data-current-placement',opts.placement||'bottom-end');return {update(){},destroy(){}};}; const mountGlassPopup=()=>null; const icon = () => '<svg></svg>'; const createMaterial = () => ({refresh(){},destroy(){}}); const menuEnter = () => {}; const menuLeave = () => Promise.resolve(); const stopPopupMotion = () => {};\n${source}`;
 const { createPopover, openMenu, destroyOverlays, nextTabTarget } = await import(`data:text/javascript,${encodeURIComponent(moduleSource)}`);
 
 class Target {
@@ -23,7 +23,6 @@ class Element extends Target {
     Object.defineProperty(this, 'className', { get: () => [...classes].join(' '), set: value => { classes.clear(); String(value).split(/\s+/).forEach(name => classes.add(name)); } });
     const properties = new Map(); this.style = { setProperty: (name, value) => properties.set(name, value), removeProperty: name => properties.delete(name), getPropertyValue: name => properties.get(name) || '' };
     this.properties = properties;
-    if (name === 'wa-popup') { this.updateComplete = Promise.resolve(true); this.setAttribute('data-current-placement','bottom-end'); }
   }
   append(...nodes) { for (const child of nodes) { child.parentElement = this; this.children.push(child); child.connect(this.isConnected); } }
   connect(value) { this.isConnected = value; this.children.forEach(child => child.connect(value)); }
@@ -57,7 +56,7 @@ function browserBoundary({positioned=true}={}) {
   };
   doc.documentElement = new Element(doc, 'html'); doc.documentElement.connect(true);
   doc.body = new Element(doc, 'body'); doc.documentElement.append(doc.body); doc.activeElement = doc.body;
-  doc.createElement = name => {const element=new Element(doc,name);if(name==='wa-popup'&&!positioned)element.removeAttribute('data-current-placement');return element;};
+  doc.createElement = name => {const element=new Element(doc,name);if(!positioned)element._deferPlacement=true;return element;};
   doc.querySelectorAll = selector => doc.documentElement.querySelectorAll(selector);
   const anchor = doc.createElement('button'), next = doc.createElement('button'); doc.body.append(anchor, next);
   const content = () => doc.createElement('p');
@@ -128,12 +127,12 @@ test('a scoped theme is copied to its portal and refreshed without a stylesheet 
   await destroyOverlays(scope); assert.equal(popup.isConnected, false);
 });
 
-test('menu tab order includes delegated web controls and honors explicit tab exclusions',()=>{
-  const {doc,anchor,next}=browserBoundary(),picker=doc.createElement('wa-color-picker'),popup=doc.createElement('div');
-  next.remove();picker.tabIndex=-1;doc.body.append(picker,next,popup);
+test('menu tab order includes focusable controls and honors explicit tab exclusions',()=>{
+  const {doc,anchor,next}=browserBoundary(),picker=doc.createElement('button'),popup=doc.createElement('div');
+  next.remove();doc.body.append(picker,next,popup);
   assert.equal(nextTabTarget(anchor,popup,false),picker);
-  picker.setAttribute('tabindex','-1');assert.equal(nextTabTarget(anchor,popup,false),next);
-  picker.removeAttribute('tabindex');picker.disabled=true;assert.equal(nextTabTarget(anchor,popup,false),next);
+  picker.tabIndex=-1;picker.setAttribute('tabindex','-1');assert.equal(nextTabTarget(anchor,popup,false),next);
+  picker.tabIndex=0;picker.removeAttribute('tabindex');picker.disabled=true;assert.equal(nextTabTarget(anchor,popup,false),next);
   assert.equal(nextTabTarget(next,popup,true),anchor);
 });
 

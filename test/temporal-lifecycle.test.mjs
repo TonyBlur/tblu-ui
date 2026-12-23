@@ -4,9 +4,9 @@ import fs from 'node:fs/promises';
 
 // Only the browser portal boundary is stubbed. The actual picker implementation,
 // property bridge and date/time constraint logic are exercised below.
-const source = (await fs.readFile(new URL('../next/src/dom/temporal.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
-const prefix = `import {bridgeProperty} from ${JSON.stringify(new URL('../next/src/dom/control-helpers.mjs',import.meta.url).href)};
-import {parseISODate,addDateDays,addDateMonths,calendarDates,localeWeekStart,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime} from ${JSON.stringify(new URL('../next/src/dom/temporal-math.mjs',import.meta.url).href)};
+const source = (await fs.readFile(new URL('../src/dom/temporal.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
+const prefix = `import {bridgeProperty} from ${JSON.stringify(new URL('../src/dom/control-helpers.mjs',import.meta.url).href)};
+import {parseISODate,addDateDays,addDateMonths,calendarDates,localeWeekStart,dateAllowed,nearestDate,parseTime,formatTime,timeConstraints,timeAllowed,timeCandidates,nearestTime,nearestAllowedTime} from ${JSON.stringify(new URL('../src/dom/temporal-math.mjs',import.meta.url).href)};
 const portals = [];
 function createPopover(anchor,{content,onClose}) {
   const doc=anchor.ownerDocument,popup=doc.createElement('div'),panel=doc.createElement('div'); panel.append(content);popup.append(panel);doc.body.append(popup);popup.panel=panel;popup.updateComplete=Promise.resolve();

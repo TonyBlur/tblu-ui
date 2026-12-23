@@ -2,7 +2,7 @@
 import { registerHooks, createRequire } from 'node:module'
 import { readFileSync, existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-const require = createRequire(new URL('../next/package.json', import.meta.url))
+const require = createRequire(new URL('../package.json', import.meta.url))
 const ts = require('typescript')
 registerHooks({
   resolve(specifier, context, next) {

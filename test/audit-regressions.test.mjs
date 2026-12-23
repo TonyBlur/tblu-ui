@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {validateWizardStep} from '../next/src/dom/patterns-workflow.js';
-import {mountManagedEngine,validateGridData,gridSearchPredicate} from '../next/src/dom/engines.js';
+import {validateWizardStep} from '../src/dom/patterns-workflow.js';
+import {mountManagedEngine,validateGridData,gridSearchPredicate} from '../src/dom/engines.js';
 
 test('wizard only validates fields reachable at the current step',()=>{
  const values={name:'Example',email:'',accept:false};
@@ -14,7 +14,7 @@ test('wizard only validates fields reachable at the current step',()=>{
  assert.throws(()=>validateWizardStep(values,3));
 });
 test('optional styles cannot reorder material and component layers',()=>{
- const first=fs.readFileSync(new URL('../next/src/dom/engines.css',import.meta.url),'utf8').split('\n')[0].trim();
+ const first=fs.readFileSync(new URL('../src/dom/engines.css',import.meta.url),'utf8').split('\n')[0].trim();
  assert.equal(first,'@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components;');
 });
 function fixture(){const doc={defaultView:{},createElement(){return {className:'',isConnected:true,remove(){this.isConnected=false;}};}};const host={ownerDocument:doc,isConnected:true,append(node){this.child=node;}};return host;}

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {bindMediaPlayback,formatMediaTime} from '../next/src/dom/media-playback.js';
+import {bindMediaPlayback,formatMediaTime} from '../src/dom/media-playback.js';
 
 function fixture() {
   const player=Object.assign(new EventTarget(),{currentTime:0,duration:NaN,paused:true,playbackRate:1,defaultPlaybackRate:1,volume:1});

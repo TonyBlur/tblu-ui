@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mountFloatingTableHeader} from '../next/src/dom/floating-table.js';
+import {mountFloatingTableHeader} from '../src/dom/floating-table.js';
 
 class Target {
   listeners=new Map();

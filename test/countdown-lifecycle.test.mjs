@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createCountdown} from '../next/src/dom/patterns-workflow.js'
+import {createCountdown} from '../src/dom/patterns-workflow.js'
 
 test('countdown retains fractional seconds over pause, resume, reset and replay',()=>{
   let now=0

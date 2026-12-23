@@ -1,0 +1,42 @@
+@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components;
+@layer tblu.components {
+  .tblu-engine { min-width:0; font:var(--tblu-font-size)/1.5 var(--tblu-font-body); color:var(--tblu-color-text); }
+  .tblu-engine-scheduler { --fc-border-color:var(--tblu-color-border); --fc-today-bg-color:var(--tblu-color-accent-soft); --fc-neutral-bg-color:var(--tblu-surface-fill); --fc-page-bg-color:transparent; --fc-event-bg-color:var(--tblu-color-accent-soft); --fc-event-border-color:transparent; --fc-event-text-color:var(--tblu-color-accent-ink); --fc-list-event-hover-bg-color:var(--tblu-color-accent-soft); font-size:12px; }
+  .tblu-engine-scheduler .fc-scrollgrid { border:0!important; }
+  .tblu-engine-scheduler .fc-view-harness { border-radius:var(--tblu-radius-table);overflow:hidden;background:var(--tblu-surface-fill);box-shadow:var(--tblu-shadow-control);isolation:isolate; }
+  .tblu-engine-scheduler .fc-scrollgrid-section>td { border-inline:0;border-bottom:0; }
+  .tblu-engine-scheduler :is(.fc-list,.fc-list-empty) { border:0;background:transparent; }
+  .tblu-engine-scheduler .fc-daygrid-day-number { padding:8px 12px; }
+  .tblu-engine-scheduler .fc-col-header { border:0; border-radius:var(--tblu-radius-button); background:var(--tblu-surface-fill); }
+  .tblu-engine-scheduler .fc-col-header-cell { border:0!important; padding:10px 0; }
+  .tblu-engine-scheduler .fc-daygrid-day { min-height:60px; }
+  .tblu-engine-scheduler .fc-event { border:0; border-radius:var(--tblu-radius-button); padding:3px 8px; margin-block:3px; color:var(--tblu-color-accent-ink); background:var(--tblu-color-accent-soft); }
+  .tblu-engine-scheduler .fc-daygrid-event { min-width:0;max-width:100%;overflow:hidden;white-space:normal; }
+  .tblu-engine-scheduler .fc-event-main>span { display:block;min-width:0;max-width:100%;overflow:hidden;overflow-wrap:anywhere;white-space:var(--tblu-text-space,normal);text-overflow:var(--tblu-text-end,clip); }
+  .tblu-engine-scheduler .fc { min-width:320px; }
+  .tblu-engine-scheduler { overflow-x:auto; }
+  .tblu-engine-scheduler .fc-daygrid-event-dot { border-color:var(--tblu-color-accent-ink); }
+  .tblu-engine-scheduler .fc-popover { border:0; border-radius:var(--tblu-radius-panel); background:var(--tblu-menu-fill); color:var(--tblu-color-text); box-shadow:var(--tblu-shadow-floating); }
+  .tblu-engine-scheduler .fc-popover-header { background:none; padding:12px; }
+  .tblu-engine-scheduler .fc-icon-x:before { content:''; width:18px; height:18px; display:block; background:currentColor; mask:var(--tblu-engine-close-icon) center/contain no-repeat; }
+  .tblu-engine-scheduler .fc-highlight { background:var(--tblu-color-accent-soft); }
+  .tblu-engine-chart { width:100%; height:320px; }
+  .tblu-rich-editor { width:100%; max-width:none; box-sizing:border-box; min-height:240px; padding:20px; border:0; border-radius:var(--tblu-radius-panel); background:color-mix(in srgb,var(--tblu-color-muted) 4%,transparent); outline:none; overflow-wrap:anywhere; }
+  .tblu-rich-editor:focus-visible { box-shadow:var(--tblu-focus-light); }
+  .tblu-rich-editor :is(h1,h2,h3) { font-size:revert; letter-spacing:normal; }
+  .tblu-rich-editor p { margin-block:10px; }
+  .tblu-rich-editor blockquote { border-inline-start:2px solid var(--tblu-color-accent-mid); padding-inline-start:16px; margin-inline:0; color:var(--tblu-color-muted); }
+  .tblu-rich-editor pre { white-space:pre-wrap; padding:16px; border-radius:16px; background:var(--tblu-color-bg); font:12px/1.7 ui-monospace,monospace; }
+  .tblu-engine-code,.tblu-engine-diff { border-radius:var(--tblu-radius-panel); background:color-mix(in srgb,var(--tblu-color-muted) 4%,transparent); }
+  .tblu-engine-diff .cm-mergeView { display:flex; overflow:auto; border-radius:var(--tblu-radius-panel); }
+  .tblu-engine-diff .cm-mergeViewEditors { flex:1; min-width:420px; }
+  @media (max-width:640px) {
+    .tblu-engine-diff .cm-mergeViewEditors { flex-direction:column; min-width:0; }
+    .tblu-engine-diff .cm-mergeViewEditor { flex:0 0 auto!important; min-width:0; width:100%; }
+    .tblu-engine-diff .cm-merge-revert { width:auto; height:28px; display:flex; align-items:center; justify-content:center; }
+  }
+  .tblu-engine-diff .cm-merge-revert { background:transparent; border:0; }
+  .tblu-engine-diff .cm-changedLine { background:color-mix(in srgb,var(--tblu-color-accent) 8%,transparent); }
+  .tblu-engine-diff .cm-insertedText { background:color-mix(in srgb,#369d84 20%,transparent); }
+  .tblu-engine-diff .cm-deletedText { background:color-mix(in srgb,var(--tblu-color-danger) 15%,transparent); }
+}

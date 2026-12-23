@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mountResponsiveDrawer} from '../next/src/dom/responsive-drawer.js';
+import {mountResponsiveDrawer} from '../src/dom/responsive-drawer.js';
 test('drawers switch placement at the breakpoint and release their listener on cleanup',()=>{
  const query=Object.assign(new EventTarget(),{matches:false});let attribute='start';
  const drawer={placement:'start',dataset:{},ownerDocument:{defaultView:{matchMedia:()=>query}},getAttribute:()=>attribute,setAttribute:(_,v)=>{attribute=v;},removeAttribute:()=>{attribute=null;}};

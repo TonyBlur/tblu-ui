@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {componentCatalog,categories} from '../next/src/dom/catalog.mjs'
-import {catalogZh as messages} from '../next/src/studio/catalog-zh.js'
-import {nativeRoutes} from '../next/src/studio/coverage.ts'
+import {componentCatalog,categories} from '../src/dom/catalog.mjs'
+import {catalogZh as messages} from '../src/studio/catalog-zh.js'
+import {nativeRoutes} from '../src/studio/coverage.ts'
 test('every directory group and component has a Chinese display label',()=>{
   for (const key of [...categories.map(c=>c.title),...componentCatalog.map(c=>c.type)])
     assert.ok(messages[key],key)

@@ -1,15 +1,15 @@
 # DOM API guide
 
-For React components and styles see the [package guide](../next/README.md).
+For React components and styles see the [package guide](PACKAGE.md).
 
-Import `@tblu/ui-next/dom/styles.css` once. Initialize `await mountUI(root, options)` after the DOM is available; call `destroy()` when unmounting. Controls added later are observed and enhanced. A source input/select keeps its name and native form value; the visible adapter never submits a duplicate value.
+Import `@tblu/ui/dom/styles.css` once. Initialize `await mountUI(root, options)` after the DOM is available; call `destroy()` when unmounting. Controls added later are observed and enhanced. A source input/select keeps its name and native form value; the visible adapter never submits a duplicate value.
 
 ## Core
 
 ```js
 import {mountUI,openDialog,showToast,attachTooltip,
-  mountSidebarResize,mountFloatingTableHeader} from '@tblu/ui-next/dom';
-const ui = await mountUI(document, {theme:'system',material:'liquid',locale:'en'});
+  mountSidebarResize,mountFloatingTableHeader} from '@tblu/ui/dom';
+const ui = await mountUI(document, {theme:'system',material:'liquid',locale:'en'}); // material: 'liquid' | 'frosted' | 'solid'
 const resizing = mountSidebarResize({handle, min:220, max:560, width:268,
   onChange:width => renderLayout(width), onCommit:width => saveWidth(width)});
 const table = mountFloatingTableHeader(container, {topOffset:()=>64});
@@ -23,7 +23,7 @@ openDialog({title:'Confirm',content:contentNode,actions:[
 
 Modal actions retain browser activation, may return promises and keep the dialog open on failure. `ownHeader:false` accepts an existing complete form. Escape and focus restoration belong to the shared controller. Toast timers pause for hover, focus and async actions. Tooltip teardown restores the original title and generated anchor ID.
 
-Use the exported UI Next controls for interactive examples. The DOM entry enhances native form elements and uses the shared Lucide icon set.
+Use the exported `@tblu/ui` controls for interactive examples. The DOM entry enhances native form elements and uses the shared Lucide icon set.
 
 ## Independent component shapes
 
@@ -40,7 +40,7 @@ The local studio has a dedicated **Component shapes** page with separate control
 ```js
 import {mountCombobox,mountFormValidation,mountQuantity,mountPassword,
   mountDateRange,mountCascader,mountTreeSelect,mountTransfer,mountPeriodPicker,
-  zonedDateTimeCandidates} from '@tblu/ui-next/dom/patterns/forms';
+  zonedDateTimeCandidates} from '@tblu/ui/dom/patterns/forms';
 const combo = mountCombobox(sourceInput, {
   options:[{value:'design',label:'Design'},{value:'research',label:'Research'}],
   multiple:true,allowCreate:true,onChange:ids=>updateDraft(ids)
@@ -56,8 +56,8 @@ Date/time controls inside `.tblu-field` are mounted automatically. Dates use ISO
 ## Navigation and collections
 
 ```js
-import {mountTabs,mountPagination,mountCommandPalette} from '@tblu/ui-next/dom/patterns/navigation';
-import {mountCollection,evaluateQuery,fileAcceptance} from '@tblu/ui-next/dom/patterns/collections';
+import {mountTabs,mountPagination,mountCommandPalette} from '@tblu/ui/dom/patterns/navigation';
+import {mountCollection,evaluateQuery,fileAcceptance} from '@tblu/ui/dom/patterns/collections';
 const collection = mountCollection(host, {items, getId:item=>item.id,onChange:render});
 collection.select('stable-id');
 collection.setQuery({operator:'and',rules:[{field:'name',operator:'contains',value:'design'}]});
@@ -71,8 +71,8 @@ Collection updates retain identity and underlying order; explicit move operation
 ## Collaboration and content
 
 ```js
-import {mountMessageComposer,moveKanbanTask,createCountdown} from '@tblu/ui-next/dom/patterns/workflow';
-import {chartGeometry,renderMarkdown,createIntegrationSlot} from '@tblu/ui-next/dom/patterns/content';
+import {mountMessageComposer,moveKanbanTask,createCountdown} from '@tblu/ui/dom/patterns/workflow';
+import {chartGeometry,renderMarkdown,createIntegrationSlot} from '@tblu/ui/dom/patterns/content';
 const composer = mountMessageComposer(form,{textarea,sendButton,
   getAttachments:()=>files,onSend:draft=>sendThroughYourService(draft)});
 
@@ -86,12 +86,12 @@ The studio uses ECharts for charts. Markdown is an explicitly limited safe subse
 
 ## Studio catalog
 
-The 112 entries in next/src/dom/catalog.mjs resolve to inline UI Next examples through next/src/studio/coverage.ts. Related controls share a section. Grid and tree editing use the same DataTable. For React notifications pass side (top or bottom) and align (start, center or end) to showToast.
+The 112 entries in `src/dom/catalog.mjs` resolve to inline `@tblu/ui` examples through `src/studio/coverage.ts`. Related controls share a section. Grid and tree editing use the same DataTable. For React notifications pass side (top or bottom) and align (start, center or end) to showToast.
 
 ## Navigation, layout and interaction contracts
 
 ```js
-import {mountBreadcrumb,mountSidebarTree,mountScrollTop,mountCardLayout} from '@tblu/ui-next/dom';
+import {mountBreadcrumb,mountSidebarTree,mountScrollTop,mountCardLayout} from '@tblu/ui/dom';
 const path=mountBreadcrumb(host,{items,maxVisible:3,onNavigate:item=>navigate(item.id)});
 const tree=mountSidebarTree(sidebar,{items,selected:'design',expanded:['workspace'],onSelect:item=>navigate(item.id)});
 const layout=mountCardLayout(cards,{mode:'masonry',minWidth:360,gap:24});
@@ -105,7 +105,7 @@ Breadcrumb items have stable `id` and `label` fields. The overflow surface is ce
 
 Select and action menus wait for their positioned surface to be visible before applying initial focus. Home/End enter the first/last enabled option; Tab includes delegated color/switch controls and stays inside any parent modal. Changing select options, disabled state or single/multiple mode closes obsolete menu content without emitting a value change. Call the select controller's `refresh()` after an explicit data replacement when using it outside `mountUI()`'s observer.
 
-Native range inputs show their filled/unfilled track and use a bar thumb. Free `wa-slider[range]` receives selected-band movement through `mountUI`; dragging the middle moves both endpoints, while Alt plus arrow keys offers equivalent span-preserving movement. Disabled/read-only controls reject edits. Native file sources receive an explicit shared button; clicking adjacent label/filename content does not open the picker. The source still owns files, form participation and validation.
+Native range inputs show their filled/unfilled track and use a bar thumb. Range sliders with selected-band drag support span-preserving movement (dragging the middle moves both endpoints, while Alt plus arrow keys offers equivalent movement). Disabled/read-only controls reject edits. Native file sources receive an explicit shared button; clicking adjacent label/filename content does not open the picker. The source still owns files, form participation and validation.
 
 ## Motion, text and locale
 
@@ -126,7 +126,7 @@ Duration accepts 100–1000ms, distance 0–48px, and press scale 0.9–1. Text 
 ## Shared view switch and floating-header viewport
 
 ```js
-import {mountViewSwitch} from '@tblu/ui-next/dom';
+import {mountViewSwitch} from '@tblu/ui/dom';
 const view = mountViewSwitch(toolbar,{
   value:'grid',label:'View mode',gridLabel:'Grid view',listLabel:'List view',
   onChange:mode=>renderCollection(mode)
@@ -138,12 +138,12 @@ The two icon buttons have mutually exclusive `aria-pressed` states, a shared mov
 
 `mountFloatingTableHeader()` exposes `header`, `headerScroller`, `headerTable` and `body`. The header remains in its card's normal flow; it never sticks to the page viewport. Rows scroll in `body`, bounded by `--tblu-table-body-height` (320px by default). Horizontal scrolling stays synchronized with the header's inner viewport, while the optical surface remains stationary. Standard headers are 48px high. `--tblu-sidebar-resize-gap` defaults to 8px and separates the resize grip from the sidebar while retaining a larger hit area. Sidebar navigation scrolling must stay inside its panel with nonnegative insets and spacing below its brand/header.
 
-Native ranges and Web Awesome sliders preview pointer movement continuously while retaining valid native values. Releasing the pointer animates the thumb to its nearest permitted value. Range-band dragging preserves span and stays on the valid step grid, including at a maximum that is not a step multiple. Cancel restores the initial value. Keyboard changes remain native. Grid/list examples use stable item keys with `transitionLayout(host,update)` from `@tblu/ui-next/dom/motion`; reduced motion bypasses the transition.
+Native range controls preview pointer movement continuously while retaining valid native values. Releasing the pointer animates the thumb to its nearest permitted value. Range-band dragging preserves span and stays on the valid step grid, including at a maximum that is not a step multiple. Cancel restores the initial value. Keyboard changes remain native. Grid/list examples use stable item keys with `transitionLayout(host,update)` from `@tblu/ui/dom/motion`; reduced motion bypasses the transition.
 
 
 ## Optional engines (working-tree preview)
 
-Import adapters from `@tblu/ui-next/dom/engines` and their skin from `@tblu/ui-next/dom/engines.css`. The core entry point does not import engine packages. They are optional peers; install the corresponding packages listed in `package.json` for each adapter an application uses. These working-tree APIs are not a new published version.
+Import adapters from `@tblu/ui/dom/engines` and their skin from `@tblu/ui/dom/engines.css`. The core entry point does not import engine packages. They are optional peers; install the corresponding packages listed in `package.json` for each adapter an application uses. These working-tree APIs are not a new published version.
 
 | Adapter | Contract |
 | --- | --- |

@@ -1,10 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {normalizeTokens,stepQuantity,passwordIndicators,formatPhoneDigits,isoWeekPeriod,weeksInMonth,zonedDateTimeCandidates,mountFormValidation} from '../next/src/dom/patterns-forms.js';
-import {paginationState,searchCommands,mountTabs} from '../next/src/dom/patterns-navigation.js';
-import {evaluateQuery,fileAcceptance,mountCollection,validateFileTree} from '../next/src/dom/patterns-collections.js';
-import {moveKanbanTask,validateWizard,normalizeAgendaEvent,mountMessageComposer} from '../next/src/dom/patterns-workflow.js';
-import {normalizeChartData,chartGeometry,createIntegrationSlot} from '../next/src/dom/patterns-content.js';
+import {normalizeTokens,stepQuantity,passwordIndicators,formatPhoneDigits,isoWeekPeriod,weeksInMonth,zonedDateTimeCandidates,mountFormValidation} from '../src/dom/patterns-forms.js';
+import {paginationState,searchCommands,mountTabs} from '../src/dom/patterns-navigation.js';
+import {evaluateQuery,fileAcceptance,mountCollection,validateFileTree} from '../src/dom/patterns-collections.js';
+import {moveKanbanTask,validateWizard,normalizeAgendaEvent,mountMessageComposer} from '../src/dom/patterns-workflow.js';
+import {normalizeChartData,chartGeometry,createIntegrationSlot} from '../src/dom/patterns-content.js';
 
 test('selection and structured entry preserve values and honor quantity bounds',()=>{
   assert.deepEqual(normalizeTokens([' Design ','design','Research','','Research']),['Design','Research']);
@@ -81,8 +81,8 @@ test('tabs preserve panel hiding, choose the first enabled tab and reject invali
   const doc=fakeDocument(),host=new FakeNode(doc),first=new FakeNode(doc),second=new FakeNode(doc);first.nodeType=second.nodeType=1;
   const api=mountTabs(host,{items:[{id:'disabled',label:'Unavailable',disabled:true,content:first},{id:'ready',label:'Ready',content:second}]});
   assert.equal(api.getActive(),'ready');
-  const panels=[api.element.children[1],api.element.children[3]];
-  for(const panel of panels){assert.notEqual(panel.className,'tblu-stack');assert.equal(panel.children[0].className,'tblu-stack');}
+  const panels=api.element.children[1].children;
+  assert.equal(panels.length,2);assert.equal(panels[0].hidden,true);assert.equal(panels[1].hidden,false);
   assert.throws(()=>api.setActive('disabled'),RangeError);assert.throws(()=>api.setActive('missing'),RangeError);api.destroy();
   const disabled=mountTabs(host,{items:[{id:'none',disabled:true,content:first}]});assert.equal(disabled.getActive(),'');disabled.destroy();
   assert.throws(()=>mountTabs(host,{orientation:'diagonal'}),TypeError);

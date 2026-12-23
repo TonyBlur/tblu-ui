@@ -6,16 +6,16 @@
 
 Liquid glass · Frosted glass · Solid surfaces · Light and dark themes
 
-[中文](README.zh.md) · [Components](next/README.md) · [Design guidelines](DESIGN_SYSTEM.md)
+[中文](README.zh.md) · [Components](docs/PACKAGE.md) · [Design guidelines](DESIGN_SYSTEM.md)
 
 </div>
 
 ## Local studio
 
-Use Node.js 22.15 or later. The library and bilingual studio share the implementation in next/.
+Use Node.js 22.15 or later. The library and bilingual studio share the implementation in `src/`.
 
 ```sh
-npm run setup
+npm ci
 npm run dev
 ```
 
@@ -27,7 +27,7 @@ Open the URL printed by Vite. Explore 112 component types by category or use cas
 | --- | --- |
 | `npm run check` | Types, notices and source layout |
 | `npm test` | Interaction and data tests |
-| `npm run build:library` | @tblu/ui-next |
+| `npm run build:library` | Build `@tblu/ui` library exports and types |
 | `npm run build` | Build the studio locally |
 
 [DOM API](docs/API.md) · [Catalog](docs/COVERAGE.md) · [Research](docs/component-coverage-research.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

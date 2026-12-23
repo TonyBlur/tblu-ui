@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {liquidOptics,liquidEdge} from '../next/src/glass/liquid-material.ts'
-import {studioCardMaterial,defaultOptics} from '../next/src/studio/materials.ts'
+import {liquidOptics,liquidEdge} from '../src/glass/liquid-material.ts'
+import {studioCardMaterial,defaultOptics} from '../src/studio/materials.ts'
 test('glass preview follows the renderer and retains the original fine rim',()=>{
   const {optics}=studioCardMaterial('glass',defaultOptics)
   for(const key of ['dispersion','rim','refraction']) assert.equal(optics[key],liquidOptics[key])

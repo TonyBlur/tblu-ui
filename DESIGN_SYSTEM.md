@@ -1,6 +1,6 @@
 # Design system contract
 
-The only component source is next/src. Use the same renderer, shape preferences and tokens for every interaction in the studio, adapters and host integrations. Confirm hover, press, release, keyboard focus, disabled state and reduced motion in both themes. Check narrow layouts and live drag feedback locally before delivery. Keep one canonical example per catalog ID.
+The only component source is `src/`. Use the same renderer, shape preferences and tokens for every interaction in the studio, adapters and host integrations. Confirm hover, press, release, keyboard focus, disabled state and reduced motion in both themes. Check narrow layouts and live drag feedback locally before delivery. Keep one canonical example per catalog ID.
 
 This file defines how tblu-ui is used and extended. The consuming application must follow the same contract across every screen. New visual rules belong in the framework, with a studio example and verification, before they are used by the application.
 

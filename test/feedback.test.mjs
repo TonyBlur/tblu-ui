@@ -2,8 +2,9 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 // Keep the real DOM adapter and replace only React's rendering boundary.
-const source=readFileSync(new URL('../next/src/dom/feedback.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+const source=readFileSync(new URL('../src/dom/feedback.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 const renderer=`const icon=()=>'<svg></svg>';
+const mountAnchorPopup=(el,anchor,opts={})=>{el.dataset.currentPlacement=opts.placement||'top';return {update(){},destroy(){}};};
 function mountToastHost(doc) {
   const nodes=new Map();
   doc.getElementById=id=>nodes.get(id);
@@ -38,7 +39,6 @@ class Element extends Target {
     this.dataset=new Proxy({},{get:(_,key)=>this.getAttribute('data-'+String(key).replace(/[A-Z]/g,c=>'-'+c.toLowerCase())),set:(_,key,value)=>{this.setAttribute('data-'+String(key).replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value);return true;}});
     this.className='';
     if(name==='template')this.content=new Element(doc,'fragment');
-    if(name==='wa-tooltip')this.hide=()=>{this.open=false;return Promise.resolve();};
   }
   get id(){return this.getAttribute('id')||'';}set id(value){this.setAttribute('id',value);}
   set innerHTML(value){this.html=String(value);if(this.content){const svg=new Element(this.ownerDocument,'svg');this.content.append(svg);}}
@@ -142,7 +142,7 @@ test('toast actions report rejected work, remain retryable and dismiss on succes
 });
 test('tooltips remove OS titles, preserve author IDs, and clean up automatically after anchor removal',async()=>{
   const {doc,anchor,observers}=boundary();anchor.setAttribute('title','Original title');
-  const ui=attachTooltip(anchor,{text:'Tooltip text',placement:'bottom',delay:550});assert.equal(ui.element.localName,'wa-tooltip');assert.equal(anchor.hasAttribute('title'),false);assert.equal(ui.element.for,anchor.id);assert.equal(ui.element.showDelay,550);assert.equal(ui.element.withoutArrow,true);
+  const ui=attachTooltip(anchor,{text:'Tooltip text',placement:'bottom',delay:550});assert.equal(ui.element.localName,'div');assert.equal(ui.element.getAttribute('role'),'tooltip');assert.equal(anchor.hasAttribute('title'),false);assert.equal(ui.element.showDelay,550);assert.equal(ui.element.hidden,true);
   assert.equal(attachTooltip(anchor,{text:'Updated'}),ui);assert.equal(ui.element.textContent,'Updated');await ui.close();ui.destroy();assert.equal(anchor.getAttribute('title'),'Original title');assert.equal(anchor.hasAttribute('id'),false);assert.equal(ui.element.isConnected,false);assert.ok(observers.every(observer=>observer.disconnected));
   anchor.id='author-target';const second=attachTooltip(anchor,{text:'Details'});anchor.remove();observers.filter(observer=>!observer.disconnected).forEach(observer=>observer.callback([]));assert.equal(second.element.isConnected,false);assert.equal(anchor.id,'author-target');assert.equal(anchor.getAttribute('title'),'Original title');
   await destroyFeedback(doc);

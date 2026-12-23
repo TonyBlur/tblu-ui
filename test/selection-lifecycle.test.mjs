@@ -3,19 +3,19 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 
 // Exercise the real controllers; only the DOM/portal boundary is replaced.
-const source=(await fs.readFile(new URL('../next/src/dom/patterns-forms.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
-const overlays=(await fs.readFile(new URL('../next/src/dom/overlays.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
+const source=(await fs.readFile(new URL('../src/dom/patterns-forms.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
+const overlays=(await fs.readFile(new URL('../src/dom/overlays.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
 const overlayURL=`data:text/javascript,${encodeURIComponent(overlays)}`;
-const prefix=`import {stepQuantity,passwordIndicators,formatPhoneDigits} from ${JSON.stringify(new URL('../next/src/dom/form-values.mjs',import.meta.url).href)};
-import {bridgeProperty,selectOptions,selectedValue} from ${JSON.stringify(new URL('../next/src/dom/control-helpers.mjs',import.meta.url).href)};
-import {parseISODate,addDateDays,parseTime} from ${JSON.stringify(new URL('../next/src/dom/temporal-math.mjs',import.meta.url).href)};
+const prefix=`import {stepQuantity,passwordIndicators,formatPhoneDigits} from ${JSON.stringify(new URL('../src/dom/form-values.mjs',import.meta.url).href)};
+import {bridgeProperty,selectOptions,selectedValue} from ${JSON.stringify(new URL('../src/dom/control-helpers.mjs',import.meta.url).href)};
+import {parseISODate,addDateDays,parseTime} from ${JSON.stringify(new URL('../src/dom/temporal-math.mjs',import.meta.url).href)};
 import {nextTabTarget} from ${JSON.stringify(overlayURL)};
 const icon=()=>'';
 export const portals=[];
 function createPopover(anchor,{content,onClose}){const doc=anchor.ownerDocument,popup=doc.createElement('div');popup.ready=doc.portalUpdate||Promise.resolve(true);popup.panel=doc.createElement('div');popup.panel.className='tblu-panel';popup.panel.append(content);popup.append(popup.panel);doc.body.append(popup);popup.hidePopover=({returnFocus}={})=>{popup.remove();if(returnFocus)anchor.focus();onClose?.();};portals.push(popup);return popup;}
 `;
 const {mountCombobox,mountTreeSelect,portals}=await import(`data:text/javascript,${encodeURIComponent(prefix+source)}`);
-const selectSource=(await fs.readFile(new URL('../next/src/dom/select.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
+const selectSource=(await fs.readFile(new URL('../src/dom/select.js',import.meta.url),'utf8')).replace(/^import .*;\r?\n/gm,'');
 const {mountSelect,portals:selectPortals}=await import(`data:text/javascript,${encodeURIComponent(prefix+selectSource)}`);
 
 class Node {
@@ -35,7 +35,7 @@ class Node {
   replaceChildren(...nodes){for(const child of [...this.children])child.remove();this.append(...nodes);}
   replaceWith(node){const parent=this.parentElement,index=parent.children.indexOf(this);node.remove();parent.children.splice(index,1,node);node.parentElement=parent;this.parentElement=null;}
   contains(node){return node===this||this.children.some(child=>child.contains(node));}
-  matches(selector){if(selector.includes(','))return selector.split(',').some(part=>this.matches(part));if(selector===':disabled')return this.disabled;if(selector==='button:not(:disabled)')return this.localName==='button'&&!this.disabled;if(selector==='[role=option]:not(:disabled)')return this.getAttribute('role')==='option'&&!this.disabled;if(selector==='[role=option]')return this.getAttribute('role')==='option';if(selector.startsWith('.'))return this.classList.contains(selector.slice(1));return this.localName===selector;}
+  matches(selector){if(selector.includes(','))return selector.split(',').some(part=>this.matches(part));if(selector===':disabled')return this.disabled;if(selector==='button:not(:disabled)')return this.localName==='button'&&!this.disabled;if(selector==='[role=option]:not(:disabled)')return this.getAttribute('role')==='option'&&!this.disabled;if(selector==='[role=option]')return this.getAttribute('role')==='option';if(selector==='[role=treeitem]')return this.getAttribute('role')==='treeitem';if(selector.startsWith('.'))return this.classList.contains(selector.slice(1));return this.localName===selector;}
   closest(selector){for(let node=this;node;node=node.parentElement)if(node.matches(selector))return node;return null;}
   querySelectorAll(selector){return this.children.flatMap(child=>[...(child.matches(selector)?[child]:[]),...child.querySelectorAll(selector)]);}
   querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
@@ -64,10 +64,12 @@ test('discarding a pending combobox query clears its transient validity without 
 });
 
 test('tree selection hydrates from IDs, mirrors programmatic/reset values and tears down bridges',async()=>{
-  const doc=documentBoundary(),form=doc.createElement('form'),field=doc.createElement('input'),tree=doc.createElement('wa-tree'),branch=doc.createElement('wa-tree-item'),design=doc.createElement('wa-tree-item'),research=doc.createElement('wa-tree-item');field.form=form;field.value='["design"]';tree.selection='multiple';design.dataset.value='design';research.dataset.value='research';branch.append(design,research);tree.append(branch);form.append(tree,field);doc.body.append(form);const changes=[];
+  const doc=documentBoundary(),form=doc.createElement('form'),field=doc.createElement('input'),tree=doc.createElement('div'),branch=doc.createElement('div'),design=doc.createElement('div'),research=doc.createElement('div');
+  tree.setAttribute('role','tree');for(const item of [branch,design,research])item.setAttribute('role','treeitem');
+  field.form=form;field.value='["design"]';tree.selection='multiple';design.dataset.value='design';research.dataset.value='research';branch.append(design,research);tree.append(branch);form.append(tree,field);doc.body.append(form);const changes=[];
   const api=mountTreeSelect(tree,{field,onChange:value=>changes.push(value)});assert.equal(design.selected,true);assert.equal(research.selected,false);assert.equal(branch.indeterminate,true);assert.deepEqual(changes,[]);
   field.value='["design","research"]';assert.equal(research.selected,true);assert.equal(branch.selected,true);assert.equal(branch.indeterminate,false);assert.deepEqual(changes,[]);
-  design.selected=false;tree.emit('wa-selection-change',{detail:{selection:[research]}});assert.equal(field.value,'["research"]');assert.deepEqual(changes,[['research']]);
+  design.selected=false;tree.emit('tblu-selection-change',{detail:{selection:[research]}});assert.equal(field.value,'["research"]');assert.deepEqual(changes,[['research']]);
   field.currentValue='["design"]';form.emit('reset');await Promise.resolve();assert.equal(design.selected,true);assert.equal(research.selected,false);assert.deepEqual(changes,[['research']]);
   api.setValue(['research']);assert.equal(research.selected,true);assert.equal(design.selected,false);assert.deepEqual(api.value,['research']);assert.equal(Object.hasOwn(field,'value'),true);
   api.destroy();assert.equal(Object.hasOwn(field,'value'),false);assert.equal(tree.listenerCount+field.listenerCount+form.listenerCount,0);field.value='[]';assert.equal(research.selected,true);

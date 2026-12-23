@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mountUI, createPopover } from '../next/src/dom/index.js';
+import { mountUI, createPopover } from '../src/dom/index.js';
 
 // Browser-boundary fake; the actual package mount and overlay implementations are imported.
 class Target {
@@ -21,7 +21,6 @@ class Element extends Target {
     Object.defineProperty(this,'className',{configurable:true,get:()=>[...classes].join(' '),set:value=>{classes.clear();String(value).split(/\s+/).filter(Boolean).forEach(name=>classes.add(name));sync();}});
     const properties=new Map();
     this.style={setProperty:(name,value,priority='')=>properties.set(name,[value,priority]),removeProperty:name=>properties.delete(name),getPropertyValue:name=>properties.get(name)?.[0]||'',getPropertyPriority:name=>properties.get(name)?.[1]||''};
-    if(name==='wa-popup')this.updateComplete=Promise.resolve(true);
   }
   setAttribute(name,value){this.attributes.set(name,String(value));}
   getAttribute(name){return this.attributes.get(name)??null;}
@@ -124,4 +123,21 @@ test('document modality tracks pointer/keyboard input for scoped roots and resto
   doc.dispatchEvent({type:'pointerdown'});assert.equal(root.getAttribute('data-tblu-input'),'authored','destroy removes the document listeners');assert.equal(secondRoot.getAttribute('data-tblu-input'),'pointer');
   await second.destroy();assert.equal(secondRoot.hasAttribute('data-tblu-input'),false);
   assert.equal(doc.listenerCount,0);
+});
+
+test('frosted material applies frost tokens, updates blur dynamically, and restores baseline on destroy',async()=>{
+  const {root}=boundary();
+  root.style.setProperty('--tblu-frost-filter','none');
+  const ui=await mountUI(root,{enhanceNative:false,material:'frosted',blur:5});
+  assert.equal(ui.theme.material,'frosted');
+  assert.equal(root.getAttribute('data-tblu-material'),'frosted');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(15px) saturate(1.3)');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-background'),'color-mix(in srgb,var(--tblu-color-surface) 68%,transparent)');
+  ui.setTheme({material:'solid',blur:4});
+  assert.equal(root.getAttribute('data-tblu-material'),'solid');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(12px) saturate(1.3)');
+  await ui.destroy();
+  assert.equal(root.hasAttribute('data-tblu-material'),false);
+  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'none');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-background'),'');
 });

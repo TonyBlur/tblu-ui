@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased — local review
+## 0.3.0-rc.1 — 2026-12-23 (local release candidate)
 
+- Unified every circular loading indicator across React, WebGL glass controls, and DOM (`CircularProgress` indeterminate, `Spinner`, `GlassButton loading`, `GlassActionButton`, `GlassSlideToConfirm`, `GlassToast`, `Suspense` fallbacks, and DOM `.tblu-spinner`) onto one shared `pathLength="100"` 1.45s orbital breathing sweep; added `FormField` & `Kbd` primitives and replaced remaining ad-hoc Studio avatars, alerts, empty states, and form fields with exported `@tblu/ui` primitives.
+- Added first-class React primitives (`Alert`, `EmptyState`, `Avatar` with Latin/CJK `avatarInitials`, `GlassTooltip`, and compact `RangeSlider` `size="xs"`), added full `@tblu/ui/dom` TypeScript declarations (`library/types/dom/index.d.ts`) and DOM CSS parity for `SectionTitle`/`ListGroup`/`ListRow`/`FloatingToolbar`/`Alert`/`EmptyState`/`Kbd`/`FormField`, unified glass rim lighting across shell and control heights, and fixed `DataTable` header backdrop skipping & straight inset dividers.
+- Removed `@awesome.me/webawesome` completely from `src/dom/`, dependencies, CSS, and notices; replaced anchored overlays, tooltips, switches, color pickers, tabs, and tree selection with lightweight dependency-free native DOM primitives (`src/dom/anchor-popup.js`, shrinking `library/dom-styles.css` from ~122 kB to ~64 kB) while preserving 100% of `@tblu/ui/dom` public APIs.
+- Added Miuix-inspired ergonomic primitives (`SectionTitle`, `ListGroup`, `ListRow`, `FloatingToolbar`, `Switch`/`ColorField` `hideLabel`) and integrated them into Studio Settings and Collections bulk actions.
+- Added cohesive progress & loading primitives (`Progress` determinate/indeterminate bar, `CircularProgress` ring gauge/indeterminate loader, `Spinner`, `Skeleton`, and `GlassButton` `loading`/`loadingLabel`) with reduced-motion support across React and DOM layers; removed legacy `tblu-next` attribute/class/storage residue and `.settings-popover`.
+- Removed `next/` directory layout and migrated package root to `@tblu/ui` (`src/`, `licenses/`, unified `package.json`, `package-lock.json`, CI workflow, and unified `test/` suite).
+- Unified `'liquid' | 'frosted' | 'solid'` material support across DOM and React (including DOM toasts and reduced-transparency/forced-colors fallbacks).
+- Reproducible library packaging (`@import "tailwindcss" source(".")`), LF-normalized `library/engines.css`, `@ui-sdk/core` DOM externalization, `@tblu/ui/dom/view-switch` TypeScript declarations, recursive `src/` contract checks, and clean Studio vendor chunk splitting.
+- Shared UI & interaction fixes from full 55-section live browser audit: spring sub-stepping on slow WebGL frames, stronger `GlassDialog` modal scrim/contrast, ghost-free static `GlassBadge` optics, `GlassSearch` `showAllWhenEmpty` + completion alignment + single-layer `Escape`, persistent triggers for `MultiSelect`/split/context menus and `GlassPopover` (`Tour`), and mobile-stacked CodeMirror MergeView.
 - Independent studio pages, directory-to-example navigation and browser history; no single long component page.
 - Remove empty renderer grid cells and prevent table minimum widths from expanding cards into their neighbours.
 - Center wrapped search icons; separate material reset actions by 20px; add gallery navigation arrows.

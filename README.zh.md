@@ -6,16 +6,16 @@
 
 液态玻璃 · 磨砂玻璃 · 实色 · 亮色与深色模式
 
-[English](README.md) · [组件文档](next/README.md) · [设计规范](DESIGN_SYSTEM.md)
+[English](README.md) · [组件文档](docs/PACKAGE.md) · [设计规范](DESIGN_SYSTEM.md)
 
 </div>
 
 ## 本地预览
 
-使用 Node.js 22.15 或更新版本。组件库和双语演示站共用 next 目录中的源码。
+使用 Node.js 22.15 或更新版本。组件库和双语演示站共用 `src/` 目录中的源码。
 
 ```sh
-npm run setup
+npm ci
 npm run dev
 ```
 
@@ -27,7 +27,7 @@ npm run dev
 | --- | --- |
 | `npm run check` | 类型、许可和架构检查 |
 | `npm test` | 交互与数据测试 |
-| `npm run build:library` | @tblu/ui-next |
+| `npm run build:library` | 构建 `@tblu/ui` 库产物与类型声明 |
 | `npm run build` | 本地构建演示站 |
 
 [DOM API](docs/API.md) · [Catalog](docs/COVERAGE.md) · [Research](docs/component-coverage-research.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)

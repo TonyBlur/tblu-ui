@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bevelProfile, fillBevelPixels, fillSurfacePixels, geometryKey, isSelectedSurface, normalizeRadii } from '../next/src/dom/material-math.mjs';
+import { bevelProfile, fillBevelPixels, fillSurfacePixels, geometryKey, isSelectedSurface, normalizeRadii } from '../src/dom/material-math.mjs';
 
 // Frozen reference protects the visible bevel, including fractional/downsampled maps.
 function reference(columns, rows, width, height, radius, ratio) {

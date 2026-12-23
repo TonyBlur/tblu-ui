@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bridgeProperty, selectOptions, selectedValue, normalColor, equivalentValue, preserveFocus } from '../next/src/dom/control-helpers.mjs';
+import { bridgeProperty, selectOptions, selectedValue, normalColor, equivalentValue, preserveFocus } from '../src/dom/control-helpers.mjs';
 
 test('native property bridges preserve coercion and restore the original descriptor',()=>{
   class Source { get value() { return this.current ?? ''; } set value(value) { this.current = String(value); } }

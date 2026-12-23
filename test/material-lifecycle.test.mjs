@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {createMaterial} from '../next/src/dom/material.js'
+import {createMaterial} from '../src/dom/material.js'
 function boundary(){
   const observed=new Set(), resources=new Set(), listeners=new Set(), frames=new Set(), styles=[]
   class Observer {
@@ -36,4 +36,14 @@ test('destroy disconnects observers and permits an independent remount',()=>{
   const ui=createMaterial({root});ui.refresh();ui.destroy()
   assert.equal(resources.size+frames.size+listeners.size,0)
   const next=createMaterial({root});assert.notEqual(next,ui);assert.equal(styles.length,1);next.destroy()
+})
+test('frosted material tracks DOM surfaces without attaching WebGL refraction canvases',()=>{
+  const {root,child,observed}=boundary()
+  root.dataset.tbluMaterial='frosted'
+  let createdCanvases=0
+  root.ownerDocument.createElement=tag=>{if(tag==='canvas')createdCanvases++;return {dataset:{},style:{},setAttribute(){}}}
+  const ui=createMaterial({root})
+  assert.ok(observed.has(child))
+  assert.equal(createdCanvases,0)
+  ui.destroy()
 })
