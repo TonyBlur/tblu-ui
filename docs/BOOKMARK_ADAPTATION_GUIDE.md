@@ -1,0 +1,232 @@
+# `tblu-bookmark` 接入 `@tblu/ui@0.3.0-rc.1` 设计标准与适配指南
+
+> **适用版本**：`@tblu/ui@0.3.0-rc.1`（分支 `main` / `codex/component-coverage`）
+>
+> **适用对象**：`D:\Documents\tblu-bookmark` 前端与服务端设置适配
+>
+> **文档边界**：本指南保存在 `tblu-ui/docs/` 供本地协作参考，不随 npm tarball 发布，不直接修改 `tblu-bookmark` 仓库。
+
+---
+
+## 一、从 `0.3.0-alpha.15` 升级到 `0.3.0-rc.1` 的关键变化
+
+### 1. 包名与入口路径迁移（Breaking Change）
+
+组件库已完成根路径平铺迁移，包名由 `@tblu/ui-next` 正式更名为 **`@tblu/ui`**，旧 `next/` 目录已彻底移除。请在 `tblu-bookmark` 中全局替换所有导入路径：
+
+| 旧导入（`0.3.0-alpha.15`） | 新导入（`0.3.0-rc.1`） | 说明 |
+| --- | --- | --- |
+| `@tblu/ui-next` | `@tblu/ui` | React 组件库与 `.d.ts` |
+| `@tblu/ui-next/styles.css` | `@tblu/ui/styles.css` | React 样式与本地字体 |
+| `@tblu/ui-next/dom` | `@tblu/ui/dom` | DOM 核心入口（**新增完整 TypeScript 声明** `library/types/dom/index.d.ts`） |
+| `@tblu/ui-next/dom/styles.css` | `@tblu/ui/dom/styles.css` | DOM 样式与本地字体（体积由 ~122 kB 精简至 ~71 kB） |
+| `@tblu/ui-next/dom/view-switch` | `@tblu/ui/dom/view-switch` | 共享视图切换器（含 `.d.ts`） |
+| `@tblu/ui-next/dom/motion` | `@tblu/ui/dom/motion` | `playMotion` / `transitionLayout` |
+| `@tblu/ui-next/dom/material-math` | `@tblu/ui/dom/material-math` | 材质光学数学工具 |
+| `@tblu/ui-next/dom/patterns/*` | `@tblu/ui/dom/patterns/*` | `forms` / `navigation` / `collections` / `workflow` / `content` |
+| `@tblu/ui-next/dom/engines` | `@tblu/ui/dom/engines` | 可选第三方引擎适配器 |
+| `@tblu/ui-next/dom/engines.css` | `@tblu/ui/dom/engines.css` | 可选引擎样式（已统一 LF 行尾） |
+
+### 2. 彻底移除 `@awesome.me/webawesome`（重要适配检查项）
+
+`@tblu/ui/dom` 已**零 Web Awesome 依赖**，全部由轻量原生 DOM + ARIA 原语实现（`anchor-popup.js`、原生 `role="switch"` / `role="tooltip"` / `role="tablist"` / `role="treeitem"`、Popover 取色器）。所有公开 JS API 签名 100% 保持兼容，但请排查 `tblu-bookmark` 中是否残留以下旧选择器或属性：
+
+- **禁止保留**：`wa-popup`、`wa-tooltip`、`wa-switch`、`wa-color-picker`、`wa-select`、`wa-option`、`wa-tab*`、`wa-tree*`、`wa-drawer`、`wa-slider`、`wa-radio*`、`::part(...)`、`--wa-*`。
+- **内部属性更名**：`data-tblu-next-surface` -> `data-tblu-glass-surface`、`tblu-next-popup-content` -> `tblu-popup-content`、`data-tblu-next-renderer` -> `data-tblu-glass-renderer`；框架不再保留应用私有的 `.settings-popover`。
+- 如 `tblu-bookmark` 自身 `package.json` 或 CSS 中曾为了配合旧版手动引入过 `@awesome.me/webawesome`，升级后请一并移除。
+
+### 3. 三材质体系统一：`liquid | frosted | solid`
+
+`@tblu/ui/dom` 的 `mountUI()`、`ui.setTheme({ material })` 与 `dom/styles.css` 现已完整支持三种材质：
+
+- **`liquid`**：液态玻璃（WebGL 光学折射 + 统一左上主高光与柔和右下回光）
+- **`frosted`**：磨砂玻璃（纯 CSS `backdrop-filter: blur(...) saturate(1.3)` + 半透明表面，无折射形变）
+- **`solid`**：实色（不透明高可读表面，关闭 `backdrop-filter`）
+
+**`tblu-bookmark` 贯通清单**：
+1. 服务端设置校验（如 `server/settings.mjs`）允许 `'liquid' | 'frosted' | 'solid'`，默认与已有用户的 `'liquid'` 偏好保持不变；
+2. 前端偏好读取、实时预览（`ui.setTheme({ material })`）、保存、刷新恢复与备份导入/导出同步支持三种取值；
+3. 无需应用层手写降级规则：框架已在 `prefers-reduced-transparency: reduce`、`forced-colors: active` 与不支持 `backdrop-filter` 的浏览器下自动将 `frosted` 降级为不透明可读表面。
+
+---
+
+## 二、`tblu-bookmark` 必须遵守的设计标准
+
+### 1. 样式所有权与 CSS 级联层
+
+`@tblu/ui/dom/styles.css` 声明固定级联顺序：
+
+```css
+@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components;
+```
+
+- **应用层职责（放入 `@layer app`）**：页面布局、网格/分栏排布、路由容器、业务内容排版与区块间距。
+- **组件库职责**：控件高度、内边距、材质、色彩、边框、阴影、圆角、焦点环、选中态、弹层定位与滚动条。
+- **红线禁止**：
+  - 禁止在 `@layer app` 之外编写未分层规则硬覆盖 `.tblu-*` 控件尺寸、背景、边框或焦点样式；
+  - 禁止给已有液态玻璃表面再叠加一层 CSS `border` / `box-shadow` 假高光，避免出现双层边缘；
+  - 禁止对挂载了 `GlassLayer` 的卡片或顶栏/侧栏表面添加 `overflow: clip`（会裁切 WebGL 外沿光学高光；仅对内部文字或滚动区做 `overflow: hidden / auto`）；
+  - 禁止使用 `corner-shape: squircle` 覆盖玻璃表面圆角（会与 WebGL 圆形 SDF 曲率冲突产生折角白边）。
+
+### 2. 语义色彩、字号与几何 Token
+
+始终使用语义变量，不写死孤立色值：
+
+- **色彩**：`--tblu-color-bg`、`--tblu-color-surface`、`--tblu-color-text`、`--tblu-color-muted`、`--tblu-color-accent`、`--tblu-color-accent-ink`、`--tblu-color-accent-soft`、`--tblu-color-border`、`--tblu-color-danger`
+- **尺寸**：`--tblu-control-sm`（32px）、`--tblu-control-height`（40px）、`--tblu-control-lg`（48px）——同行文本按钮与图标按钮必须同高
+- **间距**：优先 `4 / 8 / 12 / 16 / 24 px`（`--tblu-space-1` ~ `--tblu-space-6`）
+- **形状**：18 组独立 `--tblu-radius-*` 通过 `ui.setTheme({ radii })` 统一管理；关闭按钮统一标记 `data-tblu-close="true"`（独立默认圆形）
+- **字体与图标**：使用随包分发的 `Cal Sans` / `Geist` / `Geist Mono` + CJK 回退链；图标统一通过 `@tblu/ui/dom` 的 `icon(name)`（Lucide 24px 体系），禁止混用第二套图标库或用 Emoji 充当操作图标。
+
+### 3. 统一加载与进度动效标准
+
+全站所有圆形加载器已统一为**同一套 `pathLength="100"` 1.45s 呼吸轨道旋转动效**：
+
+- **确定进度**：实时与数值 1:1 帧级同步（不在高频更新时额外叠加长 `transition` 造成进度落后于百分比数字）；
+- **不确定加载**：使用 `.tblu-spinner`（内部两个 `<circle>`：`.tblu-spinner__track` + `pathLength="100"` 的 `.tblu-spinner__arc`），禁止在业务页自造第三方旋转动画；
+- **按钮提交态**：按钮进入加载态时必须设置 `aria-busy="true"`、禁用重复点击并显示清晰的进行中文案；
+- **骨架屏**：内容区域载入时使用 `.tblu-skeleton`（支持 `data-variant="line | block | circle"`）；
+- **减弱动态**：系统 `prefers-reduced-motion: reduce` 或 `data-tblu-motion="reduced"` 下所有旋转/扫光自动降级或静止。
+
+### 4. 列表、表格与弹层无障碍标准
+
+- **表格**：使用 `.tblu-table` + `.tblu-table-scroll` + `mountFloatingTableHeader()`；所有数据行（含首行）统一使用水平内缩直线分割线，悬停或选中行自动隐藏相邻分割线；粘性表头玻璃层必须确保表头文字不落入背景采样（避免文字白晕）；
+- **表单控件**：保留原生 `<input>` / `<select>` / `<textarea>` 供 `FormData`、校验与 `reset` 使用，事件绑定在原生控件或 `<form>` 上；无可见标签时必须提供 `aria-label`；错误提示通过 `aria-invalid="true"` + `aria-describedby` 关联；
+- **弹层与键盘**：菜单统一走 `openMenu()`，非模态浮层走 `createPopover()`，模态对话框走 `openDialog()`，通知走 `showToast()`；路由切换卸载宿主前调用 `dismissDialogs(root)` / `destroyOverlays(root)`，组件销毁时执行 `controller.destroy()`。
+
+---
+
+## 三、`0.3.0-rc.1` 新增可直接复用的 DOM 样式原语
+
+`@tblu/ui/dom/styles.css` 现已内置与 React 版视觉完全对等的高频业务原语，强烈建议 `tblu-bookmark` 直接采用，减少业务自写 CSS：
+
+### 1. 设置与偏好分组（`SectionTitle` + `ListGroup` + `ListRow`）
+
+适用于书签设置弹窗/设置页、账户偏好、同步选项，内置三槽位内在网格（长标题绝不挤压右侧开关或下拉控件）、内缩分割线与 `< 640px` 自动换行（`data-stack-narrow`）：
+
+```html
+<div class="tblu-section-title">
+  <h3 class="tblu-section-title__label">外观与材质</h3>
+  <span class="tblu-section-title__trailing">即时生效</span>
+</div>
+<div class="tblu-list-group" role="group" aria-label="外观与材质">
+  <div class="tblu-list-row" data-stack-narrow="">
+    <span class="tblu-list-row__body">
+      <span class="tblu-list-row__title">界面材质</span>
+      <span class="tblu-list-row__description">支持液态玻璃、磨砂玻璃与实色。</span>
+    </span>
+    <span class="tblu-list-row__trailing">
+      <!-- 放入原生 select / switch / segmented control -->
+    </span>
+  </div>
+  <button type="button" class="tblu-list-row" data-interactive="">
+    <span class="tblu-list-row__body">
+      <span class="tblu-list-row__title">导入与导出备份</span>
+      <span class="tblu-list-row__description">备份书签数据与个性化设置。</span>
+    </span>
+    <span class="tblu-list-row__trailing">JSON</span>
+  </button>
+</div>
+```
+
+### 2. 书签批量多选悬浮工具栏（`FloatingToolbar`）
+
+适用于书签列表/网格勾选 1 条以上书签时在底部浮现批量操作（移动分类、打标签、删除、清空选择），窄屏 `< 520px` 自动切换为圆角换行胶囊：
+
+```html
+<div class="tblu-floating-toolbar-slot" data-placement="sticky">
+  <div class="tblu-floating-toolbar" role="toolbar" aria-label="批量操作">
+    <span class="tblu-chip">已选 3 项</span>
+    <button type="button" class="tblu-button" data-tblu-size="sm">移动分类</button>
+    <button type="button" class="tblu-button" data-tblu-size="sm" data-tblu-variant="danger">删除</button>
+    <button type="button" class="tblu-button" data-tblu-size="sm" data-tblu-variant="quiet">清空选择</button>
+  </div>
+</div>
+```
+
+> **设计约定**：当底部 `FloatingToolbar` 已经显示“已选 N 项”徽标时，不要在页面底部再重复渲染第二个选中计数徽标。
+
+### 3. 行内告警（`Alert`）、空态（`EmptyState`）、字段包装（`FormField`）与快捷键键帽（`Kbd`）
+
+- **行内告警**（`data-tone="info | success | warning | danger"`）：
+  ```html
+  <div class="tblu-alert" data-tone="danger" role="alert">
+    <span class="tblu-alert__icon" aria-hidden="true"><!-- icon('OctagonAlert') --></span>
+    <div class="tblu-alert__body">
+      <strong class="tblu-alert__title">同步失败</strong>
+      <div class="tblu-alert__content">无法连接远程服务，请稍后重试。</div>
+    </div>
+  </div>
+  ```
+- **空态**（支持 `data-compact=""`）：
+  ```html
+  <div class="tblu-empty-state" data-compact="" role="status">
+    <span class="tblu-empty-state__icon" aria-hidden="true"><!-- icon('FolderSearch') --></span>
+    <strong class="tblu-empty-state__title">没有匹配的书签</strong>
+    <p class="tblu-empty-state__description">尝试更换关键词或清除筛选条件。</p>
+  </div>
+  ```
+- **表单字段包装**：`.tblu-form-field` + `.tblu-form-field__header` + `.tblu-form-field__label` + `.tblu-form-field__required` / `.tblu-form-field__hint` + `.tblu-form-field__description` / `.tblu-form-field__error`。
+- **快捷键键帽**：`<kbd class="tblu-kbd">Ctrl</kbd> + <kbd class="tblu-kbd">K</kbd>`（用于搜索入口提示、命令面板与快捷键说明）。
+- **统一加载指示器**：
+  ```html
+  <span class="tblu-spinner" role="status" aria-label="加载中" style="--tblu-spinner-size:18px">
+    <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden="true">
+      <circle class="tblu-spinner__track" cx="11" cy="11" r="9.75" stroke-width="2" />
+      <circle class="tblu-spinner__arc" pathLength="100" cx="11" cy="11" r="9.75" stroke-width="2.25" />
+    </svg>
+  </span>
+  ```
+
+---
+
+## 四、本地 Tarball 交付与接入步骤（Windows PowerShell）
+
+### 第一步：在 `D:\Documents\tblu-ui` 生成锁定包
+
+```powershell
+Set-Location D:\Documents\tblu-ui
+npm.cmd run check
+npm.cmd run build:library
+npm.cmd test
+npm.cmd run build
+npm.cmd pack --ignore-scripts --dry-run
+npm.cmd pack --ignore-scripts
+Get-FileHash -Algorithm SHA256 -LiteralPath .\tblu-ui-0.3.0-rc.1.tgz
+```
+
+> 产物文件名：`tblu-ui-0.3.0-rc.1.tgz`（已加入 `.gitignore`，打包完成后请将其复制到 `D:\Documents\tblu-bookmark\vendor\`，并移除本地根目录副本以保持仓库干净）。
+
+### 第二步：在 `D:\Documents\tblu-bookmark` 安装与验证
+
+```powershell
+Set-Location D:\Documents\tblu-bookmark
+# 1. 核对 SHA-256 与 UI 端交付值完全一致
+Get-FileHash -Algorithm SHA256 -LiteralPath .\vendor\tblu-ui-0.3.0-rc.1.tgz
+
+# 2. 卸载旧包名并安装新锁定包
+npm.cmd uninstall @tblu/ui-next
+npm.cmd install --save-dev --ignore-scripts --no-audit --no-fund .\vendor\tblu-ui-0.3.0-rc.1.tgz
+
+# 3. 替换代码中 @tblu/ui-next -> @tblu/ui，并按上面清单适配三材质与移除 wa-* 残留后执行校验
+npm.cmd run check:ui
+npm.cmd test
+npm.cmd run build
+```
+
+> 若确认旧版 `vendor/tblu-ui-next-0.3.0-alpha.15.tgz` 不再被任何文件引用，可随本次升级提交一并移除；保留可一次性回退的 Git 提交记录。
+
+---
+
+## 五、`tblu-bookmark` 适配完成后的验收检查清单
+
+- [ ] **全量导入替换**：仓库内零 `@tblu/ui-next`、`@awesome.me/webawesome`、`wa-*` 与 `tblu-next` 残留；
+- [ ] **洁净安装验证**：独立副本执行 `npm ci` 成功，锁文件 SHA-512 指向 `vendor/tblu-ui-0.3.0-rc.1.tgz`；
+- [ ] **三材质完整闭环**：`liquid` / `frosted` / `solid` 读取、切换、保存、刷新重载、备份导入导出均正常，老用户默认 `liquid` 不丢失；
+- [ ] **双主题与双端视口**：深色/浅色 × 桌面（`1440×850`）/移动端（`375×667`）均 0 控制台错误、0 页面异常、0 水平溢出；
+- [ ] **核心高频交互**：
+  - 侧栏拖拽调宽、收起/图标模式、窄屏抽屉 `Escape` 关闭与焦点恢复；
+  - 书签网格/列表切换（`mountCollectionViewSwitch`）保留勾选状态；
+  - 书签多选弹出 `FloatingToolbar`，批量操作与清空选择正常；
+  - 表格粘性表头（`mountFloatingTableHeader`）随卡片滚动、无表头白晕、行分割线笔直；
+  - 右键菜单 / 操作菜单 / 确认弹窗 / Toast / 表单校验与设置分组行在键盘 `Tab` / 方向键 / `Escape` 下操作顺畅。

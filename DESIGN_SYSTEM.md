@@ -18,7 +18,7 @@ Do not add unlayered application rules that override framework controls. Do not 
 
 The normal integration path is:
 
-1. Import `@tblu/ui/styles.css` once.
+1. Import `@tblu/ui/styles.css` (React) or `@tblu/ui/dom/styles.css` (DOM) once.
 2. Add `.tblu-ui` to the application host.
 3. Initialize `mountUI()` once per root.
 4. Apply preferences through `ui.setTheme()`.
@@ -67,11 +67,11 @@ Public API preferences are validated and applied consistently. Treat implementat
 | Color picker | Native `<input type="color">` within the field | Automatically enhanced through the same adapter; the source value remains a six digit hex color. |
 | Switch | `.tblu-switch` label containing a native checkbox and visible text | Automatically enhanced; use `.checked` and native change events. Never use a switch for a one-time action. |
 | Checkbox | `<input type="checkbox" class="tblu-checkbox">` | Native checked, disabled, and indeterminate semantics. Multiple selection belongs to checkboxes. |
-| Radio/segments | Web Awesome `wa-radio-group` / `wa-radio`; `.tblu-segments` when appropriate | Mutually exclusive choices. The shared adapter standardizes the component family. |
+| Radio/segments | `.tblu-segments` / native radio group or `GlassTabs` | Mutually exclusive choices. The shared control contract standardizes the component family. |
 | Range | `<input type="range" class="tblu-range">` | Visible label and associated output. Arrow key operation must remain available. |
 | Chip | `.tblu-chip` | Compact metadata. Use a button when interactive; static text must not pretend to be a button. |
 | Tabs | `.tblu-tabs` plus semantic `tablist`, `tab`, `tabpanel` roles | App owns active content. Maintain `aria-selected`, `aria-controls`, and roving tabindex. |
-| Table | `.tblu-table` inside `.tblu-table-scroll` | Semantic headers, vertically aligned cells, no extra first-row divider. Selection uses native checkboxes and `aria-selected` on rows. |
+| Table | `.tblu-table` inside `.tblu-table-scroll` | Semantic headers (mark sticky glass headers with `data-glass-skip`), straight inset row dividers, and vertically aligned cells. Selection uses native checkboxes and `aria-selected` on rows. |
 | Scrolling | Native scroll container or `.tblu-scroll` | Use the global theme scrollbar. Avoid nested scroll regions without a clear purpose. |
 | Action menu | `openMenu(anchor, { items, label })` | Shared panel and glyphs, keyboard navigation, disabled/danger options, dismissal. |
 | Contextual popover | `createPopover(anchor, { content, title, placement })` | Use a real content Node and an accessible title. Avoid inserting untrusted HTML. |
@@ -82,7 +82,7 @@ Set `aria-pressed="true"` for a persistent toggle button. Tabs use `aria-selecte
 
 ## Forms and adapter semantics
 
-When native enhancement is enabled, select lists and color picker dialogs use framework-styled Web Awesome surfaces, not operating-system menus. This covers the opened surface as well as the trigger. File choosers remain browser/operating-system facilities; do not imitate a filesystem picker.
+When native enhancement is enabled, select lists and color picker dialogs use dependency-free framework-styled anchored surfaces, not operating-system menus. This covers the opened surface as well as the trigger. File choosers remain browser/operating-system facilities; do not imitate a filesystem picker.
 
 The adapter keeps the native source control in the DOM so existing `FormData`, value access, events, validation, and reset logic can continue to work. It presents the enhanced control as the focus target and keeps the native source out of the accessibility tree. The enhanced control must have the same accessible name and value as its source.
 
@@ -92,7 +92,7 @@ A visible `<label>` is the preferred naming method. An `aria-label` or `aria-lab
 
 ## Material and feedback
 
-The theme offers liquid and solid modes across the same component system. In liquid mode, refraction, edge illumination, tint, and depth are attached to the component's geometry. In solid mode, the same hierarchy, dimensions, semantic colors, and feedback remain available.
+The theme offers `liquid`, `frosted`, and `solid` modes across the same component system. In liquid mode, refraction, edge illumination, tint, and depth are attached to the component's geometry. In frosted mode, backdrop blur and tint provide a clean translucent fallback without refraction. In solid mode, the same hierarchy, dimensions, semantic colors, and feedback remain available.
 
 - Circular and pill surfaces must never display a rectangular optical boundary.
 - Highlights follow the outer surface; they must not appear as a second inset box.
@@ -126,7 +126,7 @@ For any component or adapter change, inspect:
 | Dimension | Required cases |
 | --- | --- |
 | Theme | Light, dark, follow system. |
-| Material | Liquid, solid. |
+| Material | Liquid, frosted, solid. |
 | Interaction | Default, hover, pressed, keyboard focus, selected, disabled. |
 | Async/forms | Loading, invalid, reset, programmatic value update, form submission. |
 | Layout | Wide desktop, narrow phone, long labels, content overflow. |
@@ -157,7 +157,7 @@ Use a pinned Git commit, tag, or locked package version for reproducible deploym
 - Sidebar navigation owns an inset scroll viewport with space below the brand/header. Negative scroll-container margins must not move scrollbars or scrolled content outside the sidebar.
 - A narrow-screen navigation drawer has a visible circular close action, modal semantics, a contained Tab cycle and blocked background input/scrolling. Dismissal returns focus to its opener; crossing to desktop removes modal behavior. Use `mountResponsiveSidebar()` for the shared interaction lifecycle.
 - The studio application header remains visible while its page scrolls. This does not change table headers: those remain attached to their own card and row viewport.
-- Enhanced `wa-drawer` panels use the shared dialog radius, menu fill and material filter. At widths up to 850px they open from the bottom; on desktop they retain their authored placement. Set `data-tblu-responsive="false"` before mounting for an intentionally fixed-placement drawer.
+- Drawer panels use the shared dialog radius, menu fill and material filter. At narrow viewports they open from the bottom; on desktop they retain their authored side placement. Set `data-tblu-responsive="false"` before mounting for an intentionally fixed-placement drawer.
 - Time wheels show only selectable ticks, with the selected value centered. Native time fields default to one-minute steps. The appointment example offers an explicit five-minute switch; enabling it advances an off-grid minute to the next valid tick within its bounds.
 - Week selection uses complete ISO weeks grouped by calendar month, with visible date ranges and previous/next month navigation. It must not expose a 53-button annual wall.
 - Media transports group play/pause, bounded ten-second skip, mute/volume, speed, elapsed time and seek on one surface. Muting preserves volume; changing sources retains playback preferences, resets progress and disables transport until metadata is ready. Video fullscreen is offered only where the browser supports it.
