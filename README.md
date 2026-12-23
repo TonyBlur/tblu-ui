@@ -2,40 +2,101 @@
 
 # tblu-ui
 
-**One visual system for React and the DOM**
+**One optical design system for React and the DOM**
 
-Liquid glass · Frosted glass · Solid surfaces · Light and dark themes
+Liquid Glass · Frosted Glass · Solid Surfaces · Light & Dark Themes · Zero Web Awesome
 
-[中文](README.zh.md) · [Components](docs/PACKAGE.md) · [Design guidelines](DESIGN_SYSTEM.md)
+[中文说明](README.zh.md) · [Live Studio](https://tonyblur.github.io/tblu-ui/) · [Package Guide](docs/PACKAGE.md) · [DOM API](docs/API.md) · [Design Contract](DESIGN_SYSTEM.md)
 
 </div>
 
-## Local studio
+![tblu-ui Studio overview in dark liquid glass](docs/images/studio-dark.png)
 
-Use Node.js 22.15 or later. The library and bilingual studio share the implementation in `src/`.
+## Highlights
+
+- **Three unified materials (`liquid`, `frosted`, `solid`)** — Shared across React and DOM with unified upper-left optical edge lighting, live backdrop refraction, and automatic `prefers-reduced-transparency` / `forced-colors` fallbacks.
+- **React + dependency-free DOM** — Consume typed React components from `@tblu/ui` or enhance native HTML controls with `@tblu/ui/dom` (native ARIA overlays, anchor positioning, switches, color pickers, tabs, and trees — zero `@awesome.me/webawesome` runtime, full TypeScript declarations).
+- **Complete modern primitives** — Glass buttons, inputs, selects, menus, dialogs, popovers, tooltips, date/time pickers, sliders (including compact `size="xs"`), unified orbital loading & progress (`Progress`, `CircularProgress`, `Spinner`, `Skeleton`, `GlassButton loading`), grouped preference rows (`SectionTitle`, `ListGroup`, `ListRow`), `FloatingToolbar`, `Alert`, `EmptyState`, `Avatar`, `FormField`, and `Kbd`.
+- **Configurable geometry & typography** — 18 independent component shape families (`--tblu-radius-*`), locally bundled `Cal Sans`, `Geist`, and `Geist Mono` fonts with CJK fallbacks, and shared Lucide icons.
+- **112-type interactive bilingual studio** — Organized across 12 pages in English and Simplified Chinese, with optional specialist adapters for FullCalendar, ECharts, Tiptap, and CodeMirror.
+
+![tblu-ui Studio materials panel in light theme](docs/images/studio-light.png)
+
+<details>
+<summary>More screenshots — DataTable &amp; FloatingToolbar</summary>
+
+![tblu-ui DataTable and contextual FloatingToolbar in dark mode](docs/images/studio-collections-dark.png)
+
+</details>
+
+## Quick start
+
+### React (`@tblu/ui`)
+
+```tsx
+import '@tblu/ui/styles.css'
+import { GlassButton, GlassCard, ListGroup, ListRow, SectionTitle } from '@tblu/ui'
+
+export function SettingsPanel() {
+  return (
+    <GlassCard className="p-5">
+      <SectionTitle as="h2">Workspace</SectionTitle>
+      <ListGroup>
+        <ListRow
+          title="Liquid Glass"
+          description="Shared optical rim lighting across cards, controls, and overlays."
+          trailing={<GlassButton size="sm">Preview</GlassButton>}
+        />
+      </ListGroup>
+    </GlassCard>
+  )
+}
+```
+
+### Native DOM (`@tblu/ui/dom`)
+
+```ts
+import '@tblu/ui/dom/styles.css'
+import { mountUI, openDialog, showToast } from '@tblu/ui/dom'
+
+const ui = await mountUI(document, {
+  theme: 'system',
+  material: 'liquid', // 'liquid' | 'frosted' | 'solid'
+  locale: 'en',
+})
+
+showToast({ message: 'Workspace ready' })
+// Call ui.destroy() when unmounting.
+```
+
+## Package entry points
+
+| Entry | Purpose |
+| --- | --- |
+| `@tblu/ui` | React components and TypeScript declarations |
+| `@tblu/ui/styles.css` | Compiled React component styles and local fonts |
+| `@tblu/ui/dom` | Native DOM adapter, overlays, feedback, sidebar, table headers, and TypeScript declarations |
+| `@tblu/ui/dom/styles.css` | Layered DOM tokens and component styles (`@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components`) |
+| `@tblu/ui/dom/view-switch` | Shared glass grid/list switch for DOM toolbars |
+| `@tblu/ui/dom/patterns/*` | Form, navigation, collection, workflow, and content controllers |
+| `@tblu/ui/dom/engines` & `engines.css` | Optional FullCalendar, ECharts, Tiptap, and CodeMirror adapters |
+
+## Local studio & development
+
+Requires Node.js `>= 22.15.0`. The library and bilingual studio share the implementation under `src/`.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite. Explore 112 component types by category or use case. Settings control accent, shape, lighting and motion.
-
-## Development
-
 | Command | Purpose |
 | --- | --- |
-| `npm run check` | Types, notices and source layout |
-| `npm test` | Interaction and data tests |
-| `npm run build:library` | Build `@tblu/ui` library exports and types |
-| `npm run build` | Build the studio locally |
+| `npm run check` | TypeScript check (`tsc --noEmit`) and design-system contract verification |
+| `npm run build:library` | Build `@tblu/ui` React/DOM bundles, stylesheets, and `.d.ts` declarations |
+| `npm test` | Run all 148 unit, lifecycle, geometry, and package-contract tests |
+| `npm run build` | Build the interactive Studio to `dist/` |
 
-[DOM API](docs/API.md) · [Catalog](docs/COVERAGE.md) · [Research](docs/component-coverage-research.md) · [MIT](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
+## Documentation
 
-<details><summary>Previous studio screenshots</summary>
-
-![Locally reviewed sidebar and hierarchy](docs/images/review-sidebar-zh.png)
-
-![Light theme studio](docs/images/review-theme-light.png)
-
-</details>
+[Package Guide](docs/PACKAGE.md) · [DOM API](docs/API.md) · [Design Contract](DESIGN_SYSTEM.md) · [Component Coverage](docs/COVERAGE.md) · [Verification](docs/VERIFICATION.md) · [Changelog](CHANGELOG.md) · [MIT License](LICENSE) · [Third-Party Notices](THIRD_PARTY_NOTICES.md)
