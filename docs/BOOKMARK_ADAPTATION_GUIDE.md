@@ -237,6 +237,22 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-25 · `0.3.0-rc.3` 移除运行时顶级 `@layer components` 注入，彻底修复液态玻璃覆盖宿主 `fixed` 定位（回应 `tblu-bookmark` 缺陷单）
+
+- **问题根因**：
+  - `src/glass/glass-layer.tsx` 的运行时注入样式 `GLASS_CSS`（由 `material.js` 与 `ToastHost` 的 `<GlassStyles />` 注入 `<head>`）包含顶级 `@layer components { :where([data-glass-host]) { position: relative; isolation: isolate; } }`；
+  - DOM 宿主按规范声明 `@layer app, tblu.tokens, tblu.base, tblu.material, tblu.components;` 并将 `@tblu/ui/styles.css` 装入 `layer(app)` 时，该运行时注入会在级联最末尾创建顶级 `@layer components`（优先级高于 `app` 与 `tblu.components`），导致切换到 `liquid` 后将 `#sidebar`（`.tblu-sidebar` + `--tblu-surface-position: fixed`）等 `fixed` 宿主强行覆写为 `position: relative`、整页下推约 635px。
+- **修复内容（React + DOM 双端生效，无 Breaking Change）**：
+  1. 从运行时 `GLASS_CSS` 中彻底移除 `@layer components` 规则，仅保留无层声明的 `:where([data-glass-host]) { isolation: isolate; }`，运行时注入不再改动宿主任何 CSS 级联层顺序；
+  2. 将 React 端的默认宿主定位迁移至 `src/styles.css` 的 `@layer components { :where([data-glass-host]) { position: var(--tblu-surface-position, relative); isolation: isolate; } }`（当 DOM 宿主通过 `@import "@tblu/ui/styles.css" layer(app)` 引入时，该规则严格收敛在 `app.components` 内部，绝不外泄为顶级层）；
+  3. 在 `attachGlassLayer()` 挂载时仅对计算样式确为 `position: static` 的孤立宿主临时补齐 `position: relative` 并在卸载时完整还原，不干扰任何 `fixed` / `sticky` / `absolute` 宿主；
+  4. 在 `test/package-contract.test.mjs` 新增断言，确保 `GLASS_CSS` 永不重新引入 `@layer` 声明且 `dom-styles.css` 不引入顶级 `@layer components`。
+- **最新候选包交付信息（`0.3.0-rc.3`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.3.tgz`（`@tblu/ui@0.3.0-rc.3`，`856.1 kB`，108 files）
+  - SHA-256：`17B59ACA04127386BDCEC37322FA3596FCA5893BB5A390778CA1234B5052977A`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（149/149，含 `GLASS_CSS` 禁 `@layer` 与 `backdrop-filter` 成对契约测试）、`npm run build`、构建产物零 `@layer components` 校验、`npm pack --ignore-scripts`。
+- **`tblu-bookmark` 升级步骤**：将 `tblu-ui-0.3.0-rc.3.tgz` 拷贝至 `vendor/`，校验 SHA-256 后安装升级，并可移除 `src/app.css` 首行临时前置的 `@layer components;` 缓解代码。
+
 ### 2026-12-24 · `0.3.0-rc.2` 修复磨砂弹层/悬浮工具栏透底失焦与弹窗居中（回应 `tblu-bookmark` 缺陷单）
 
 - **根因确认与修复（React + DOM 双端生效，无 Breaking Change）**：

@@ -61,6 +61,12 @@
   --tblu-chrome-tint: #141926;
   --tblu-sidebar-edge: linear-gradient(133deg, #e3ecff42 0%, #c9d8ff0d 24%, #080a1354 67%, #6e8cca18 100%);
 }
+@layer components {
+  :where([data-glass-host]) {
+    position: var(--tblu-surface-position, relative);
+    isolation: isolate;
+  }
+}
 /* First frame and non-WebGL fallback. Use explicit sRGB, even before theme utilities
    resolve. Match liquid-material.ts so early backdrop captures also stay neutral. */
 @layer utilities {

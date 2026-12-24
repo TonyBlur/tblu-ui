@@ -1,6 +1,6 @@
 {
   "name": "@tblu/ui",
-  "version": "0.3.0-rc.2",
+  "version": "0.3.0-rc.3",
   "description": "Consistent liquid glass, frosted glass, and solid UI components for React and the DOM",
   "private": true,
   "type": "module",

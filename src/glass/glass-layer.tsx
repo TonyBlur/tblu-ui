@@ -289,8 +289,8 @@ const GROW_WIDE = 128
 /** The CSS the glass relies on. Rendered once per page by <GlassStyles /> (React 19 dedupes it). */
 export const GLASS_CSS = `
 ${TEMPO_CSS}
-/* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+/* Keep runtime glass styles free of top-level @layer declarations so host CSS layer order is never altered. */
+:where([data-glass-host]){isolation:isolate}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
 [data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
@@ -617,6 +617,10 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
     const ctx = canvas?.getContext('2d')
     const engine = getGlassEngine()
     if (!canvas || !host || !ctx || !engine) return
+    const hostWin = host.ownerDocument?.defaultView
+    const ownedPosition = Boolean(hostWin && hostWin.getComputedStyle(host).position === 'static')
+    const previousInlinePosition = ownedPosition ? host.style.position : ''
+    if (ownedPosition) host.style.position = 'relative'
 
     const clear = material === 'clear'
     let w = 0
@@ -1382,6 +1386,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
       target.removeEventListener('pointerleave', onLeave)
       delete host.dataset.glassReady
       delete host.dataset.glassTone
+      if (ownedPosition) host.style.position = previousInlinePosition
       host.style.removeProperty('--glass-bend')
       for (const b of buds) for (const name of ['--glass-drop-x', '--glass-drop-size', '--glass-drop-out']) b.el.style.removeProperty(name)
       canvas.style.scale = ''

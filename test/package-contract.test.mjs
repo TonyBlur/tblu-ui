@@ -78,6 +78,13 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(domCss, /\.tblu-root\[data-tblu-material=liquid\] \.tblu-overlay-panel\[data-glass-popup\]:not\(\[data-glass-off\]\)\{[^}]*backdrop-filter:none/, 'Overlay backdrop-filter reset must be scoped to active liquid glass popups');
   assert.match(domCss, /dialog\.tblu-dialog\{[^}]*inset:0[^}]*margin:auto|dialog\.tblu-dialog\{[^}]*margin:auto[^}]*inset:0/, 'dialog.tblu-dialog must explicitly declare inset:0 and margin:auto to survive Preflight');
   assert.match(domCss, /--tblu-frost-overlay-background:/, 'DOM tokens must define --tblu-frost-overlay-background for legible frosted overlays');
+  assert.doesNotMatch(domCss, /@layer\s+components\b/, 'DOM styles must not introduce a top-level @layer components outside the tblu layer order');
+  const glassLayerSource = fs.readFileSync(new URL('../src/glass/glass-layer.tsx', import.meta.url), 'utf8');
+  const glassCssMatch = glassLayerSource.match(/export const GLASS_CSS = `([\s\S]*?)`/);
+  assert.ok(glassCssMatch, 'Expected GLASS_CSS template in glass-layer.tsx');
+  const glassCssNoComments = glassCssMatch[1].replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.doesNotMatch(glassCssNoComments, /@layer\b/, 'Runtime-injected GLASS_CSS must not declare @layer rules that can override host layer order');
+  assert.match(reactCss, /@layer components\{[^}]*:where\(\[data-glass-host\]\)\{[^}]*(?:position:var\(--tblu-surface-position,relative\)|isolation:isolate)[^}]*(?:position:var\(--tblu-surface-position,relative\)|isolation:isolate)/, 'React styles.css must keep default [data-glass-host] positioning inside @layer components');
 });
 
 test('studio nativeRoutes map uniquely to canonical catalog items', () => {
