@@ -235,9 +235,25 @@ npm.cmd run build
 
 ## 六、开发期增量同步记录（供 `tblu-bookmark` AI 实时核对）
 
-> 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并同步重打本地 `D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.1.tgz`。
+> 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
-### 2026-12-24 · 磨砂玻璃悬停边缘反光修复（React + DOM 双端生效）
+### 2026-12-24 · `0.3.0-rc.2` 修复磨砂弹层/悬浮工具栏透底失焦与弹窗居中（回应 `tblu-bookmark` 缺陷单）
+
+- **根因确认与修复（React + DOM 双端生效，无 Breaking Change）**：
+  1. **LightningCSS 丢失标准 `backdrop-filter`**：原样式在多处将 `backdrop-filter` 写在 `-webkit-backdrop-filter` 之前，构建压缩阶段被 LightningCSS 折叠丢弃了标准 `backdrop-filter`，导致 Windows/Chromium 下磨砂卡片、弹层与 `.tblu-floating-toolbar` 无模糊且 `solid` / 减弱透明规则失效。现已统一修正为 `-webkit-backdrop-filter` 在前、`backdrop-filter` 在后（覆盖 `src/dom/styles.css`、`src/dom/patterns.css`、`src/styles.css`），并在 `test/package-contract.test.mjs` 新增编译产物契约断言，永久拦截任何缺失标准 `backdrop-filter` 的规则；
+  2. **磨砂弹层被液态规则误清空且不透明度偏低**：
+     - 将 `.tblu-overlay-panel[data-glass-popup]` 清除 `box-shadow` / `backdrop-filter` 的规则严格限定为 `.tblu-root[data-tblu-material=liquid] .tblu-overlay-panel[data-glass-popup]:not([data-glass-off])`，不再清空 `frosted` 模式的模糊与投影；
+     - 为 `.tblu-overlay-panel` 与 `.tblu-dialog` 补齐默认 `box-shadow: var(--tblu-shadow-floating)`；
+     - 新增 `--tblu-frost-overlay-background`（浅色 `82%` / 深色 `84%`）供磨砂模式下的弹层、菜单、对话框与 `.tblu-floating-toolbar` 使用，底层列表文字不再清晰透出干扰前景可读性（常规卡片仍保持 `68%` 磨砂质感）；
+  3. **`.tblu-dialog` 居中抗 Preflight 重置**：在 `src/dom/primitives.css` 与 `src/dom/styles.css`（未分层规则 `dialog.tblu-dialog`）显式声明 `inset: 0; margin: auto; height: fit-content;`，即使宿主以任意顺序同时引入 `@tblu/ui/dom/styles.css` 与 `@tblu/ui/styles.css`（Tailwind Preflight），`openDialog()` 均保持视口居中不贴左上。
+- **包含的先前修复**：本包一并包含 `main@f24df29` 的磨砂玻璃悬停边缘反光修复（单层 `-1px` 边框对齐、`@property --tblu-direct-light` 平滑进出淡化、浅色通透高光与 DOM 自定义主题色同步、`.tblu-record::after` 避让）。
+- **最新候选包交付信息（`0.3.0-rc.2`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.2.tgz`（`@tblu/ui@0.3.0-rc.2`，`855.9 kB`，108 files）
+  - SHA-256：`EBB80D3933704203FB3A5AFC9B9DD3C93C4876DE842E31767DFB1161FC3F1133`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（149/149，含 `library/dom-styles.css` 与 `library/styles.css` 全量 `backdrop-filter` 对称校验）、`npm run build`、`npm pack --ignore-scripts`。
+- **`tblu-bookmark` 升级步骤**：将 `tblu-ui-0.3.0-rc.2.tgz` 拷贝至 `vendor/`，校验 SHA-256 后执行 `npm.cmd install --save-dev --ignore-scripts --no-audit --no-fund ./vendor/tblu-ui-0.3.0-rc.2.tgz`，随后可移除书签应用在 `@layer app` 中为 `.dialog` 临时补齐的居中兜底。
+
+### 2026-12-24 · 磨砂玻璃悬停边缘反光修复（已并入 `0.3.0-rc.2`）
 
 - **问题根因**：
   1. 带 `1px` 边框的磨砂宿主此前 `::before` 使用 `inset: 0`，绘制在 padding-box 内侧，形成 1px 双层内边与圆角曲率偏差；

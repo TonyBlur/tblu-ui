@@ -22,6 +22,7 @@
     --tblu-lens-blur:3px; --tblu-lens-brightness:1.18;
     --tblu-frost-filter:blur(calc(var(--tblu-lens-blur,3px) * 3)) saturate(1.3);
     --tblu-frost-background:color-mix(in srgb,var(--tblu-color-surface) 68%,transparent);
+    --tblu-frost-overlay-background:color-mix(in srgb,var(--tblu-color-surface) 82%,transparent);
     --tblu-popup-filter:blur(var(--tblu-lens-blur,3px)) brightness(var(--tblu-lens-brightness,1.18));
     --tblu-shadow-control:inset 0 0 0 1px var(--tblu-color-border);
     --tblu-shadow-floating:0 12px 32px -12px #050d2429,inset 0 0 0 1px var(--tblu-color-border);
@@ -38,11 +39,12 @@
     --tblu-hover-light-strength:88%;
     --tblu-color-accent-soft:color-mix(in srgb,var(--tblu-color-accent) 20%,transparent);
     --tblu-menu-fill:color-mix(in srgb,var(--tblu-color-bg) 88%,transparent);
+    --tblu-frost-overlay-background:color-mix(in srgb,var(--tblu-color-surface) 84%,transparent);
     --tblu-lens-brightness:.82; color-scheme:dark;
   }
   .tblu-root[data-tblu-material=frosted] {
     --tblu-surface-fill:var(--tblu-frost-background);
-    --tblu-menu-fill:var(--tblu-frost-background);
+    --tblu-menu-fill:var(--tblu-frost-overlay-background);
     --tblu-popup-filter:var(--tblu-frost-filter);
   }
   .tblu-root[data-tblu-material=solid] {

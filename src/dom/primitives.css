@@ -47,7 +47,7 @@
   .tblu-empty { display:grid; justify-items:center; text-align:center; gap:12px; padding:32px 16px; }
   .tblu-empty>svg { width:36px; height:36px; color:var(--tblu-color-muted); }
   .tblu-empty h3,.tblu-empty p { margin:0; }
-  .tblu-dialog { --tblu-surface-position:fixed; position:fixed; max-width:min(var(--tblu-dialog-width,640px),calc(100vw - 32px)); width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:24px; }
+  .tblu-dialog { --tblu-surface-position:fixed; position:fixed; inset:0; margin:auto; height:fit-content; max-width:min(var(--tblu-dialog-width,640px),calc(100vw - 32px)); width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:24px; box-shadow:var(--tblu-shadow-floating); }
   .tblu-dialog::backdrop { background:#10222b55; backdrop-filter:blur(var(--tblu-dialog-backdrop-blur,5px)); }
   .tblu-root [data-tblu-elevation="2"] { --tblu-surface-fill:var(--tblu-menu-fill); }
   .tblu-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; padding:0; border:0; background:transparent; position:relative; }

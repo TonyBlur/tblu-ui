@@ -65,6 +65,9 @@
   .tblu-menu-label { display:grid; gap:4px; min-width:0; }
   .tblu-menu-description { font-size:12px; font-weight:400; color:var(--tblu-color-muted); }
   .tblu-menu-item:has(>.tblu-menu-label) { padding-block:10px; }
+  .tblu-overlay-panel {
+    box-shadow:var(--tblu-shadow-floating);
+  }
   .tblu-overlay-panel:has(>.tblu-menu) {
     padding:6px;
     background:var(--tblu-menu-fill);

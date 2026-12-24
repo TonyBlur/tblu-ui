@@ -68,6 +68,16 @@ test('package.json exports resolve to existing built files when library is built
   for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field']) {
     assert.ok(domCss.includes(selector), `Built library/dom-styles.css must include ${selector}`);
   }
+  const reactCss = fs.readFileSync(new URL('../library/styles.css', import.meta.url), 'utf8');
+  for (const [label, css] of [['library/dom-styles.css', domCss], ['library/styles.css', reactCss]]) {
+    for (const match of css.matchAll(/\{([^{}]*-webkit-backdrop-filter:[^{}]*)\}/g)) {
+      const body = match[1];
+      assert.match(body, /(?:^|;)backdrop-filter:/, `${label} rule with -webkit-backdrop-filter must also emit standard backdrop-filter: ${body}`);
+    }
+  }
+  assert.match(domCss, /\.tblu-root\[data-tblu-material=liquid\] \.tblu-overlay-panel\[data-glass-popup\]:not\(\[data-glass-off\]\)\{[^}]*backdrop-filter:none/, 'Overlay backdrop-filter reset must be scoped to active liquid glass popups');
+  assert.match(domCss, /dialog\.tblu-dialog\{[^}]*inset:0[^}]*margin:auto|dialog\.tblu-dialog\{[^}]*margin:auto[^}]*inset:0/, 'dialog.tblu-dialog must explicitly declare inset:0 and margin:auto to survive Preflight');
+  assert.match(domCss, /--tblu-frost-overlay-background:/, 'DOM tokens must define --tblu-frost-overlay-background for legible frosted overlays');
 });
 
 test('studio nativeRoutes map uniquely to canonical catalog items', () => {
