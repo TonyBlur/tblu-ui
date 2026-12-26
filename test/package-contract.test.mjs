@@ -65,9 +65,11 @@ test('package.json exports resolve to existing built files when library is built
   assert.equal(Object.hasOwn(pkg.dependencies ?? {}, '@awesome.me/webawesome'), false, 'package.json must not depend on @awesome.me/webawesome');
   const domCss = fs.readFileSync(new URL('../library/dom-styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(domCss, /wa-(?:popup|tooltip|switch|color-picker|select|tab|tree|slider)/, 'Built library/dom-styles.css must not contain legacy wa-* selectors');
-  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field']) {
+  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
     assert.ok(domCss.includes(selector), `Built library/dom-styles.css must include ${selector}`);
   }
+  const glassToastSource = fs.readFileSync(new URL('../src/glass/glass-toast.tsx', import.meta.url), 'utf8');
+  assert.doesNotMatch(glassToastSource, /group\/toast(?:er)?/, 'GlassToast must use semantic CSS classes so @tblu/ui/dom does not require @tblu/ui/styles.css');
   const reactCss = fs.readFileSync(new URL('../library/styles.css', import.meta.url), 'utf8');
   for (const [label, css] of [['library/dom-styles.css', domCss], ['library/styles.css', reactCss]]) {
     for (const match of css.matchAll(/\{([^{}]*-webkit-backdrop-filter:[^{}]*)\}/g)) {

@@ -377,7 +377,7 @@ export function GlassSwap({ children }: { children?: ReactNode }) {
             </span>
           ))}
         </span>
-        <span className="sr-only">{text}</span>
+        <span className="tblu-glass-sr-only">{text}</span>
       </>
     )
   }
@@ -434,16 +434,16 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
     // How open it is: 1 when shown, or when the page says so (`--glass-open`).
     const open = `max(var(--glass-open, 0), ${shown ? 1 : 0})`
     return (
-      <span className="inline-flex items-center">
+      <span className="tblu-glass-reveal-keep">
         {children}
         {/* (Until the word is measured it is as wide as it is, or not there: right from the first paint.) */}
         <span
           aria-hidden={!shown}
-          className={`block overflow-hidden transition-[width,opacity] ${GLASS_REVEAL}`}
+          className="tblu-glass-reveal-keep__clip"
           style={wide ? { width: `calc(${wide.word}px * ${open})`, opacity: open } : { maxWidth: `calc(999px * ${open})`, opacity: open }}
         >
           {/* (The space between the icon and the word is the word's own, so it opens with it: `--glass-gap`, else half an em.) */}
-          <span ref={text} className="block w-max ps-[var(--glass-gap,0.5em)] whitespace-nowrap">
+          <span ref={text} className="tblu-glass-reveal-keep__word">
             {word}
           </span>
         </span>
@@ -451,16 +451,14 @@ export function GlassReveal({ word, shown, keep = false, children }: { word: Rea
     )
   }
   // (Until it is measured, a word that is not shown takes no room: the button is its icon's size from the first paint.)
-  const unseen = wide || shown ? '' : 'w-0'
-  const fade = `col-start-1 row-start-1 transition-opacity ${GLASS_REVEAL}`
   return (
-    <span className={`relative grid items-center overflow-hidden transition-[width] ${GLASS_REVEAL}`} style={{ width: wide && (shown ? wide.word : wide.icon) }}>
-      <span aria-hidden={!shown} className={`block ${fade} ${unseen}`} style={{ opacity: shown ? 1 : 0 }}>
-        <span ref={text} className="block w-max whitespace-nowrap">
+    <span className="tblu-glass-reveal" style={{ width: wide && (shown ? wide.word : wide.icon) }}>
+      <span aria-hidden={!shown} data-word="" data-unseen={!wide && !shown ? '' : undefined} className="tblu-glass-reveal__face" style={{ opacity: shown ? 1 : 0 }}>
+        <span ref={text} className="tblu-glass-reveal__word">
           {word}
         </span>
       </span>
-      <span ref={mark} aria-hidden={shown} className={`flex w-max items-center justify-self-start ${fade}`} style={{ opacity: shown ? 0 : 1 }}>
+      <span ref={mark} aria-hidden={shown} data-mark="" className="tblu-glass-reveal__face" style={{ opacity: shown ? 0 : 1 }}>
         {children}
       </span>
     </span>

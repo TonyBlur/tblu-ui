@@ -237,6 +237,20 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-26 · `0.3.0-rc.4` DOM 通知完全脱离 Tailwind，实现 `@tblu/ui/dom/styles.css` 100% 独立自包含
+
+- **架构改进（无 Breaking Change）**：
+  1. 将 `GlassToaster`、`GlassToast`、`ToastHead`、`ToastCorner`、`TypeIcon`、`GlassReveal`、`GlassSwap` 的全部布局与过渡动效从 Tailwind 工具类迁移为语义化 CSS 类（写入双端共用的 `src/glass/toast-effects.css`）；
+  2. `@tblu/ui/dom` 的 `showToast()`（`ToastHost`）、`mountCollectionViewSwitch()` 与 `Checkbox` 镜头现已 **100% 独立运行**，仅引入 `@tblu/ui/dom/styles.css` 即可完整渲染液态 / 磨砂 / 实色三种材质的通知堆叠、展开、清除与关闭按钮；
+  3. 磨砂模式下的 `.tblu-toast` 同步纳入 `--tblu-frost-overlay-background`（浅 82% / 深 84%）与单层 `-1px` 悬停边框对齐；
+  4. 新增 `test/surface-light.test.mjs` 补齐 `mountSurfaceLight` 边框内缩同步、离开清理、实色关闭与侧栏邻项环境光的行为单测，并在 `test/package-contract.test.mjs` 断言 `library/dom-styles.css` 包含全部独立 Toast 语义样式。
+- **`tblu-bookmark` 收益与动作**：
+  - 升级至 `0.3.0-rc.4` 后，`tblu-bookmark` 可**直接移除 `@import "@tblu/ui/styles.css"`**（以及此前为装入 `layer(app)` 或前置 `@layer components;` 的全部兼容代码），净减约 `129 kB` CSS 体积并从根源消除 Tailwind Preflight 干扰。
+- **最新候选包交付信息（`0.3.0-rc.4`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.4.tgz`（`@tblu/ui@0.3.0-rc.4`，`855.1 kB`，108 files）
+  - SHA-256：`4F9545821B4884C9E63BA860039FA610CE7FB91DBE4333AFA2CEC2FA9C0EAF94`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（151/151，含 `surface-light.test.mjs` 与独立 DOM Toast 语义样式断言）、`npm run build`、`npm pack --ignore-scripts`、无头 Chromium 深色液态与浅色磨砂 Toast 堆叠/展开/清除实测。
+
 ### 2026-12-25 · `0.3.0-rc.3` 移除运行时顶级 `@layer components` 注入，彻底修复液态玻璃覆盖宿主 `fixed` 定位（回应 `tblu-bookmark` 缺陷单）
 
 - **问题根因**：

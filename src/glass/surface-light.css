@@ -29,7 +29,7 @@
   opacity: 0;
   transition: opacity var(--tblu-timing, 230ms) ease, --tblu-direct-light var(--tblu-timing, 230ms) ease;
 }
-:where([data-glass-host].border, .tblu-glass-base.border, .tblu-glass-textarea)::before {
+:where([data-glass-host].border, .tblu-glass-base.border, .tblu-glass-textarea, .tblu-toast, .tblu-toast-head__btn)::before {
   --tblu-light-inset: -1px;
 }
 :where([data-glass-hover-lit])::before {

@@ -30,7 +30,7 @@
   -webkit-backdrop-filter: var(--tblu-frost-filter);
   backdrop-filter: var(--tblu-frost-filter);
 }
-.tblu-root[data-tblu-material=frosted] :is(.tblu-overlay-panel, .tblu-dialog, .tblu-floating-toolbar) {
+.tblu-root[data-tblu-material=frosted] :is(.tblu-overlay-panel, .tblu-dialog, .tblu-floating-toolbar, .tblu-toast) {
   background: var(--tblu-frost-overlay-background);
 }
 .tblu-root[data-tblu-material=frosted] :is(.tblu-glass-base, [data-glass-popup][data-glass-off]) {
