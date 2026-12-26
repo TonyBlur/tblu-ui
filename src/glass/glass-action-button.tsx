@@ -49,10 +49,10 @@
 // sweep its own action as the work, and lands its success inside the change.
 // Without WebGL2 it is a plain button with a divider. COPY VERBATIM. MIT.
 
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 
-import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSurfaceContext, type GlassMaterial } from './glass-layer'
 import { sweepFrom, sweepPage, type SWEEP, type SweepFrom } from './glass-sweep'
 
 export type GlassActionState = 'idle' | 'pending' | 'success'
@@ -156,7 +156,7 @@ const LABEL_MASK: CSSProperties = {
 // When the action succeeds the glass swells once (GlassLayer's `pulse`): the label and the icon stretch with it.
 const BEND: CSSProperties = { scale: 'var(--glass-bend, 1)' }
 
-const ease = 'duration-300 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none'
+const ease = 'duration-300 ease-[cubic-bezier(.22,1.18,.36,1)] motion-reduce:transition-none'
 
 const svg = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const
 const Arrow = () => (
@@ -197,6 +197,8 @@ export function GlassActionButton({
   ...rest
 }: GlassActionButtonProps) {
   const s = sizes[size]
+  const profile = useContext(GlassSurfaceContext)
+  const refraction = profile.refraction !== false
   const [state, setState] = useState<GlassActionState>('idle')
   // The last action failed: the idle label gives way to `errorLabel` until the next press.
   const [failed, setFailed] = useState(false)
@@ -278,6 +280,7 @@ export function GlassActionButton({
       })
       return turned
     }
+    if (!refraction) return void work.then(change, fail)
     // A failed action lets the page go by itself (`sweepPage` does that); the button is told here.
     // Clear glass shows the page, so the ring crosses it as it crosses the page: kept clear of the
     // ring, as a filled button is, it would be a hole of the page's colour in the band.

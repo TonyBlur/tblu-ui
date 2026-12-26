@@ -20,9 +20,11 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
   let current: HTMLElement | undefined
   let point: { x: number; y: number } | undefined
   let frame = 0, ambientFrame = 0
+  const PROXIMITY = 96
+  const hovered = new Set<HTMLElement>()
   const lit = new Set<HTMLElement>()
   const enabled = (el: HTMLElement) => !preference.matches && !el.closest('[data-glass-light=off], [data-tblu-material=solid]')
-  const hoverEnabled = (el: HTMLElement) => enabled(el) && !el.matches('[data-glass-morphing], [aria-expanded=true]:is([aria-haspopup=menu], [aria-haspopup=listbox], [aria-haspopup=dialog], [role=combobox])')
+  const hoverEnabled = (el: HTMLElement) => enabled(el) && !el.matches('[data-glass-ready], [data-glass-morphing], [aria-expanded=true]:is([aria-haspopup=menu], [aria-haspopup=listbox], [aria-haspopup=dialog], [role=combobox])')
   function syncBorderInset(el: HTMLElement) {
     const cs = win.getComputedStyle(el)
     const bt = parseFloat(cs.borderTopWidth) || 0
@@ -37,36 +39,59 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
       el.style.removeProperty('--tblu-light-width')
     }
   }
+  function clearSurfaceHover(el: HTMLElement) {
+    el.removeAttribute('data-glass-hover-lit')
+    el.style.removeProperty('--tblu-hover-proximity')
+  }
   function clearHover() {
-    current?.removeAttribute('data-glass-hover-lit')
-    if (current?.matches(itemSelector)) requestAmbient()
+    const hadItem = current?.matches(itemSelector)
+    for (const el of hovered) clearSurfaceHover(el)
+    hovered.clear()
     current = undefined
     point = undefined
+    if (hadItem) requestAmbient()
   }
   function paintHover() {
     frame = 0
-    if (!current?.isConnected || !point || !hoverEnabled(current)) return clearHover()
-    const rect = current.getBoundingClientRect()
-    current.style.setProperty('--tblu-hover-light-x', (point.x - rect.left) + 'px')
-    current.style.setProperty('--tblu-hover-light-y', (point.y - rect.top) + 'px')
-    current.setAttribute('data-glass-hover-lit', '')
-    if (current.matches(itemSelector)) requestAmbient()
+    if (!point || preference.matches) return clearHover()
+    const nextLit = new Set<HTMLElement>()
+    const candidates = root.querySelectorAll<HTMLElement>(surface)
+    for (const el of candidates) {
+      if (!el.isConnected || !inScope(el) || !hoverEnabled(el) ||
+          el.matches(':disabled, [aria-disabled=true]') || el.closest('[inert]')) continue
+      const rect = el.getBoundingClientRect()
+      if (rect.width <= 0 || rect.height <= 0) continue
+      const dx = Math.max(rect.left - point.x, point.x - rect.right, 0)
+      const dy = Math.max(rect.top - point.y, point.y - rect.bottom, 0)
+      const dist = Math.hypot(dx, dy)
+      if (dist >= PROXIMITY) continue
+      if (win.getComputedStyle(el).visibility !== 'visible') continue
+      if (!hovered.has(el)) syncBorderInset(el)
+      const proximity = dist === 0 ? 1 : (1 - dist / PROXIMITY) ** 1.35
+      el.style.setProperty('--tblu-hover-light-x', `${(point.x - rect.left).toFixed(1)}px`)
+      el.style.setProperty('--tblu-hover-light-y', `${(point.y - rect.top).toFixed(1)}px`)
+      el.style.setProperty('--tblu-hover-proximity', proximity.toFixed(3))
+      el.setAttribute('data-glass-hover-lit', '')
+      nextLit.add(el)
+    }
+    for (const el of hovered) if (!nextLit.has(el)) clearSurfaceHover(el)
+    hovered.clear()
+    nextLit.forEach(el => hovered.add(el))
+    if (current?.matches(itemSelector)) requestAmbient()
   }
   function move(event: PointerEvent) {
     if (event.pointerType !== 'mouse') return
     const target = event.target instanceof Element ? event.target.closest<HTMLElement>(surface) : null
-    if (!target || !inScope(target) || !hoverEnabled(target) ||
-        target.matches(':disabled, [aria-disabled=true]') || target.closest('[inert]')) return clearHover()
-    if (current !== target) {
-      clearHover()
-      syncBorderInset(target)
-    }
-    current = target
+    const nextCurrent = target && inScope(target) && hoverEnabled(target) &&
+      !target.matches(':disabled, [aria-disabled=true]') && !target.closest('[inert]') ? target : undefined
+    const prevWasItem = current?.matches(itemSelector)
+    current = nextCurrent
+    if (prevWasItem && !current?.matches(itemSelector)) requestAmbient()
     point = { x: event.clientX, y: event.clientY }
     if (!frame) frame = win.requestAnimationFrame(paintHover)
   }
   function leave(event: PointerEvent) {
-    if (current && (!(event.relatedTarget instanceof Node) || !current.contains(event.relatedTarget))) clearHover()
+    if (!(event.relatedTarget instanceof Node) || !scope.contains(event.relatedTarget)) clearHover()
   }
   function paintAmbient() {
     ambientFrame = 0
@@ -125,7 +150,14 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
     if (!ambientFrame) ambientFrame = win.requestAnimationFrame(paintAmbient)
   }
   function refresh() {
-    if (current && (!current.isConnected || !hoverEnabled(current))) clearHover()
+    if (current && (!current.isConnected || !hoverEnabled(current))) current = undefined
+    for (const el of [...hovered]) {
+      if (!el.isConnected || !hoverEnabled(el)) {
+        clearSurfaceHover(el)
+        hovered.delete(el)
+      }
+    }
+    if (hovered.size === 0 && !current) point = undefined
     requestAmbient()
   }
   const branchSizes = new win.ResizeObserver(requestAmbient)

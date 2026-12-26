@@ -534,7 +534,7 @@ export function GlassLayer({
   const profile = useContext(GlassSurfaceContext)
   const tint = tintOverride ?? profile.tint ?? liquidTint
   const blur = blurOverride ?? profile.blur ?? liquidBlur
-  const disabled = explicitlyDisabled || (material === 'clear' && profile.refraction === false)
+  const disabled = explicitlyDisabled || profile.refraction === false
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
   const dropletRef = useRef(droplet)

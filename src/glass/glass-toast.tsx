@@ -256,6 +256,7 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
   const profile = useContext(GlassSurfaceContext)
   const tint = tintOverride ?? profile.tint ?? TINT
   const blur = blurOverride ?? profile.blur ?? BLUR
+  const effectiveGather = gather && profile.refraction !== false
   const moved = useFollow()
   useOneStand(toaster ?? pageToaster, `${side} ${align}`)
   // The stack is a pile until it is pressed, then a list until it is told to show less.
@@ -305,13 +306,13 @@ export function GlassToaster({ children, gather = true, offset = 16, title, labe
       tint,
       blur,
       side,
-      gather,
+      gather: effectiveGather,
       moved,
       seen: setRegion,
       optics: { ...OPTICS, ...optics, dark: { ...DARK, ...(optics?.borderColor ? { borderColor: optics.borderColor } : null), ...(optics?.borderAlpha !== undefined ? { borderAlpha: optics.borderAlpha } : null), ...optics?.dark } },
     }),
     // (`moved` does the same for as long as the toaster lives.)
-    [tint, blur, side, gather, optics],
+    [tint, blur, side, effectiveGather, optics],
   )
   // A press on the pile opens it: on a toast, not on one of its buttons, and not at the end of a swipe.
   const down = useRef({ x: 0, y: 0 })

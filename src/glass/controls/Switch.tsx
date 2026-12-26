@@ -4,7 +4,7 @@
 // Needs @ui-sdk/core and @ui-sdk/react.
 
 import { Switch as SwitchControl } from '@ui-sdk/react/switch'
-import { useId, useRef, type PointerEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 
 import { drawTrack, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
@@ -121,11 +121,14 @@ export function Switch({
     },
   })
 
+  const [dragPos, setDragPos] = useState<number | null>(null)
+  const [pressedState, setPressedState] = useState(false)
   const localX = (e: PointerEvent<HTMLButtonElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
   const onPointerDown = (e: PointerEvent<HTMLButtonElement>) => {
     if (disabled || e.button !== 0 || drag.current) return
     e.currentTarget.setPointerCapture(e.pointerId)
     sim.current.pressed = true
+    setPressedState(true)
     drag.current = { id: e.pointerId, startX: localX(e), startPos: on ? 1 : 0, moved: false, trail: [{ x: localX(e), t: e.timeStamp }] }
   }
   const onPointerMove = (e: PointerEvent<HTMLButtonElement>) => {
@@ -136,7 +139,9 @@ export function Switch({
     const dx = localX(e) - d.startX
     if (!d.moved && Math.abs(dx) < 3) return
     d.moved = true
-    sim.current.dragPos = saturate(d.startPos + dx / (travel * unit))
+    const nextPos = saturate(d.startPos + dx / (travel * unit))
+    sim.current.dragPos = nextPos
+    setDragPos(nextPos)
   }
   const onPointerUp = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current
@@ -144,6 +149,8 @@ export function Switch({
     drag.current = null
     const s = sim.current
     s.pressed = false
+    setPressedState(false)
+    setDragPos(null)
     if (!d) return
     // Taken by the browser (a scroll, a system gesture): nothing is toggled.
     if (e.type === 'pointercancel') {
@@ -172,12 +179,14 @@ export function Switch({
       }}
       disabled={disabled}
       name={name}
+      data-dragging={dragPos !== null ? 'true' : undefined}
+      data-pressed={pressedState ? 'true' : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
-      style={{ width: w, height: h }}
+      style={{ width: w, height: h, ...(dragPos !== null ? { '--glass-switch-progress': dragPos } : {}), ...(color ? { '--tblu-switch-fill': color } : {}) } as CSSProperties}
     >
       <canvas
         ref={canvasRef}

@@ -55,7 +55,9 @@ function createSwitchControl(doc, view) {
     configurable: true,
     get: () => checked,
     set(next) {
-      checked = Boolean(next);
+      const value = Boolean(next);
+      if (checked === value && button.getAttribute('aria-checked') === String(value) && button.hasAttribute('data-checked') === value) return;
+      checked = value;
       button.setAttribute('aria-checked', String(checked));
       button.toggleAttribute('data-checked', checked);
     },
@@ -146,7 +148,8 @@ export function mountControls(root = document, { icon, labels = {}, locale = (ro
     syncing = true;
     try {
       const { source, control, kind } = entry;
-      control.disabled = source.disabled || source.matches(':disabled');
+      const nextDisabled = source.disabled || source.matches(':disabled');
+      if (control.disabled !== nextDisabled) control.disabled = nextDisabled;
       const name = accessibleName(source, document, labels[kind]);
       setAttribute(control, 'aria-label', name);
       const retained = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(value => value && !(entry.sourceDescriptions || []).includes(value));
@@ -154,11 +157,11 @@ export function mountControls(root = document, { icon, labels = {}, locale = (ro
       setAttribute(control, 'aria-describedby', [...new Set([...entry.sourceDescriptions, ...retained])].join(' ') || null);
       setAttribute(control, 'aria-invalid', source.getAttribute('aria-invalid'));
       if (kind === 'switch') {
-        control.checked = source.checked;
+        if (control.checked !== source.checked) control.checked = source.checked;
       } else if (!equivalentValue(control.value, source.value)) {
         control.value = source.value;
       }
-      entry.wrapper.toggleAttribute('data-disabled', control.disabled);
+      if (entry.wrapper.hasAttribute('data-disabled') !== nextDisabled) entry.wrapper.toggleAttribute('data-disabled', nextDisabled);
     } finally { syncing = false; }
   }
 
@@ -232,9 +235,12 @@ export function mountControls(root = document, { icon, labels = {}, locale = (ro
   }
 
   function syncField(entry) {
-    entry.wrapper.toggleAttribute('data-disabled', entry.source.disabled || entry.source.matches(':disabled'));
-    entry.wrapper.toggleAttribute('data-readonly', entry.source.readOnly);
-    entry.wrapper.toggleAttribute('data-invalid', entry.source.getAttribute('aria-invalid') === 'true' || Boolean(entry.reportedInvalid && !entry.source.validity.valid));
+    const nextDisabled = entry.source.disabled || entry.source.matches(':disabled');
+    if (entry.wrapper.hasAttribute('data-disabled') !== nextDisabled) entry.wrapper.toggleAttribute('data-disabled', nextDisabled);
+    const nextReadonly = Boolean(entry.source.readOnly);
+    if (entry.wrapper.hasAttribute('data-readonly') !== nextReadonly) entry.wrapper.toggleAttribute('data-readonly', nextReadonly);
+    const nextInvalid = entry.source.getAttribute('aria-invalid') === 'true' || Boolean(entry.reportedInvalid && !entry.source.validity.valid);
+    if (entry.wrapper.hasAttribute('data-invalid') !== nextInvalid) entry.wrapper.toggleAttribute('data-invalid', nextInvalid);
   }
 
   function enhanceField(source) {

@@ -7,7 +7,7 @@
 import { ValueReel } from './ValueReel'
 import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Slider, SliderThumb, SliderTrack } from '@ui-sdk/react/slider'
-import { useRef, type PointerEvent, type CSSProperties } from 'react'
+import { useRef, useState, type PointerEvent, type CSSProperties } from 'react'
 
 import { liveValue, snapValue } from './drag-value'
 import { drawTrack } from './glass/draw'
@@ -93,8 +93,11 @@ export function RangeSlider({
   const fraction = max > min ? saturate((current - min) / (max - min)) : 0
 
   const sim = useRef({ value: { x: fraction, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring, stretch: 0, pressed: false, dragFraction: null as number | null })
+  const [dragFraction, setDragFraction] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const displayFraction = dragFraction ?? fraction
   // Keep the visual position continuous until an active drag completes.
-  const drag = useRef<{ id: number; startX: number; startFraction: number; original: number; report: ReturnType<typeof liveValue<number>> } | null>(null)
+  const drag = useRef<{ id: number; startX: number; startFraction: number; width: number; original: number; report: ReturnType<typeof liveValue<number>> } | null>(null)
   const optics = { ...sliderOptics, refraction, dispersion, rimIntensity, magnification }
 
   const glassCenter = () => {
@@ -105,7 +108,7 @@ export function RangeSlider({
     return { lens, x: Math.min(length - inset, Math.max(inset, s.value.x * length - PRESS_LEAD * pc)) }
   }
 
-  const { canvasRef, invalidate } = useGlassCanvas({
+  const { canvasRef, invalidate, enabled: glassEnabled } = useGlassCanvas({
     width: areaW + MARGIN.x * 2 * unit,
     height: (MARGIN.top + MARGIN.bottom) * unit,
     unit,
@@ -154,6 +157,7 @@ export function RangeSlider({
       }
     },
   })
+  if (!glassEnabled) sim.current.value.x = displayFraction
 
   const setFraction = (f: number) => {
     const raw = min + saturate(f) * (max - min)
@@ -162,19 +166,23 @@ export function RangeSlider({
   const localX = (e: PointerEvent<HTMLDivElement>) => e.clientX - e.currentTarget.getBoundingClientRect().left
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (disabled || e.button !== 0 || drag.current || areaW <= 0) return
+    const width = areaW || e.currentTarget.getBoundingClientRect().width
+    if (disabled || e.button !== 0 || drag.current || width <= 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
     sim.current.pressed = true
+    setDragging(true)
     const x = localX(e)
-    const { lens, x: gx } = glassCenter()
     let start = fraction
-    // Clicked the track rather than the glass: jump there, then drag relative to it.
-    if (Math.abs(x / unit - gx) > lens.hx + 8) {
-      start = x / areaW
-      start = saturate(start)
+    if (glassEnabled) {
+      const { lens, x: gx } = glassCenter()
+      // Clicked the track rather than the glass: jump there, then drag relative to it.
+      if (Math.abs(x / unit - gx) > lens.hx + 8) start = saturate(x / width)
+    } else if (Math.abs(x - fraction * width) > Math.max(18, trackHeights[size] * 1.4)) {
+      start = saturate(x / width)
     }
-    drag.current = { id: e.pointerId, startX: x, startFraction: start, original: current, report: liveValue(current) }
+    drag.current = { id: e.pointerId, startX: x, startFraction: start, width, original: current, report: liveValue(current) }
     sim.current.dragFraction = start
+    setDragFraction(start)
     setFraction(start)
     invalidate()
     e.preventDefault()
@@ -183,18 +191,22 @@ export function RangeSlider({
     const d = drag.current
     if (!d || e.pointerId !== d.id) return
     const dx = localX(e) - d.startX
-    sim.current.dragFraction = saturate(d.startFraction + dx / areaW)
-    setFraction(sim.current.dragFraction)
+    const nextF = saturate(d.startFraction + dx / d.width)
+    sim.current.dragFraction = nextF
+    setDragFraction(nextF)
+    setFraction(nextF)
     invalidate()
   }
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
     if (!d || e.pointerId !== d.id) return
-    if (e.type === 'pointerup') setFraction(d.startFraction + (localX(e) - d.startX) / areaW)
+    if (e.type === 'pointerup') setFraction(d.startFraction + (localX(e) - d.startX) / d.width)
     else d.report(d.original, setCurrent)
     drag.current = null
     sim.current.dragFraction = null
     sim.current.pressed = false
+    setDragging(false)
+    setDragFraction(null)
     invalidate()
   }
 
@@ -227,8 +239,9 @@ export function RangeSlider({
           onPointerCancel={onPointerUp}
           onLostPointerCapture={onPointerUp}
           data-disabled={disabled || undefined}
+          data-dragging={dragging ? 'true' : undefined}
           className="relative flex-1 cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
-          style={{ height: areaH, '--glass-slider-value': `${fraction * 100}%` } as CSSProperties}
+          style={{ height: areaH, '--glass-slider-value': `${displayFraction * 100}%`, ...(color ? { '--tblu-slider-fill': color } : {}) } as CSSProperties}
         >
           <canvas
             ref={canvasRef}

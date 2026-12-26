@@ -17,7 +17,7 @@ export function mountContinuousRange(source){
   const rules=()=>{const lower=Number.parseFloat(source.min),upper=Number.parseFloat(source.max),min=Number.isFinite(lower)?lower:0,max=Math.max(min,Number.isFinite(upper)?upper:100);return{min,max,step:source.step==='any'?'any':Number(source.step)>0?Number(source.step):1};};
   const emit=type=>source.dispatchEvent(new view.Event(type,{bubbles:true,composed:true}));
   const position=value=>{const {min,max}=rules(),fraction=max<=min?0:Math.max(0,Math.min(1,(value-min)/(max-min)));wrapper.style.setProperty('--tblu-range-position',String(fraction));};
-  function refresh(){if(stopped)return;wrapper.dataset.disabled=String(source.disabled||source.matches(':disabled'));if(!drag)position(Number(source.value));}
+  function refresh(){if(stopped)return;const nextDisabled=String(source.disabled||source.matches(':disabled'));if(wrapper.dataset.disabled!==nextDisabled)wrapper.dataset.disabled=nextDisabled;if(!drag)position(Number(source.value));}
   const assign=value=>{const next=String(snapRangeValue(value,rules()));if(source.value!==next){source.value=next;emit('input');}};
   on(wrapper,'pointerdown',event=>{if(event.button!==0||source.disabled||source.matches(':disabled')||source.readOnly)return;
     const rect=wrapper.getBoundingClientRect(),{min,max}=rules(),start=Number(source.value),rtl=view.getComputedStyle(wrapper).direction==='rtl';

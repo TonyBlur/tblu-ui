@@ -16,10 +16,10 @@
   border-radius: inherit;
   background:
     radial-gradient(
-      ellipse 84px 56px at var(--tblu-hover-light-x, 50%) var(--tblu-hover-light-y, 50%),
-      color-mix(in srgb, var(--tblu-hover-light-core, #ffffff) calc(var(--tblu-direct-light, 0%) * 0.92), transparent) 0%,
-      color-mix(in srgb, var(--tblu-hover-light-color, var(--tblu-accent, var(--tblu-color-accent, #98c9ff))) calc(var(--tblu-direct-light, 0%) * 0.62), transparent) 38%,
-      transparent 86%
+      circle 118px at var(--tblu-hover-light-x, 50%) var(--tblu-hover-light-y, 50%),
+      color-mix(in srgb, var(--tblu-hover-light-core, #ffffff) calc(var(--tblu-direct-light, 0%) * var(--tblu-hover-proximity, 1) * 0.94), transparent) 0%,
+      color-mix(in srgb, var(--tblu-hover-light-color, var(--tblu-accent, var(--tblu-color-accent, #98c9ff))) calc(var(--tblu-direct-light, 0%) * var(--tblu-hover-proximity, 1) * 0.65), transparent) 44%,
+      transparent 88%
     ),
     radial-gradient(
       ellipse 100% 120% at var(--tblu-ambient-x, 50%) var(--tblu-ambient-origin, top),

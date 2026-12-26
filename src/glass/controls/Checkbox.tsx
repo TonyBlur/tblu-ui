@@ -4,7 +4,7 @@
 // Needs @ui-sdk/core and @ui-sdk/react.
 
 import { Checkbox as CheckboxControl } from '@ui-sdk/react/checkbox'
-import { useId, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useId, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
 import { roundRect, scaleOptics } from './glass/draw'
 import { PRESS, pressedLens, saturate, sliderOptics, stepSpring, type Spring } from './glass/physics'
@@ -174,6 +174,11 @@ export function Checkbox({
   const [marked, setMarked] = useSyncedState(checked, next => onChange?.(next === true))
   const box = boxSizes[size]
   const pressedRef = useRef(false)
+  const [pressedState, setPressedState] = useState(false)
+  const setPressed = (next: boolean) => {
+    pressedRef.current = next
+    setPressedState(next)
+  }
   const canvas = useCheckboxLens({box, shape, marked, pressedRef, swell, color})
 
   return (
@@ -184,15 +189,26 @@ export function Checkbox({
         onCheckedChange={(next) => setMarked(next)}
         disabled={disabled}
         name={name}
-        onPointerDown={() => (pressedRef.current = true)}
-        onPointerUp={() => (pressedRef.current = false)}
-        onPointerLeave={() => (pressedRef.current = false)}
-        onPointerCancel={() => (pressedRef.current = false)}
+        data-pressed={pressedState ? 'true' : undefined}
+        onPointerDown={() => !disabled && setPressed(true)}
+        onPointerUp={() => setPressed(false)}
+        onPointerLeave={() => setPressed(false)}
+        onPointerCancel={() => setPressed(false)}
         className={`relative shrink-0 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
-        style={{ width: box, height: box, borderRadius: shape === 'circle' ? box / 2 : box * 0.3 }}
+        style={{ width: box, height: box, borderRadius: shape === 'circle' ? box / 2 : box * 0.3, ...(color ? { '--tblu-checkbox-fill': color } : {}) } as CSSProperties}
       >
         {canvas}
-        <span className="tblu-checkbox-fallback" aria-hidden="true">{marked === true ? '✓' : marked === 'indeterminate' ? '−' : ''}</span>
+        <span className="tblu-checkbox-fallback" aria-hidden="true">
+          {marked === true ? (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3.5 8.4 6.7 11.5 12.6 4.8" />
+            </svg>
+          ) : marked === 'indeterminate' ? (
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
+              <path d="M4 8h8" />
+            </svg>
+          ) : null}
+        </span>
       </CheckboxControl>
       {label && (
         <label htmlFor={id} className="relative flex cursor-pointer flex-col justify-center select-none" style={{ minHeight: box }}>

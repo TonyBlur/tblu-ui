@@ -237,6 +237,23 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-27 · `0.3.0-rc.5` 修复 DOM `disabled` 微任务死循环、磨砂临近反光、非液态材质一致性与非线性动效（回应 `tblu-bookmark` 缺陷单与实机验收）
+
+- **DOM 侧修复（直接解决 `tblu-bookmark` 上报的 `disabled` 死循环缺陷）**：
+  1. **`src/dom/controls.js` 与 `src/dom/continuous-range.js`**：在 `sync()`、`syncField()`、`createSwitchControl` `checked` setter 与 `mountContinuousRange` `refresh()` 中为 `control.disabled`、`control.checked`、`data-disabled`、`data-readonly`、`data-invalid` 增加变更守卫（仅在值确实变化时才写入 DOM 属性），彻底消除任意 `.tblu-switch input[type=checkbox]` 或 `input[type=color]` 处于 `disabled` 状态时重复写入 `disabled` 属性触发 `MutationObserver` → `queueMicrotask(refresh)` 的微任务死循环；新增 `test/controls-disabled-loop.test.mjs` 回归锁定；
+  2. **`src/dom/checkbox-lens.tsx`**：在 `frosted` / `solid` 材质下跳过 WebGL 液态复选框镜头，使 DOM 原生复选框遵循当前材质而非渗出液态玻璃；
+  3. **磨砂玻璃临近边缘反光（React + DOM 双端生效）**：`src/glass/surface-light.ts` 与 `src/glass/surface-light.css` 升级为 `96px` 临近照射（`--tblu-hover-proximity` 平滑衰减 + `circle 118px` 径向光晕），鼠标在靠近磨砂卡片/按钮边缘但尚未进入时即平滑点亮最近边缘；`solid` 模式与 `data-glass-light=off` 继续完全静默。
+- **材质一致性与非线性动效补全（React + Studio 演示同步升级）**：
+  1. **非液态控件不再渗出 WebGL 液态镜头**：`useGlassCanvas` 接入 `GlassSurfaceContext.refraction`，在 `frosted` / `solid` 下自动切至高帧率 CSS 控件（`RangeSlider`、`RangeInterval`、`Switch`、`Checkbox`）并补全全 5 档尺寸（`xs`/`sm`/`md`/`lg`/`xl`）连续拖动、宽度兜底、禁用态清晰区分（修复 `[data-disabled=""]` 未命中导致禁用滑杆看似可拖的问题）与非线性按压缩放；
+  2. **彻底清除非液态模式下的液态动效残留**：`GlassLayer` 禁用逻辑覆盖 `material="tinted"`、`GlassActionButton` 在非液态模式下跳过全屏液态 `sweepPage` 波纹、`GlassSlideToConfirm` 关闭液态薄膜鼓包与粘连桥接、`GlassToaster` 关闭页面液态 `gather` 扭曲；
+  3. **磨砂 / 实色非线性动效**：`GlassTabs` 新增平滑弹簧滑块（`.tblu-glass-tabs__slider`、`310ms cubic-bezier(.22, 1.18, .36, 1)`），`GlassPopup`（下拉选择、多选、菜单、气泡）新增方向性非线性弹性进出动效，非液态按钮与异步完成态补齐按压/回弹反馈（完整遵循 `prefers-reduced-motion` 与 `data-tblu-motion=reduced`）。
+- **`tblu-bookmark` 动作**：
+  - 升级至 `0.3.0-rc.5` 后可移除书签侧针对禁用 `.tblu-switch` / `input[type=color]` 临时加的外层 `inert` 规避，并自动获得磨砂临近反光与非液态复选框材质一致体验。
+- **最新候选包交付信息（`0.3.0-rc.5`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.5.tgz`（`@tblu/ui@0.3.0-rc.5`，`858.4 kB`，108 files）
+  - SHA-256：`FE51A9F4315087DEE2563494959B7148536BBC78BC083BC3AB0F2D1980C06068`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（152/152，含 `surface-light.test.mjs` 临近光照断言与 `controls-disabled-loop.test.mjs`）、`npm run build`、`npm pack --ignore-scripts`、实时 Chromium 在磨砂/实色/液态三材质下的全控件互动与视觉验收。
+
 ### 2026-12-26 · `0.3.0-rc.4` DOM 通知完全脱离 Tailwind，实现 `@tblu/ui/dom/styles.css` 100% 独立自包含
 
 - **架构改进（无 Breaking Change）**：

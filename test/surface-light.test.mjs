@@ -107,12 +107,12 @@ function setupBoundary() {
   return { doc, win, flushRaf, restore }
 }
 
-test('mountSurfaceLight syncs border inset on bordered hosts, clears on borderless/leave, and disables in solid mode', () => {
+test('mountSurfaceLight illuminates frosted edges on proximity approach before entering, syncs border inset, and disables in solid mode', () => {
   const { doc, flushRaf, restore } = setupBoundary()
   try {
     const card = new FakeNode(doc, 'div')
     card.setAttribute('data-glass-host', '')
-    card.rect = { left: 100, top: 50, right: 300, bottom: 200, width: 200, height: 150 }
+    card.rect = { left: 200, top: 100, right: 400, bottom: 250, width: 200, height: 150 }
     card.computed = { ...card.computed, borderTopWidth: '1px', borderRightWidth: '1px', borderBottomWidth: '1px', borderLeftWidth: '1px' }
 
     const link = new FakeNode(doc, 'a')
@@ -122,26 +122,42 @@ test('mountSurfaceLight syncs border inset on bordered hosts, clears on borderle
 
     const stop = mountSurfaceLight(doc)
 
-    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 145, clientY: 62 })
+    // Approaching 40px outside card's left edge illuminates it BEFORE pointer enters card.
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: doc.documentElement, clientX: 160, clientY: 160 })
     flushRaf()
     assert.equal(card.hasAttribute('data-glass-hover-lit'), true)
-    assert.equal(card.style.getPropertyValue('--tblu-hover-light-x'), '45px')
-    assert.equal(card.style.getPropertyValue('--tblu-hover-light-y'), '12px')
+    assert.equal(card.style.getPropertyValue('--tblu-hover-light-x'), '-40.0px')
+    assert.equal(card.style.getPropertyValue('--tblu-hover-light-y'), '60.0px')
+    const approachProximity = parseFloat(card.style.getPropertyValue('--tblu-hover-proximity'))
+    assert.ok(approachProximity > 0.3 && approachProximity < 0.7, `expected mid proximity, got ${approachProximity}`)
     assert.equal(card.style.getPropertyValue('--tblu-light-inset'), '-1px -1px -1px -1px')
     assert.equal(card.style.getPropertyValue('--tblu-light-width'), '1px')
+    assert.equal(link.hasAttribute('data-glass-hover-lit'), false)
 
+    // Inside card: full proximity (1.000).
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 245, clientY: 112 })
+    flushRaf()
+    assert.equal(card.hasAttribute('data-glass-hover-lit'), true)
+    assert.equal(card.style.getPropertyValue('--tblu-hover-light-x'), '45.0px')
+    assert.equal(card.style.getPropertyValue('--tblu-hover-light-y'), '12.0px')
+    assert.equal(card.style.getPropertyValue('--tblu-hover-proximity'), '1.000')
+
+    // Moving far away from card (> 96px) onto link clears card and lights borderless link.
     doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: link, clientX: 30, clientY: 25 })
     flushRaf()
     assert.equal(card.hasAttribute('data-glass-hover-lit'), false)
+    assert.equal(card.style.getPropertyValue('--tblu-hover-proximity'), '')
     assert.equal(link.hasAttribute('data-glass-hover-lit'), true)
     assert.equal(link.style.getPropertyValue('--tblu-light-inset'), '')
     assert.equal(link.style.getPropertyValue('--tblu-light-width'), '')
 
+    // Leaving window clears hover light.
     doc.dispatchEvent({ type: 'pointerout', pointerType: 'mouse', target: link, relatedTarget: null })
     assert.equal(link.hasAttribute('data-glass-hover-lit'), false)
 
+    // Solid mode disables hover proximity lighting.
     doc.documentElement.setAttribute('data-tblu-material', 'solid')
-    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 120, clientY: 60 })
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 220, clientY: 120 })
     flushRaf()
     assert.equal(card.hasAttribute('data-glass-hover-lit'), false)
 

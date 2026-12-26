@@ -195,7 +195,7 @@ const Spinner = () => (
   </svg>
 )
 
-type Controller = { unlock: () => void; wake: () => void }
+type Controller = { unlock: () => void; wake: () => void; syncMaterial: () => void }
 
 export function GlassSlideToConfirm({
   children,
@@ -262,6 +262,7 @@ export function GlassSlideToConfirm({
 
   // The thumb's marks are driven by springs: a new state starts them. The shimmer is looked at again too.
   useEffect(() => controller.current?.wake(), [state, shimmers])
+  useEffect(() => controller.current?.syncMaterial(), [refraction])
 
   useEffect(() => {
     if (state !== 'success' || !resetAfter) return
@@ -454,33 +455,39 @@ export function GlassSlideToConfirm({
 
     /** Writes the springs to the DOM: thumb, fill, both labels, the retreating track. */
     const write = () => {
+      const liquid = live.current.refraction
       const p = clamp(x.x / travel)
       const c = clamp(collapse.x)
       const off = c * travel
       const r = d / 2
       // Landing against the start the thumb squashes into the wall; a finger only leans it in.
-      const push = input === 'drag' ? 0 : Math.max(0, -x.x)
+      const push = !liquid || input === 'drag' ? 0 : Math.max(0, -x.x)
       const squash = Math.min(SQUASH, (SQUASH_RATE * push) / d)
       // Where the thumb sits: past the start it leans in only as far as its squashed edge stays inside the track.
-      const at = Math.max(x.x, -(pad + r * squash))
+      const at = liquid ? Math.max(x.x, -(pad + r * squash)) : clamp(x.x, 0, travel)
       shown = at
       // The fill starts at the thumb's squashed edge, so its cap stays under the disc.
-      const back = Math.min(0, shown + r * squash)
+      const back = liquid ? Math.min(0, shown + r * squash) : 0
       // In the fill's own box: where the tail's cap and the thumb sit.
-      const tailAt = Math.max(0, tail.x - off - back)
+      const tailAt = liquid ? Math.max(0, tail.x - off - back) : Math.max(0, shown - off - back)
       const headAt = Math.max(0, shown - off - back)
-      const gap = headAt - tailAt
+      const gap = liquid ? headAt - tailAt : 0
       const shift = 12 * p
-      const speed = clamp(Math.abs(x.v) / (22 * d))
+      const speed = liquid ? clamp(Math.abs(x.v) / (22 * d)) : 0
       // Against the start the wall gives a little; past the end the track stretches after the thumb.
-      const lead = Math.min(OVERFLOW, WALL_GIVE * Math.min(pad, Math.max(0, -at)))
-      const stretch = Math.min(OVERFLOW, RUBBER_TRACK * Math.max(0, at - travel))
-      stretchX = (1 + STRETCH_W * speed) * (1 - squash) * (1 + POP * popX.x)
-      stretchY = (1 - STRETCH_H * speed) * (1 + SQUASH_TALL * squash) * (1 + POP * popY.x)
+      const lead = liquid ? Math.min(OVERFLOW, WALL_GIVE * Math.min(pad, Math.max(0, -at))) : 0
+      const stretch = liquid ? Math.min(OVERFLOW, RUBBER_TRACK * Math.max(0, at - travel)) : 0
+      const nonLiquidHold = !liquid && (input === 'drag' || input === 'hold') ? 0.045 : 0
+      stretchX = liquid
+        ? (1 + STRETCH_W * speed) * (1 - squash) * (1 + POP * popX.x)
+        : (1 + nonLiquidHold) * (1 + POP * popX.x)
+      stretchY = liquid
+        ? (1 - STRETCH_H * speed) * (1 + SQUASH_TALL * squash) * (1 + POP * popY.x)
+        : (1 + nonLiquidHold) * (1 + POP * popY.x)
       disc.style.scale = Math.abs(stretchX - 1) > 0.004 || Math.abs(stretchY - 1) > 0.004 ? `${stretchX.toFixed(3)} ${stretchY.toFixed(3)}` : ''
       const fade = String(+((1 - 0.7 * p) * (1 - smooth(0, 1 / 3, c))).toFixed(3))
       // The membrane: how far the held thumb pushes the track outward, and how wide that bell is.
-      const amp = Math.max(0, swell.x) * BULGE * h * (1 + BULGE_SPEED * speed)
+      const amp = liquid ? Math.max(0, swell.x) * BULGE * h * (1 + BULGE_SPEED * speed) : 0
       const reach = (BULGE_REACH * d) / 2
       thumb.style.translate = `${shown.toFixed(2)}px`
       track.style.left = `${(off - lead).toFixed(2)}px`
@@ -931,6 +938,19 @@ export function GlassSlideToConfirm({
       },
       wake: () => {
         syncShimmer()
+        wake()
+      },
+      syncMaterial: () => {
+        if (!live.current.refraction) {
+          stopLens()
+          swell.x = swell.v = 0
+          tail.x = x.x
+          tail.v = 0
+          write()
+        } else if (view.visible) {
+          startLens()
+          view.dirty = true
+        }
         wake()
       },
     }

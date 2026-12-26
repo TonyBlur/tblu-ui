@@ -24,23 +24,29 @@ export function mountCheckboxLens(source:HTMLInputElement){
   let disposed=false, last=''
   function refresh(){
     if(disposed)return
+    const materialHost=source.closest<HTMLElement>('[data-tblu-material]')??doc.documentElement
+    const material=materialHost.getAttribute('data-tblu-material')
+    const liquid=material!=='frosted'&&material!=='solid'
     const marked=source.indeterminate?'indeterminate':source.checked
     const theme=source.closest<HTMLElement>('[data-tblu-theme]')??doc.documentElement
     const color=theme.style.getPropertyValue('--tblu-color-accent').trim()
     const radius=theme.style.getPropertyValue('--tblu-radius-checkbox')
     const circle=parseFloat(radius)>=9||doc.documentElement.dataset.checkboxShape==='circle'
-    const key=[marked,color,circle,source.matches(':active'),source.disabled].join(':')
+    const key=[liquid,marked,color,circle,source.matches(':active'),source.disabled].join(':')
     if(key===last)return
     last=key
-    root.render(<Lens source={source} marked={marked} color={color||'#3291ff'} circle={circle}/>)
+    root.render(liquid?<Lens source={source} marked={marked} color={color||'#3291ff'} circle={circle}/>:null)
   }
   const events=['input','change','pointerdown','pointerup','pointercancel','pointerleave','keydown','keyup','blur']
   const schedule=()=>queueMicrotask(refresh)
   for(const type of events)source.addEventListener(type,schedule)
+  const materialObserver=new doc.defaultView!.MutationObserver(schedule)
+  materialObserver.observe(doc.documentElement,{attributes:true,attributeFilter:['data-tblu-material']})
   const restore=['checked','indeterminate'].map(key=>bridgeProperty(source,key,schedule))
   refresh()
   return {refresh,destroy(){
     disposed=true
+    materialObserver.disconnect()
     for(const type of events)source.removeEventListener(type,schedule)
     restore.forEach(fn=>fn())
     root.unmount()
