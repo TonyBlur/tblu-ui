@@ -142,14 +142,25 @@ test('mountSurfaceLight illuminates frosted edges on proximity approach before e
     assert.equal(card.style.getPropertyValue('--tblu-hover-light-y'), '12.0px')
     assert.equal(card.style.getPropertyValue('--tblu-hover-proximity'), '1.000')
 
-    // Moving far away from card (> 96px) onto link clears card and lights borderless link.
+    // Moving far away from card (> 96px) onto link clears card and lights borderless link with explicit 0px inset (never inheriting parent -1px).
     doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: link, clientX: 30, clientY: 25 })
     flushRaf()
     assert.equal(card.hasAttribute('data-glass-hover-lit'), false)
     assert.equal(card.style.getPropertyValue('--tblu-hover-proximity'), '')
     assert.equal(link.hasAttribute('data-glass-hover-lit'), true)
-    assert.equal(link.style.getPropertyValue('--tblu-light-inset'), '')
-    assert.equal(link.style.getPropertyValue('--tblu-light-width'), '')
+    assert.equal(link.style.getPropertyValue('--tblu-light-inset'), '0px')
+    assert.equal(link.style.getPropertyValue('--tblu-light-width'), '1px')
+
+    // Nested borderless child inside a bordered parent card gets explicit 0px inset instead of inheriting -1px.
+    const nested = new FakeNode(doc, 'a')
+    nested.setAttribute('data-glass-light-item', '')
+    nested.rect = { left: 210, top: 110, right: 380, bottom: 150, width: 170, height: 40 }
+    card.append(nested)
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: nested, clientX: 250, clientY: 130 })
+    flushRaf()
+    assert.equal(card.style.getPropertyValue('--tblu-light-inset'), '-1px -1px -1px -1px')
+    assert.equal(nested.style.getPropertyValue('--tblu-light-inset'), '0px')
+    assert.equal(nested.style.getPropertyValue('--tblu-light-width'), '1px')
 
     // Leaving window clears hover light.
     doc.dispatchEvent({ type: 'pointerout', pointerType: 'mouse', target: link, relatedTarget: null })

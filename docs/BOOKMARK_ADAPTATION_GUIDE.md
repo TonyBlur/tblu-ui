@@ -237,6 +237,21 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-27 · `0.3.0-rc.6` 阻断磨砂高光 `--tblu-light-inset` 继承泄漏、消除侧栏截断与双层圆角嵌套（React + DOM 双端生效）
+
+- **问题根因**：
+  1. 带 `1px` 边框的磨砂容器（如侧栏外层 `.tblu-sidebar__surface`、`.tblu-sidebar`、`.tblu-card`）在 `syncBorderInset()` 中写入 `--tblu-light-inset: -1px -1px -1px -1px`；由于此前未通过 `@property` 声明 `inherits: false` 且无边框子项仅做了 `removeProperty`，导致内部所有无边框导航项与控件继承了父级的 `-1px` 外扩偏移，一方面把 `::before` 推到 `.tblu-sidebar__branch > div` 的 `overflow: hidden` 边界外导致右侧照亮被截断，另一方面让高光环与元素自身圆角错开 1px 并叠加在选中态内描边外侧，形成多层杂乱套圈；
+  2. `.tblu-sidebar__branch > div` 此前右侧与上下 `padding` 为 `0`，在高分屏小数像素下也会裁切嵌套导航项右边缘；
+  3. `.tblu-glass-tabs__item` 在圆角模式下未扣除容器 `4px` 内边距，导致外轨与内选块圆角不同心。
+- **修复内容（无 Breaking Change，React + DOM 双端生效）**：
+  1. `src/glass/surface-light.css` 将 `--tblu-direct-light`、`--tblu-light-inset`、`--tblu-light-width` 注册为 `inherits: false`，并在 `src/glass/surface-light.ts` 中对无边框宿主显式写入 `--tblu-light-inset: 0px` / `--tblu-light-width: 1px`（新增嵌套子项不继承回归单测 `test/surface-light.test.mjs`）；
+  2. `src/styles.css` 为 `.tblu-sidebar__branch > div` 补齐无位移扩展留白（`margin-inline: 7px -3px; padding-inline: 9px 3px;` 与展开态 `margin-block: -2px; padding-block: 2px;`），并精简 `.tblu-sidebar__link[aria-current=page]` 的叠加投影，使选中底色与边缘反光严格贴合同一像素边界；
+  3. `src/glass/glass-tabs.css` 将 `.tblu-glass-tabs__item` 改为同心圆角 `max(0px, calc(var(--tblu-tabs-radius, 999px) - 4px))`。
+- **最新候选包交付信息（`0.3.0-rc.6`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.3.0-rc.6.tgz`（`@tblu/ui@0.3.0-rc.6`，`858.5 kB`，108 files）
+  - SHA-256：`1FB2F937B006F3082A2D2F98085F385935ABEDD12BCDC7023BEEE6F149CE8FD8`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（152/152，含嵌套无边框子项 `--tblu-light-inset: 0px` 回归断言）、`npm run build`、`npm pack --ignore-scripts`、实时 Chromium 磨砂深色侧栏右缘与选中项顶角复核截图（0 控制台/页面错误）。
+
 ### 2026-12-27 · `0.3.0-rc.5` 修复 DOM `disabled` 微任务死循环、磨砂临近反光、非液态材质一致性与非线性动效（回应 `tblu-bookmark` 缺陷单与实机验收）
 
 - **DOM 侧修复（直接解决 `tblu-bookmark` 上报的 `disabled` 死循环缺陷）**：

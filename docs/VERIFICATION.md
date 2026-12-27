@@ -1,6 +1,11 @@
 # Verification notes
 
-## `0.3.0-rc.2` – `0.3.0-rc.5` hardening, standalone DOM CSS & material parity (`main`, 2026-12-24 – 2026-12-27)
+## `0.3.0-rc.2` – `0.3.0-rc.6` hardening, standalone DOM CSS & material parity (`main`, 2026-12-24 – 2026-12-27)
+
+- **Frosted nested inset isolation, sidebar clip fix & concentric tab radii (`0.3.0-rc.6`)**:
+  - Registered `--tblu-direct-light`, `--tblu-light-inset`, and `--tblu-light-width` with `inherits: false` in `src/glass/surface-light.css` and explicitly wrote `0px` / `1px` on borderless hosts in `src/glass/surface-light.ts` so bordered cards and sidebars never leak `-1px` edge-light inset into nested borderless nav links or buttons (regression-tested in `test/surface-light.test.mjs`).
+  - Added non-shifting clip clearance to `.tblu-sidebar__branch > div` and simplified `.tblu-sidebar__link[aria-current=page]` to a single unified edge in `src/styles.css`, and matched `.tblu-glass-tabs__item` inner corners concentrically (`max(0px, calc(var(--tblu-tabs-radius, 999px) - 4px))`) in `src/glass/glass-tabs.css`.
+  - Verified live in Chromium (`http://127.0.0.1:8791/`, 0 console/page errors) and 152/152 automated tests.
 
 - **Material parity, proximity lighting, nonlinear non-liquid motion & DOM `disabled` loop fix (`0.3.0-rc.5`)**:
   - Guarded `src/dom/controls.js` (`control.disabled`, `control.checked`, `data-disabled`/`data-readonly`/`data-invalid`) and `src/dom/continuous-range.js` against redundant writes so disabled `.tblu-switch` and `input[type=color]` elements never trigger a `MutationObserver` microtask loop (covered by `test/controls-disabled-loop.test.mjs`).

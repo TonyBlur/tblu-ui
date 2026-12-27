@@ -1,8 +1,17 @@
 /* Separate the decorative light from the glass canvas and the focus outline. */
 @property --tblu-direct-light {
   syntax: "<percentage>";
-  inherits: true;
+  inherits: false;
   initial-value: 0%;
+}
+@property --tblu-light-inset {
+  syntax: "*";
+  inherits: false;
+}
+@property --tblu-light-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1px;
 }
 :where([data-glass-host], [data-glass-light-item], .tblu-sidebar-item, [data-tblu-surface])::before {
   content: "";

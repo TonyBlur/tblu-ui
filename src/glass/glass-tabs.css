@@ -24,7 +24,7 @@
   block-size: 34px;
   padding-inline: 12px;
   border: 0;
-  border-radius: var(--tblu-tabs-radius, 999px);
+  border-radius: max(0px, calc(var(--tblu-tabs-radius, 999px) - 4px));
   background: transparent;
   font-family: inherit;
   font-weight: 600;

@@ -35,8 +35,8 @@ export function mountSurfaceLight(root: Document | HTMLElement) {
       el.style.setProperty('--tblu-light-inset', `${-bt}px ${-br}px ${-bb}px ${-bl}px`)
       el.style.setProperty('--tblu-light-width', `${Math.max(1, bt, br, bb, bl)}px`)
     } else {
-      el.style.removeProperty('--tblu-light-inset')
-      el.style.removeProperty('--tblu-light-width')
+      el.style.setProperty('--tblu-light-inset', '0px')
+      el.style.setProperty('--tblu-light-width', '1px')
     }
   }
   function clearSurfaceHover(el: HTMLElement) {
