@@ -58,6 +58,22 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(kbdTypes, /export declare function Kbd\b/, 'kbd.d.ts must export Kbd');
   const formFieldTypes = fs.readFileSync(new URL('../library/types/form-field.d.ts', import.meta.url), 'utf8');
   assert.match(formFieldTypes, /export declare function FormField\b/, 'form-field.d.ts must export FormField');
+  const radioTypes = fs.readFileSync(new URL('../library/types/radio-group.d.ts', import.meta.url), 'utf8');
+  for (const symbol of ['RadioGroup', 'RadioItem']) {
+    assert.match(radioTypes, new RegExp(`export declare function ${symbol}\\b`), `radio-group.d.ts must export ${symbol}`);
+  }
+  const stepperTypes = fs.readFileSync(new URL('../library/types/number-stepper.d.ts', import.meta.url), 'utf8');
+  assert.match(stepperTypes, /export declare function NumberStepper\b/, 'number-stepper.d.ts must export NumberStepper');
+  const passwordTypes = fs.readFileSync(new URL('../library/types/password-input.d.ts', import.meta.url), 'utf8');
+  assert.match(passwordTypes, /export declare function PasswordInput\b/, 'password-input.d.ts must export PasswordInput');
+  const paginationTypes = fs.readFileSync(new URL('../library/types/pagination.d.ts', import.meta.url), 'utf8');
+  for (const symbol of ['Pagination', 'paginationWindow']) {
+    assert.match(paginationTypes, new RegExp(`export declare function ${symbol}\\b`), `pagination.d.ts must export ${symbol}`);
+  }
+  const separatorTypes = fs.readFileSync(new URL('../library/types/separator.d.ts', import.meta.url), 'utf8');
+  assert.match(separatorTypes, /export declare function Separator\b/, 'separator.d.ts must export Separator');
+  const statCardTypes = fs.readFileSync(new URL('../library/types/stat-card.d.ts', import.meta.url), 'utf8');
+  assert.match(statCardTypes, /export declare function StatCard\b/, 'stat-card.d.ts must export StatCard');
   const domTypes = fs.readFileSync(new URL('../library/types/dom/index.d.ts', import.meta.url), 'utf8');
   for (const symbol of ['mountUI', 'openMenu', 'createPopover', 'openDialog', 'showToast', 'attachTooltip']) {
     assert.match(domTypes, new RegExp(`export function ${symbol}\\b`), `dom/index.d.ts must declare ${symbol}`);
@@ -65,7 +81,7 @@ test('package.json exports resolve to existing built files when library is built
   assert.equal(Object.hasOwn(pkg.dependencies ?? {}, '@awesome.me/webawesome'), false, 'package.json must not depend on @awesome.me/webawesome');
   const domCss = fs.readFileSync(new URL('../library/dom-styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(domCss, /wa-(?:popup|tooltip|switch|color-picker|select|tab|tree|slider)/, 'Built library/dom-styles.css must not contain legacy wa-* selectors');
-  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
+  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-separator', '.tblu-stat-card', '.tblu-tabs-slider', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
     assert.ok(domCss.includes(selector), `Built library/dom-styles.css must include ${selector}`);
   }
   const glassToastSource = fs.readFileSync(new URL('../src/glass/glass-toast.tsx', import.meta.url), 'utf8');

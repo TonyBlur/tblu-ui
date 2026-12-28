@@ -1,5 +1,16 @@
 # Verification notes
 
+## `0.4.0-rc.1` A11y & DOM motion hardening + six first-class primitives (`main`, 2026-12-29)
+
+- **Latent A11y, DOM material & nonlinear motion fixes**:
+  - Wired explicit `aria-labelledby` / `aria-describedby` in `src/glass/controls/Switch.tsx`, and explicit `aria-label` fallbacks in `GlassActionButton`, `GlassDropdownMenuTrigger`, and `GlassPopoverTrigger` so controls expose reliable non-empty accessible names in Chromium's ARIA tree.
+  - Forwarded theme lens optics (`--tblu-lens-blur`, `--tblu-refraction`, `--tblu-dispersion`) into `createMorph` inside `src/dom/material.js`, observed `materialRoot` while DOM popovers are open in `src/dom/overlays.js` to destroy stale liquid surfaces immediately on material switch, fixed `openDialog` `currentScale === 'none'` animation and upgraded non-liquid DOM popups/dialogs to nonlinear spring motion (`src/dom/liquid-popup.js`, `src/dom/feedback.js`), added a sliding active indicator (`.tblu-tabs-slider` + `ResizeObserver`) to DOM `mountTabs` (`src/dom/patterns-navigation.js`), and paired `-webkit-backdrop-filter` before `backdrop-filter` across remaining DOM rules (`src/dom/primitives.css`, `src/dom/components.css`).
+- **Six newly promoted exported `@tblu/ui` primitives + Studio dogfooding**:
+  - Exported `RadioGroup` / `RadioItem` (`src/radio-group.tsx`), `NumberStepper` (`src/number-stepper.tsx`), `PasswordInput` (`src/password-input.tsx`), `Pagination` / `paginationWindow` (`src/pagination.tsx`), `Separator` (`src/separator.tsx`), and `StatCard` (`src/stat-card.tsx`) with full `.d.ts` declarations, DOM CSS parity (`.tblu-separator`, `.tblu-stat-card`), and Studio dogfooding across `form-examples.tsx`, `detail-controls.tsx`, `detail-data.tsx`, and `foundations.tsx`.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (156/156 passing, including `test/pagination-window.test.mjs`, DOM `mountTabs` slider geometry/animation tests, and contract assertions for all six `.d.ts` declarations and DOM CSS selectors), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.4.0-rc.1.tgz`, 114 files, SHA-256 `34EA10CF19305EAAD2CD176FEE42BB0F5B4CA6A9A6A59C14CC28FBBEDC1FBDE0`).
+  - Live Chromium verification (`http://127.0.0.1:8791/`, `1280×900`, 0 console/page errors) across both Frosted Glass and Liquid Glass modes covering `#/forms`, `#/actions`, `#/navigation`, and `#/content`, followed by visual inspection and full-width alignment polish on `PasswordInput` and `NumberStepper`.
+
 ## `0.3.0-rc.2` – `0.3.0-rc.6` hardening, standalone DOM CSS & material parity (`main`, 2026-12-24 – 2026-12-27)
 
 - **Frosted nested inset isolation, sidebar clip fix & concentric tab radii (`0.3.0-rc.6`)**:

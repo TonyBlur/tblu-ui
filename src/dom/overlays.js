@@ -112,11 +112,18 @@ export function createPopover(anchor, { content, title = '', placement = 'bottom
   byAnchor.set(anchor, entry); overlays.add(entry);
   (anchor.closest('dialog[open]')||doc.body).append(popup); popup.active = true;
   positioner = mountAnchorPopup(popup, anchor, { placement, distance: 12, padding: 16, flip: true, shift: true, autoSize: true });
+  const materialRoot = themeRoot || doc.documentElement;
   if (themeRoot && themeRoot !== doc.documentElement) {
     portalMaterial = createMaterial({ root: popup, themeRoot: popup });
-    themeObserver = new view.MutationObserver(syncPortalTheme);
-    themeObserver.observe(themeRoot, { attributes: true, attributeFilter: ['data-tblu-theme', 'data-tblu-material', 'data-tblu-motion', 'data-tblu-input', 'style', 'class'] });
   }
+  themeObserver = new view.MutationObserver(() => {
+    if (themeRoot && themeRoot !== doc.documentElement) syncPortalTheme();
+    if (liquidSurface && materialRoot.dataset.tbluMaterial !== 'liquid') {
+      liquidSurface.destroy();
+      liquidSurface = undefined;
+    }
+  });
+  themeObserver.observe(materialRoot, { attributes: true, attributeFilter: ['data-tblu-theme', 'data-tblu-material', 'data-tblu-motion', 'data-tblu-input', 'style', 'class'] });
   Promise.resolve().then(() => {
     const enter = () => {
       placementObserver?.disconnect();

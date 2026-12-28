@@ -170,6 +170,8 @@ export function Switch({
     <SwitchControl
       id={id}
       aria-label={hideLabel && label ? label : undefined}
+      aria-labelledby={!hideLabel && label ? `${id}-label` : undefined}
+      aria-describedby={!hideLabel && description ? `${id}-desc` : undefined}
       checked={on}
       // Pointer presses toggle on pointerup; keyboard and label clicks only arrive here.
       onCheckedChange={(next, details) => {
@@ -209,8 +211,8 @@ export function Switch({
     <div data-theme={theme} className={`inline-flex items-center gap-3 ${labelSide === 'left' ? 'flex-row-reverse' : ''}`}>
       {control}
       <label htmlFor={id} className="relative flex cursor-pointer flex-col select-none">
-        <span className="text-[13px] font-medium text-neutral-900 dark:text-white">{label}</span>
-        {description && <span className="text-[12px] text-neutral-500">{description}</span>}
+        <span id={`${id}-label`} className="text-[13px] font-medium text-neutral-900 dark:text-white">{label}</span>
+        {description && <span id={`${id}-desc`} className="text-[12px] text-neutral-500">{description}</span>}
       </label>
     </div>
   )

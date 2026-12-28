@@ -66,13 +66,14 @@ function transition(element, opening, previous) {
   const style=view.getComputedStyle(theme),token=style.getPropertyValue(opening?'--tblu-motion-enter':'--tblu-motion-exit').trim(),amount=Number.parseFloat(token);
   const duration=Number.isFinite(amount)?amount*(token.endsWith('ms')?1:1000):opening?320:220;
   const liquid=theme.dataset.tbluMaterial==='liquid';
-  const distance=liquid?Math.min(14,Number.parseFloat(style.getPropertyValue('--tblu-motion-distance'))||0):0;
-  const resting={opacity:1,scale:1,transform:'none'};
-  const recessed={opacity:0,scale:liquid?.94:.98,transform:`translateY(${distance}px)`};
-  const exit={opacity:Number.isFinite(opacity)?opacity:1,scale:currentScale,transform:current.transform||'none'};
+  const distance=liquid?Math.min(14,Number.parseFloat(style.getPropertyValue('--tblu-motion-distance'))||0):6;
+  const resting={opacity:1,scale:'1',transform:'none'};
+  const recessed={opacity:0,scale:liquid?'.94':'.95',transform:`translateY(${distance}px)`};
+  const exit={opacity:Number.isFinite(opacity)?opacity:1,scale:currentScale==='none'?'1':currentScale,transform:current.transform||'none'};
+  const fallbackEase=opening?'cubic-bezier(.22,1.18,.36,1)':'cubic-bezier(.23,1,.32,1)';
   return element.animate(opening?[recessed,resting]:[exit,recessed],{
     duration,
-    easing:style.getPropertyValue(opening&&liquid?'--tblu-elastic':'--tblu-ease').trim()||'cubic-bezier(.22,1,.36,1)',
+    easing:opening&&liquid?(style.getPropertyValue('--tblu-elastic').trim()||fallbackEase):fallbackEase,
   });
 }
 function finishAnimation(animation, target, source, onError) {

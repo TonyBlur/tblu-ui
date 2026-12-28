@@ -50,8 +50,10 @@ export function mountTabs(host,{items=[],active,orientation='horizontal',activat
   const doc=host.ownerDocument,prefix=`tblu-tabs-${++nextScope}-`,element=node(doc,'div','tblu-tabs-control');
   element.setAttribute('data-orientation',orientation);
   const tablist=node(doc,'div','tblu-tabs-nav');tablist.setAttribute('role','tablist');tablist.setAttribute('aria-orientation',orientation);
+  const slider=node(doc,'span','tblu-tabs-slider');slider.setAttribute('aria-hidden','true');
+  tablist.append(slider);
   const panelsHost=node(doc,'div','tblu-tabs-panels');
-  let currentId='',stopped=false;
+  let currentId='',stopped=false,sliderReady=false;
   const entries=items.map(item=>{
     const id=String(item.id);
     const tab=node(doc,'button','tblu-tab',item.label);
@@ -65,6 +67,18 @@ export function mountTabs(host,{items=[],active,orientation='horizontal',activat
     return {id,item,tab,panel};
   });
   element.append(tablist,panelsHost);
+  const syncSlider=(animate)=>{
+    const activeEntry=entries.find(entry=>entry.id===currentId);
+    const tab=activeEntry?.tab;
+    if(!tab||!tab.offsetWidth||!tab.offsetHeight||!slider.style){tablist.removeAttribute('data-tblu-tabs-slider');return;}
+    if(!animate)slider.removeAttribute('data-animate');
+    else slider.setAttribute('data-animate','');
+    slider.style.width=`${tab.offsetWidth}px`;
+    slider.style.height=`${tab.offsetHeight}px`;
+    slider.style.transform=`translate3d(${tab.offsetLeft}px, ${tab.offsetTop}px, 0)`;
+    tablist.setAttribute('data-tblu-tabs-slider','');
+    sliderReady=true;
+  };
   const choose=(id,{emit=false}={})=>{
     const target=entries.find(entry=>entry.id===String(id)&&!entry.item.disabled);
     if(!target)throw new RangeError('Unknown or disabled tab');
@@ -77,6 +91,7 @@ export function mountTabs(host,{items=[],active,orientation='horizontal',activat
       entry.tab.tabIndex=selected?0:-1;
       entry.panel.hidden=!selected;
     }
+    syncSlider(sliderReady);
     if(emit&&changed)invoke(host,onChange,currentId);
   };
   for(const entry of entries){
@@ -101,9 +116,11 @@ export function mountTabs(host,{items=[],active,orientation='horizontal',activat
     };
   }
   const initial=active===undefined?items.find(item=>!item.disabled)?.id:active;
-  if(initial!==undefined)choose(initial,{emit:false});
   host.append(element);
-  return{element,setActive:id=>choose(id,{emit:false}),getActive:()=>currentId,destroy(){if(!stopped){stopped=true;element.remove();}}};
+  if(initial!==undefined)choose(initial,{emit:false});
+  const resizeObserver=doc.defaultView?.ResizeObserver?new doc.defaultView.ResizeObserver(()=>syncSlider(false)):null;
+  resizeObserver?.observe(tablist);
+  return{element,setActive:id=>choose(id,{emit:false}),getActive:()=>currentId,destroy(){if(!stopped){stopped=true;resizeObserver?.disconnect();element.remove();}}};
 }
 
 /** Searchable action palette. Hosts supply commands and own their effects/network work. */

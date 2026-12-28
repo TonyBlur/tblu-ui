@@ -85,14 +85,22 @@ export function GlassPopover({ children, from = 'bottom', tempo, persistentTrigg
   )
 }
 
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  return ''
+}
+
 /** The button that unfolds into the popover: Select's button, in Button's glass with its light and shadow. */
 export function GlassPopoverTrigger({ children, className = '', ...rest }: GlassPopoverTriggerProps) {
   const popup = useContext(GlassPopupContext)
   const persistent = useContext(PersistentTrigger)
+  const spelledName = !persistent ? textOf(children).trim() : ''
   return (
     <PopoverTrigger
       data-glass-host=""
       data-glass-persistent-trigger={persistent || undefined}
+      aria-label={rest['aria-label'] ?? (spelledName || undefined)}
       className={`${popupTriggerStyle} ${className}`}
       {...rest}
     >

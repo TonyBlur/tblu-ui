@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, FolderSearch, Plus, X } from 'lucide-react'
-import { Avatar, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress } from '..'
+import { ChevronLeft, ChevronRight, FolderSearch, Plus, TrendingUp, X } from 'lucide-react'
+import { Avatar, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress, StatCard } from '..'
 import { evaluateQuery } from '../dom/patterns-collections.js'
 import { renderMarkdown } from '../dom/patterns-content.js'
 import type { Detail } from './coverage'
@@ -58,10 +58,20 @@ function Metrics(){
   const c=useCopy()
   const [amount,set]=useState(75)
   const values=[12,20,16,27,48,34,50,63,49,amount]
+  const diff = amount - 63
   return <div className="studio-stack">
-    <div className="studio-row">
-      <CircularProgress value={amount} size="lg" showValue label={c('本周完成率','Weekly completion')} />
-      <h3>{c('本周完成','This week')} · {amount} / 100</h3>
+    <div className="studio-detail-grid">
+      <StatCard
+        label={c('本周完成','This week')}
+        value={`${amount} / 100`}
+        delta={`${diff >= 0 ? '+' : ''}${diff}%`}
+        trend={diff > 0 ? 'up' : diff < 0 ? 'down' : 'neutral'}
+        icon={<TrendingUp size={16} />}
+        caption={c('对比上周同期基线 63','Compared to 63 last week')}
+      />
+      <div className="studio-row" style={{ alignItems: 'center', justifyContent: 'center' }}>
+        <CircularProgress value={amount} size="lg" showValue label={c('本周完成率','Weekly completion')} />
+      </div>
     </div>
     <svg viewBox="0 0 300 112" style={{width:'100%',maxHeight:190}} role="img" aria-label={c('完成数量趋势','Completion trend')+' '+values.join(', ')}>
       <polyline points={values.map((v,i)=>[6+i*32,106-v].join(',')).join(' ')} stroke="var(--tblu-accent)" strokeWidth="3" fill="none" strokeLinejoin="round"/>

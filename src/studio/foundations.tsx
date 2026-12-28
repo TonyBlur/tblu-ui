@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ArrowLeft, ArrowRight, GripVertical, Layers3, PanelTop, Sparkles } from 'lucide-react'
 import { GlassCard } from '../glass/glass-card'
+import { Separator } from '../separator'
 import { Sample } from './sample'
 import { useCopy } from './strings'
 import { GlassButton } from '../glass/glass-button'
@@ -109,7 +110,7 @@ export function Foundations({material, optics}: {material: StudioMaterial; optic
         </GlassCard>
       })}
     </div>
-    <hr className="studio-foundation__divider" />
+    <Separator label={copy('滚动区域', 'Scrollable area')} />
     <div className="studio-foundation__scroll" tabIndex={0} role="region" aria-label={copy('滚动区域', 'Scrollable area')}>
       {Array.from({length:7},(_, index) => <p key={index}>{copy('排版示例', 'Typography sample')} {index + 1}</p>)}
     </div>

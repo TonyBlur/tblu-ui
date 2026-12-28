@@ -79,6 +79,7 @@
     box-shadow:none;
   }
   :where([data-tblu-material=liquid]) .tblu-overlay-panel {
+    -webkit-backdrop-filter:var(--tblu-popup-filter);
     backdrop-filter:var(--tblu-popup-filter);
   }
   :where([data-tblu-material=liquid]) .tblu-liquid-neck {
@@ -196,6 +197,7 @@
   :where([data-tblu-material=liquid]:not([data-tblu-motion=reduced])) .tblu-range-shell[data-dragging=true]>.tblu-range-thumb {
     scale:1.65 1.15;
     background:color-mix(in srgb,var(--tblu-color-surface) 35%,transparent);
+    -webkit-backdrop-filter:blur(2px) saturate(145%);
     backdrop-filter:blur(2px) saturate(145%);
     transition:scale var(--tblu-motion-enter) var(--tblu-elastic);
   }
@@ -230,6 +232,7 @@
   }
   @media(prefers-reduced-transparency:reduce),(forced-colors:active) {
     :where([data-tblu-material=liquid]) .tblu-range-shell[data-dragging=true]>.tblu-range-thumb {
+      -webkit-backdrop-filter:none;
       backdrop-filter:none;
       background:var(--tblu-color-surface);
     }
@@ -279,7 +282,7 @@
   .tblu-sidebar-resizer::after { content:''; position:absolute; width:4px;height:40px;left:5px;top:calc(50% - 20px);border-radius:999px;background:var(--tblu-color-muted);opacity:.55;transition:background-color var(--tblu-motion-enter) var(--tblu-ease),opacity var(--tblu-motion-enter) var(--tblu-ease); }
   .tblu-sidebar-resizer:is(:hover,[data-resizing=true],:focus-visible)::after { background:var(--tblu-color-accent-mid); }
   [data-tblu-resizing-sidebar=true],[data-tblu-resizing-sidebar=true] * { cursor:col-resize; user-select:none; }
-  .tblu-backdrop { position:fixed; inset:0; z-index:29; border:0; border-radius:0; background:#12283566; backdrop-filter:blur(3px); }
+  .tblu-backdrop { position:fixed; inset:0; z-index:29; border:0; border-radius:0; background:#12283566; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
   .tblu-code { font:12px/1.7 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; border:0; border-radius:20px; background:color-mix(in srgb,var(--tblu-color-muted) 6%,transparent); color:var(--tblu-color-muted); }
   .tblu-floating-table { min-width:0; position:relative; }
   .tblu-floating-header { --tblu-surface-position:relative; position:relative; z-index:2; border-radius:999px; margin-bottom:12px; overflow:clip; }

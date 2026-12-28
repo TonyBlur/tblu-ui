@@ -29,12 +29,13 @@ export function morphPopup(panel, anchor, placement, {opening, duration, liquid}
   const y = horizontal ? nearY : deltaY;
   const tight = liquid
     ? {transform:`translate(${x}px,${y}px) scale(${Math.max(.22,Math.min(1,from.width/to.width))},${Math.max(.12,Math.min(1,from.height/to.height))})`,opacity:.1}
-    : {transform:`translate(${nearX*.25}px,${nearY*.25}px) scale(.98)`,opacity:0};
+    : {transform:`translate(${nearX*.22}px,${nearY*.22}px) scale(.94)`,opacity:0};
   const rest = {transform:'none',opacity:1};
   const frames = opening && liquid
     ? [tight,{transform:'scale(1.015,1.025)',opacity:1,offset:.76},rest]
     : opening ? [tight,rest] : [initial,tight];
-  const animations = [panel.animate(frames,{duration,easing:'cubic-bezier(.19,1,.3,1)',fill:'both'})];
+  const easing = liquid ? 'cubic-bezier(.19,1,.3,1)' : opening ? 'cubic-bezier(.22,1.18,.36,1)' : 'cubic-bezier(.23,1,.32,1)';
+  const animations = [panel.animate(frames,{duration,easing,fill:'both'})];
   let bridge;
   if (liquid && !horizontal) {
     const gap = side==='top' ? from.top-to.bottom : to.top-from.bottom;

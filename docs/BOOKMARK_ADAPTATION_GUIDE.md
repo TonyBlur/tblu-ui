@@ -237,6 +237,25 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-29 · `0.4.0-rc.1` 潜在缺陷清理（A11y / DOM 材质切换与非线性动效）+ 6 个新导出原语（无 Breaking Change）
+
+- **DOM 侧潜在缺陷修复与体验升级（对 `tblu-bookmark` 直接生效）**：
+  1. **DOM 弹层运行时材质切换清理（`src/dom/overlays.js`）**：`createPopover()` 打开期间将 `themeObserver` 同步挂载到 `materialRoot`（含 `document.documentElement`），当宿主在弹层开启状态下把材质从 `liquid` 切换到 `frosted` / `solid` 时立即销毁残留的 `liquidSurface`，避免液态画布滞留；
+  2. **DOM 液态弹层光学参数透传（`src/dom/material.js`）**：`mountGlassPopup()` 将当前主题的 `--tblu-lens-blur`、`--tblu-refraction`、`--tblu-dispersion` 透传至 `createMorph()`，消除 DOM 弹层与卡片折射参数偏差；
+  3. **DOM 非液态弹层 / 弹窗 / 选项卡非线性动效（`src/dom/liquid-popup.js`、`src/dom/feedback.js`、`src/dom/patterns-navigation.js`、`src/dom/primitives.css`、`src/dom/components.css`）**：
+     - 升级非液态（`frosted` / `solid`）DOM 弹层进出动效为方向性非线性弹性（`scale(.94)` + `cubic-bezier(.22,1.18,.36,1)`）；
+     - 修复 `openDialog()` 在 `currentScale === 'none'` 时进场缩放异常的问题，并为非液态对话框补充非线性弹性进场动画；
+     - 为 DOM `mountTabs()` 新增平滑非线性滑动指示块（`.tblu-tabs-slider` + `ResizeObserver`），并完整遵循减弱动态设置；
+     - 补齐 `.tblu-dialog::backdrop`、`.tblu-tooltip`、`.tblu-overlay-panel`、`.tblu-backdrop`、`.tblu-range-shell[data-dragging=true] > .tblu-range-thumb` 的 `-webkit-backdrop-filter` 前置配对（与 `backdrop-filter` 严格成对输出）；
+  4. **DOM 样式新增对等类名（`src/dom/patterns.css`）**：新增 `.tblu-separator`（含居中标签横线）与 `.tblu-stat-card`（KPI 指标卡片与趋势胶囊），书签端可直接复用。
+- **React 侧无障碍修复与 6 个一等原语晋升（`@tblu/ui`）**：
+  1. **A11y 命名修复**：修复 `Switch` 未暴露 `aria-labelledby`/`aria-describedby`、以及 `GlassActionButton` / `GlassDropdownMenuTrigger` / `GlassPopoverTrigger` 在 Tailwind v4 `.sr-only` 下无障碍名称为空的问题；
+  2. **新增 6 个导出原语**（带完整 `.d.ts` 与 Studio 全面自用）：`RadioGroup` / `RadioItem`、`NumberStepper`、`PasswordInput`（含可见切换与 4 段密码强度条）、`Pagination` / `paginationWindow`、`Separator`、`StatCard`。
+- **最新候选包交付信息（`0.4.0-rc.1`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.4.0-rc.1.tgz`（`@tblu/ui@0.4.0-rc.1`，`864.5 kB`，114 files）
+  - SHA-256：`34EA10CF19305EAAD2CD176FEE42BB0F5B4CA6A9A6A59C14CC28FBBEDC1FBDE0`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（156/156，含 `pagination-window.test.mjs`、`mountTabs` 滑动指示器测试与 6 个新原语 `.d.ts` + DOM CSS 契约断言）、`npm run build`、`npm pack --ignore-scripts`、实时 Chromium 磨砂与液态双材质下全组件及 A11y 验收（0 控制台/页面错误）。
+
 ### 2026-12-27 · `0.3.0-rc.6` 阻断磨砂高光 `--tblu-light-inset` 继承泄漏、消除侧栏截断与双层圆角嵌套（React + DOM 双端生效）
 
 - **问题根因**：

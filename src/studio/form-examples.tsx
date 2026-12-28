@@ -1,8 +1,6 @@
 import { useId, useRef, useState } from 'react'
-import { Eye, EyeOff, Minus, Plus } from 'lucide-react'
-import { GlassLayer } from '../glass/glass-layer'
-import { Alert, FormField, GlassButton, GlassInput } from '..'
-import { passwordIndicators, stepQuantity, formatPhoneDigits } from '../dom/form-values.mjs'
+import { Alert, FormField, GlassButton, GlassInput, NumberStepper, PasswordInput, RadioGroup, RadioItem } from '..'
+import { formatPhoneDigits } from '../dom/form-values.mjs'
 import { showToast } from '../dom/feedback.js'
 import { useCopy } from './strings'
 import { Sample } from './sample'
@@ -71,46 +69,52 @@ function Validation() {
 export function FormExamples() {
   const copy = useCopy()
   const id = useId()
-  const [quantity, setQuantity] = useState('2')
+  const [quantity, setQuantity] = useState(2)
+  const [frequency, setFrequency] = useState('weekly')
   const [password, setPassword] = useState('')
   const [confirmation, setConfirmation] = useState('')
   const [shown, setShown] = useState(false)
   const [code, setCode] = useState('')
   const [phone, setPhone] = useState('')
   const mismatch = !!confirmation && confirmation !== password
-  const indicators = passwordIndicators(password)
-  const adjust = (direction:number) => setQuantity(String(stepQuantity(quantity, direction, {max:10, step:.5})))
-  const control = {min:0,max:10,step:.5}
   return <>
     <Sample id="quantity" title={copy('数量与步进','Quantity and step size')}>
-      <div className="studio-stepper">
-        <GlassButton disabled={Number(quantity)<=0} onClick={() => adjust(-1)} aria-label={copy('减少','Decrease')}><Minus size={16}/></GlassButton>
-        <GlassInput type="number" clearable={false} aria-label={copy('数量','Quantity')} value={quantity} {...control}
-          onValueChange={setQuantity} onBlur={() => adjust(0)} />
-        <GlassButton disabled={Number(quantity)>=10} onClick={() => adjust(1)} aria-label={copy('增加','Increase')}><Plus size={16}/></GlassButton>
-      </div>
+      <NumberStepper
+        value={quantity}
+        onChange={setQuantity}
+        min={0}
+        max={10}
+        step={0.5}
+        label={copy('数量', 'Quantity')}
+        decreaseLabel={copy('减少', 'Decrease')}
+        increaseLabel={copy('增加', 'Increase')}
+      />
       <p className="studio-note">{copy('范围 0 至 10，每次调整 0.5。','From 0 to 10 in steps of 0.5.')}</p>
     </Sample>
     <Sample id="frequency" title={copy('单选组','Radio group')}>
-      <fieldset className="studio-row"><legend>{copy('发送频率','Delivery frequency')}</legend>
-        {[[copy('每周','Weekly'),'weekly'],[copy('每月','Monthly'),'monthly']].map(([text,value]) =>
-          <label key={value} className="studio-radio" data-glass-host="">
-            <GlassLayer swell={false} />
-            <input type="radio" name={id+'frequency'} value={value} defaultChecked={value==='weekly'} />{text}
-          </label>)}
-      </fieldset>
+      <RadioGroup label={copy('发送频率','Delivery frequency')} name={id+'frequency'} value={frequency} onChange={setFrequency}>
+        <RadioItem value="weekly" label={copy('每周','Weekly')} />
+        <RadioItem value="monthly" label={copy('每月','Monthly')} />
+      </RadioGroup>
     </Sample>
     <Sample id="password" title={copy('密码与确认','Password and confirmation')}>
       <div className="studio-stack">
-        <div className="studio-password">
-          <GlassInput type={shown?'text':'password'} clearable={false} autoComplete="new-password" minLength={12}
-            aria-label={copy('新密码','New password')} placeholder={copy('新密码','New password')} value={password} onValueChange={setPassword} />
-          <GlassButton aria-pressed={shown} aria-label={shown?copy('隐藏密码','Hide password'):copy('显示密码','Show password')}
-            onClick={()=>setShown(!shown)}>{shown?<EyeOff size={16}/>:<Eye size={16}/>}</GlassButton>
-        </div>
+        <PasswordInput
+          autoComplete="new-password"
+          minLength={12}
+          aria-label={copy('新密码','New password')}
+          placeholder={copy('新密码','New password')}
+          value={password}
+          onValueChange={setPassword}
+          revealed={shown}
+          onRevealedChange={setShown}
+          showLabel={copy('显示密码','Show password')}
+          hideLabel={copy('隐藏密码','Hide password')}
+          showStrength
+          strengthHint={copy('至少 12 位、大小写字母、数字和符号','12+ characters, mixed case, number and symbol')}
+        />
         <GlassInput type={shown?'text':'password'} clearable={false} autoComplete="new-password" aria-invalid={mismatch}
           aria-label={copy('确认密码','Confirm password')} placeholder={copy('确认密码','Confirm password')} value={confirmation} onValueChange={setConfirmation} />
-        <output className="studio-output">{Object.values(indicators).filter(Boolean).length}/4 · {copy('至少 12 位、大小写字母、数字和符号','12+ characters, mixed case, number and symbol')}</output>
         {mismatch && <Alert tone="danger" title={copy('两次输入的密码不一致','Passwords do not match')} />}
       </div>
     </Sample>

@@ -213,7 +213,19 @@ export function mountGlassPopup(panel, anchor, placement) {
   shadow.setAttribute('aria-hidden', 'true');
   const anchorCanvas = canvasFor(anchor), panelCanvas = canvasFor(panel);
   panelCanvas.after(hold, shadow);
-  const morph = createMorph(false, 'stretch', 'top');
+  const css = doc.defaultView.getComputedStyle(theme);
+  const read = (property, fallback) => {
+    const value = Number.parseFloat(css.getPropertyValue(property));
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const morph = createMorph(false, 'stretch', 'top', {
+    blur: read('--tblu-lens-blur', liquidBlur),
+    optics: {
+      ...liquidOptics,
+      refraction: read('--tblu-refraction', liquidOptics.refraction),
+      dispersion: read('--tblu-dispersion', liquidOptics.dispersion),
+    },
+  });
   morph.setTempo('quick');
   const triggerCleanup = morph.setTrigger(anchorCanvas);
   const panelCleanup = morph.setPanel(panelCanvas, hold, shadow);

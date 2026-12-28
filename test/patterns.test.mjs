@@ -87,6 +87,28 @@ test('tabs preserve panel hiding, choose the first enabled tab and reject invali
   const disabled=mountTabs(host,{items:[{id:'none',disabled:true,content:first}]});assert.equal(disabled.getActive(),'');disabled.destroy();
   assert.throws(()=>mountTabs(host,{orientation:'diagonal'}),TypeError);
 });
+test('tabs slider tracks active tab geometry and animates on subsequent switches',()=>{
+  const doc=fakeDocument(),host=new FakeNode(doc),first=new FakeNode(doc),second=new FakeNode(doc);first.nodeType=second.nodeType=1;
+  const origCreate=doc.createElement;
+  let buttonIndex=0;
+  doc.createElement=tag=>{
+    const el=origCreate(tag);
+    el.style={};
+    if(tag==='button'){el.offsetWidth=80+buttonIndex*20;el.offsetHeight=32;el.offsetLeft=buttonIndex*90;el.offsetTop=4;buttonIndex++;}
+    return el;
+  };
+  const api=mountTabs(host,{items:[{id:'a',label:'Alpha',content:first},{id:'b',label:'Beta',content:second}]});
+  const tablist=api.element.children[0],slider=tablist.children[0];
+  assert.equal(tablist.getAttribute('data-tblu-tabs-slider'),'');
+  assert.equal(slider.getAttribute('data-animate'),null);
+  assert.equal(slider.style.width,'80px');
+  assert.equal(slider.style.transform,'translate3d(0px, 4px, 0)');
+  api.setActive('b');
+  assert.equal(slider.getAttribute('data-animate'),'');
+  assert.equal(slider.style.width,'100px');
+  assert.equal(slider.style.transform,'translate3d(90px, 4px, 0)');
+  api.destroy();
+});
 test('form validation includes unnamed native fields while excluding duplicate visual adapters',()=>{
   const doc=fakeDocument();doc.defaultView.FormData=class{*[Symbol.iterator](){}};
   const form=new FakeNode(doc),field=new FakeNode(doc),adapter=new FakeNode(doc);field.name='';field.willValidate=true;field.validity={valid:false};field.validationMessage='This field is required';field.hasAttribute=key=>field.attributes.has(key);adapter.hasAttribute=key=>key==='data-tblu-adapter';adapter.validity={valid:false};form.elements=[field,adapter];

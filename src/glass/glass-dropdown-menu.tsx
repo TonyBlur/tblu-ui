@@ -79,15 +79,23 @@ export function GlassDropdownMenu({ children, over, from = 'top', tempo, ...opti
   )
 }
 
+function textOf(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  return ''
+}
+
 /** The control that opens the menu: a glass button of its own, or with `asChild` your own element inside a GlassButtonGroup. */
 export function GlassDropdownMenuTrigger({ children, asChild = false, className = '', ...rest }: GlassDropdownMenuTriggerProps) {
   const popup = useContext(GlassPopupContext)
   const over = useContext(OverContext)
   if (asChild || !popup) return <MenuTrigger render={Children.only(children) as ReactElement} {...rest} />
+  const spelledName = over ? textOf(children).trim() : ''
   return (
     <MenuTrigger
       data-glass-host=""
       data-glass-menu-trigger=""
+      aria-label={rest['aria-label'] ?? (spelledName || undefined)}
       className={`${popupTriggerStyle} ${className}`}
       {...rest}
     >

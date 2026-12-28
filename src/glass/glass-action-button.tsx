@@ -296,6 +296,7 @@ export function GlassActionButton({
   // How long the success swell holds: the label's own entrance (the check's, if longer), then the wait.
   const entrance = !touched ? 0 : spelled ? LETTER.duration + LETTER.gap * Math.max(0, Array.from(label).length - 1) : RISE
   const swollen = Math.max(entrance, touched ? CHECK : 0) + SUCCESS_WAIT
+  const accessibleLabel = rest['aria-label'] ?? (typeof children === 'string' ? children : undefined)
   return (
     <button
       type={type}
@@ -304,6 +305,7 @@ export function GlassActionButton({
       data-glass-tempo="quick"
       data-glass-action=""
       data-state={state}
+      aria-label={accessibleLabel}
       aria-busy={state === 'pending'}
       aria-disabled={state !== 'idle' || undefined}
       disabled={disabled}

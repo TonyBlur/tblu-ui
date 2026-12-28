@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bold, Italic, Underline, ChevronDown, Search, ChevronRight, ChevronLeft, GripVertical } from 'lucide-react'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger, GlassTabs, GlassSelect, GlassSearch, GlassInput, Checkbox, Switch, DatePicker, TimePicker, GlassDialog, GlassDialogTrigger, GlassDialogTitle, GlassDialogContent, GlassDialogClose } from '..'
+import { Bold, Italic, Underline, ChevronDown, Search, GripVertical } from 'lucide-react'
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger, GlassTabs, GlassSelect, GlassSearch, GlassInput, Checkbox, Switch, DatePicker, TimePicker, GlassDialog, GlassDialogTrigger, GlassDialogTitle, GlassDialogContent, GlassDialogClose, Pagination } from '..'
 import { weeksInMonth, zonedDateTimeCandidates } from '../dom/patterns-forms.js'
 import { useCopy } from './strings'
 import type { Detail } from './coverage'
@@ -74,16 +74,28 @@ function Hierarchy(){
 
 function Pages(){
   const c=useCopy()
-  const [tab,select]=useState('items'),[enabled,toggle]=useState(true),[page,setPage]=useState(1),[size,setSize]=useState('5')
-  const count=Number(size), total=Math.ceil(23/count)
+  const [tab,select]=useState('items'),[enabled,toggle]=useState(true),[page,setPage]=useState(1),[size,setSize]=useState(5)
   return <div className="studio-stack">
     <GlassTabs aria-label={c('内容','Content')} value={tab} onValueChange={select} options={[{value:'items',label:c('记录','Records')},{value:'preferences',label:c('偏好','Preferences')}]}/>
     {tab==='items'?<>
-      <ol className="studio-detail-list">{Array.from({length:Math.min(count,23-(page-1)*count)},(_,i)=><li key={i}>{c('记录 ','Record ')}{(page-1)*count+i+1}</li>)}</ol>
-      <div className="studio-row"><GlassButton disabled={page===1} onClick={()=>setPage(page-1)} aria-label={c('上一页','Previous')}><ChevronLeft/></GlassButton>
-        <output>{page} / {total}</output><GlassButton disabled={page===total} onClick={()=>setPage(page+1)} aria-label={c('下一页','Next')}><ChevronRight/></GlassButton>
-        <GlassSelect className="studio-page-size" hideLabel label={c('每页','Per page')} value={size} onValueChange={v=>{if(v){setPage(1);setSize(v)}}} options={['5','10','20'].map(value=>({value,label:value+c(' 项 / 页',' per page')}))}/>
-      </div></>:<Switch label={c('接收更新','Receive updates')} checked={enabled} onChange={toggle}/>}
+      <ol className="studio-detail-list">{Array.from({length:Math.min(size,23-(page-1)*size)},(_,i)=><li key={i}>{c('记录 ','Record ')}{(page-1)*size+i+1}</li>)}</ol>
+      <Pagination
+        page={page}
+        total={23}
+        pageSize={size}
+        pageSizeOptions={[5, 10, 20]}
+        onPageChange={setPage}
+        onPageSizeChange={(next) => { setPage(1); setSize(next) }}
+        labels={{
+          navigation: c('分页导航', 'Pagination'),
+          previous: c('上一页', 'Previous'),
+          next: c('下一页', 'Next'),
+          pageSize: c('每页数量', 'Per page'),
+          perPageSuffix: c(' 项 / 页', ' per page'),
+          page: (n) => c(`第 ${n} 页`, `Page ${n}`),
+        }}
+      />
+    </>:<Switch label={c('接收更新','Receive updates')} checked={enabled} onChange={toggle}/>}
   </div>
 }
 
