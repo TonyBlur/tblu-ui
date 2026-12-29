@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { MessageSquare, Send, Trash2, X } from 'lucide-react'
-import { Avatar, EmptyState, FileField, Kbd } from '..'
+import { AvatarGroup, EmptyState, FileField, Kbd } from '..'
 import { Checkbox } from '../glass/controls/Checkbox'
 import { GlassButton } from '../glass/glass-button'
 import { GlassCard } from '../glass/glass-card'
@@ -83,12 +83,15 @@ export function Conversation() {
 
   return <Sample id="messages" title={copy('对话与消息输入', 'Conversation and composer')} wide>
     <p>{copy('消息和附件保留在当前页面。发送后会收到一条示例回复。', 'Messages and attachments stay on this page. The demo replies after sending.')}</p>
-    <div className="studio-row studio-conversation__people" aria-label={copy('示例协作者', 'Example collaborators')} role="group">
-      {[{ name: own, status, available }, { name: 'Ari', status: copy('在线', 'Available'), available: true },
-        { name: 'Ben', status: copy('离开', 'Away'), available: false }].map(person => (
-        <Avatar key={person.name} name={person.name} size="md" status={person.available ? 'online' : 'away'} statusLabel={person.status} />
-      ))}
-    </div>
+    <AvatarGroup
+      size="md"
+      label={copy('示例协作者', 'Example collaborators')}
+      items={[
+        { name: own, status: available ? 'online' : 'away', statusLabel: status },
+        { name: 'Ari', status: 'online', statusLabel: copy('在线', 'Available') },
+        { name: 'Ben', status: 'away', statusLabel: copy('离开', 'Away') },
+      ]}
+    />
     <Checkbox label={copy('显示为在线', 'Show me as available')} checked={available} onChange={setAvailable} />
     <GlassCard className="studio-conversation__feed">
       <div ref={feed} className="studio-conversation__log" role="log" tabIndex={0} aria-label={copy('本地对话', 'Local conversation')}>

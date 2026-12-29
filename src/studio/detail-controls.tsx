@@ -1,25 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
-import { Bold, Italic, Underline, ChevronDown, Search, GripVertical } from 'lucide-react'
-import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger, GlassTabs, GlassSelect, GlassSearch, GlassInput, Checkbox, Switch, DatePicker, TimePicker, GlassDialog, GlassDialogTrigger, GlassDialogTitle, GlassDialogContent, GlassDialogClose, Pagination } from '..'
+import { Bold, Italic, Underline, ChevronDown, Search } from 'lucide-react'
+import { GlassButton, GlassButtonGroup, GlassButtonGroupItem, GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuTrigger, GlassTabs, GlassSelect, GlassSearch, GlassInput, Checkbox, Switch, DatePicker, TimePicker, GlassDialog, GlassDialogTrigger, GlassDialogTitle, GlassDialogContent, GlassDialogClose, Pagination, SplitPane } from '..'
 import { weeksInMonth, zonedDateTimeCandidates } from '../dom/patterns-forms.js'
 import { useCopy } from './strings'
 import type { Detail } from './coverage'
 
 function Splitter() {
   const c=useCopy()
-  const [size,resize]=useState(40)
-  const set=(n:number)=>resize(Math.min(80,Math.max(20,Math.round(n))))
-  return <div className="studio-split" style={{gridTemplateColumns:size+'fr 24px '+(100-size)+'fr'}}>
-    <div>{c('文件','Files')}</div>
-    <div role="separator" aria-label={c('面板宽度','Panel width')} aria-orientation="vertical" tabIndex={0} aria-valuemin={20} aria-valuemax={80} aria-valuenow={size}
-      onKeyDown={e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();set(e.key==='Home'?20:e.key==='End'?80:size+(e.key==='ArrowRight'?2:-2))}}}
-      onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={e=>{
-        if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
-        const r=e.currentTarget.parentElement!.getBoundingClientRect()
-        set((e.clientX-r.left-12)/(r.width-24)*100)
-      }}><GripVertical size={16}/></div>
-    <div>{c('工作区','Workspace')}</div>
-  </div>
+  return (
+    <SplitPane
+      defaultSize={40}
+      min={20}
+      max={80}
+      label={c('面板宽度','Panel width')}
+      first={c('文件','Files')}
+      second={c('工作区','Workspace')}
+    />
+  )
 }
 
 function Periods() {

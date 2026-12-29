@@ -13,7 +13,7 @@ function scan(dir) {
 scan(source);
 for(const required of ['LICENSE','licenses/Lucide-LICENSE','licenses/Geist-OFL','licenses/CalSans-OFL','THIRD_PARTY_NOTICES.md','DESIGN_SYSTEM.md','docs/PACKAGE.md','docs/COVERAGE.md','docs/API.md','docs/RELEASES.md'])if(!fs.existsSync(required))throw new Error(`Missing ${required}`);
 const version=JSON.parse(fs.readFileSync('package.json','utf8')).version;
-if(version.startsWith('0.')&&!version.includes('-'))throw new Error('New pre-1.0 package versions must use an alpha/beta/rc suffix');
+if(version.startsWith('0.')&&!/^0\.\d+\.\d+$/.test(version))throw new Error('Pre-1.0 package versions must follow clean SemVer 0.y.z without -rc suffixes');
 console.log('UI contract: generic components, licensed assets and documented design rules');
 for (const obsolete of ['next','demo','vite.config.mjs']) {
   if (fs.existsSync(obsolete)) throw new Error('Obsolete UI entry point: ' + obsolete);

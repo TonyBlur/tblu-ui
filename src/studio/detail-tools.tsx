@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, File, Folder, X } from 'lucide-react'
-import { Breadcrumbs, CollectionItem, FileField, GlassButton, GlassInput, GlassSelect, RangeSlider, Progress, ViewSwitch, type CollectionView } from '..'
+import { ArrowDown, ArrowUp, File, Folder, FolderOpen, X } from 'lucide-react'
+import { Alert, Breadcrumbs, CollectionItem, Dropzone, EmptyState, GlassButton, GlassInput, GlassSelect, RangeSlider, Progress, Tag, ViewSwitch, type CollectionView } from '..'
 import { validateFileTree } from '../dom/patterns-collections.js'
 import { createCountdown } from '../dom/patterns-workflow.js'
 import { useCopy } from './strings'
@@ -57,8 +57,12 @@ function Board(){
     </form>
     <div className="studio-board">{lanes.map((name,lane)=>{
       const items=tasks.filter(t=>t.lane===lane)
+      const tone = lane === 2 ? 'success' : lane === 1 ? 'accent' : 'default'
       return <section key={lane} onDragOver={e=>{if(drag!=null)e.preventDefault()}} onDrop={e=>{e.preventDefault();if(drag!=null)move(drag,lane);setDrag(undefined)}}>
-        <h3>{name} · {items.length}</h3>
+        <div className="studio-row" style={{ justifyContent: 'space-between' }}>
+          <h3>{name}</h3>
+          <Tag dot size="sm" tone={tone}>{items.length}</Tag>
+        </div>
         {items.map((task,i)=><div key={task.id} className="studio-stack studio-banner" draggable onDragStart={e=>{e.dataTransfer.setData('text/plain',task.title);setDrag(task.id)}} onDragEnd={()=>setDrag(undefined)}
           onDrop={e=>{if(drag!=null){e.stopPropagation();e.preventDefault();move(drag,lane,task.id);setDrag(undefined)}}}>
           <strong>{task.title}</strong>
@@ -120,7 +124,7 @@ function Explorer(){
         onCheck={v=>setSelected(v?[...selected,f.id]:selected.filter(id=>id!==f.id))}/>
       )}</div>
     </div>
-    {!visible.length&&<p role="status">{copy('空文件夹','Empty folder')}</p>}
+    {!visible.length && <EmptyState compact icon={<FolderOpen size={18} />} title={copy('空文件夹','Empty folder')} />}
   </>
 }
 
@@ -153,11 +157,18 @@ function Queue(){
     next.slice(entries.length).forEach(e=>read(e.file))
   }
   return <>
-    <div className="studio-stack studio-banner" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();add(Array.from(e.dataTransfer.files))}}>
-      {copy('将文件拖到这里，仅本地读取。最多 8 个，每个 10 MB。','Drop up to 8 files, 10 MB each. Read locally only.')}
-      <FileField multiple showSelection={false} label={copy('选择文件','Choose files')} empty="" onChange={add}/>
-    </div>
-    {message&&<p role="status">{message}</p>}
+    <Dropzone
+      multiple
+      maxFiles={8}
+      maxSize={10 * 1024 * 1024}
+      title={copy('拖拽文件到此处，或点击选择', 'Drop files here or click to browse')}
+      description={copy('仅本地读取 · 最多 8 个文件，单个不超过 10 MB。', 'Read locally only · Up to 8 files, 10 MB each.')}
+      onFiles={(accepted, rejected) => {
+        if (rejected.length) setMessage(copy('已跳过重复或超限文件。','Duplicates or files over the limit skipped.'))
+        if (accepted.length) add(accepted)
+      }}
+    />
+    {message && <Alert tone="warning" title={message} />}
     {entries.map(({file,progress,failed})=><div className="studio-stack" key={file.name+':'+file.size}>
       <div className="studio-row"><span>{file.name} · {Math.round(progress)}%</span>
         {failed&&<GlassButton onClick={()=>read(file)}>{copy('重试','Retry')}</GlassButton>}

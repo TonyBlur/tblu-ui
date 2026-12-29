@@ -8,6 +8,9 @@ import { formatColor, parseColor, hexToHsv, toHex } from '../src/color-formats.t
 test('package.json exports resolve to existing built files when library is built', () => {
   const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.equal(pkg.name, '@tblu/ui');
+  if (pkg.version.startsWith('0.')) {
+    assert.match(pkg.version, /^0\.\d+\.\d+$/, 'Pre-1.0 versions must follow clean SemVer 0.y.z without -rc suffixes');
+  }
   for (const requiredFile of ['library', 'licenses', 'LICENSE', 'THIRD_PARTY_NOTICES.md']) {
     assert.ok(pkg.files.includes(requiredFile), `Expected package.json files to include ${requiredFile}`);
   }
@@ -51,6 +54,7 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(emptyTypes, /export declare function EmptyState\b/, 'empty-state.d.ts must export EmptyState');
   const avatarTypes = fs.readFileSync(new URL('../library/types/avatar.d.ts', import.meta.url), 'utf8');
   assert.match(avatarTypes, /export declare function Avatar\b/, 'avatar.d.ts must export Avatar');
+  assert.match(avatarTypes, /export declare function AvatarGroup\b/, 'avatar.d.ts must export AvatarGroup');
   assert.match(avatarTypes, /export declare function avatarInitials\b/, 'avatar.d.ts must export avatarInitials');
   const tooltipTypes = fs.readFileSync(new URL('../library/types/glass/glass-tooltip.d.ts', import.meta.url), 'utf8');
   assert.match(tooltipTypes, /export declare function GlassTooltip\b/, 'glass-tooltip.d.ts must export GlassTooltip');
@@ -86,6 +90,18 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(dlTypes, /export declare function DescriptionList\b/, 'description-list.d.ts must export DescriptionList');
   const copyBtnTypes = fs.readFileSync(new URL('../library/types/copy-button.d.ts', import.meta.url), 'utf8');
   assert.match(copyBtnTypes, /export declare function CopyButton\b/, 'copy-button.d.ts must export CopyButton');
+  const dropzoneTypes = fs.readFileSync(new URL('../library/types/dropzone.d.ts', import.meta.url), 'utf8');
+  for (const symbol of ['Dropzone', 'filterDroppedFiles']) {
+    assert.match(dropzoneTypes, new RegExp(`export declare function ${symbol}\\b`), `dropzone.d.ts must export ${symbol}`);
+  }
+  const tagTypes = fs.readFileSync(new URL('../library/types/tag.d.ts', import.meta.url), 'utf8');
+  assert.match(tagTypes, /export declare function Tag\b/, 'tag.d.ts must export Tag');
+  const splitterTypes = fs.readFileSync(new URL('../library/types/splitter.d.ts', import.meta.url), 'utf8');
+  for (const symbol of ['SplitPane', 'clampSplit']) {
+    assert.match(splitterTypes, new RegExp(`export declare function ${symbol}\\b`), `splitter.d.ts must export ${symbol}`);
+  }
+  const codeBlockTypes = fs.readFileSync(new URL('../library/types/code-block.d.ts', import.meta.url), 'utf8');
+  assert.match(codeBlockTypes, /export declare function CodeBlock\b/, 'code-block.d.ts must export CodeBlock');
   const domTypes = fs.readFileSync(new URL('../library/types/dom/index.d.ts', import.meta.url), 'utf8');
   for (const symbol of ['mountUI', 'openMenu', 'createPopover', 'openDialog', 'showToast', 'attachTooltip']) {
     assert.match(domTypes, new RegExp(`export function ${symbol}\\b`), `dom/index.d.ts must declare ${symbol}`);
@@ -93,7 +109,7 @@ test('package.json exports resolve to existing built files when library is built
   assert.equal(Object.hasOwn(pkg.dependencies ?? {}, '@awesome.me/webawesome'), false, 'package.json must not depend on @awesome.me/webawesome');
   const domCss = fs.readFileSync(new URL('../library/dom-styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(domCss, /wa-(?:popup|tooltip|switch|color-picker|select|tab|tree|slider)/, 'Built library/dom-styles.css must not contain legacy wa-* selectors');
-  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-separator', '.tblu-stat-card', '.tblu-steps', '.tblu-timeline', '.tblu-dl', '.tblu-tabs-slider', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
+  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-separator', '.tblu-stat-card', '.tblu-steps', '.tblu-timeline', '.tblu-dl', '.tblu-chip', '.tblu-dropzone', '.tblu-code-block', '.tblu-tabs-slider', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
     assert.ok(domCss.includes(selector), `Built library/dom-styles.css must include ${selector}`);
   }
   const glassToastSource = fs.readFileSync(new URL('../src/glass/glass-toast.tsx', import.meta.url), 'utf8');

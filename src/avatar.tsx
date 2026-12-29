@@ -64,3 +64,57 @@ export function Avatar({
     </span>
   )
 }
+
+export type AvatarGroupItem = {
+  id?: string
+  name: string
+  src?: string
+  status?: AvatarStatus
+  statusLabel?: string
+}
+
+export type AvatarGroupProps = {
+  items: readonly AvatarGroupItem[]
+  max?: number
+  size?: AvatarSize
+  label?: string
+  overflowLabel?: (count: number) => string
+  className?: string
+}
+
+/** Overlapping avatar stack with optional overflow counter pill. */
+export function AvatarGroup({
+  items,
+  max = 5,
+  size = 'sm',
+  label = 'Members',
+  overflowLabel,
+  className = '',
+}: AvatarGroupProps) {
+  const limit = Number.isFinite(max) ? Math.max(1, Math.floor(max)) : items.length
+  const visible = items.slice(0, limit)
+  const overflow = Math.max(0, items.length - visible.length)
+  return (
+    <div className={`tblu-avatar-group ${className}`.trim()} data-size={size} role="group" aria-label={label}>
+      {visible.map((item, index) => (
+        <Avatar
+          key={item.id ?? `${item.name}-${index}`}
+          name={item.name}
+          src={item.src}
+          size={size}
+          status={item.status}
+          statusLabel={item.statusLabel}
+        />
+      ))}
+      {overflow > 0 && (
+        <span
+          className="tblu-avatar tblu-avatar-group__overflow"
+          data-size={size}
+          aria-label={overflowLabel ? overflowLabel(overflow) : `+${overflow} more`}
+        >
+          +{overflow}
+        </span>
+      )}
+    </div>
+  )
+}

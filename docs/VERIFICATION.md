@@ -1,5 +1,16 @@
 # Verification notes
 
+## `0.5.0` clean pre-1.0 SemVer & five new exported primitives (`main`, 2026-12-29)
+
+- **Standard pre-1.0 SemVer (`0.y.z`)**:
+  - Updated `scripts/check-contract.mjs`, `test/package-contract.test.mjs`, and `docs/RELEASES.md` so all pre-1.0 versions use clean SemVer `0.y.z` without `-rc.xx` suffixes.
+- **Five newly exported `@tblu/ui` primitives & Studio dogfooding**:
+  - Exported `Dropzone` / `filterDroppedFiles` (`src/dropzone.tsx`), `AvatarGroup` (`src/avatar.tsx`), `Tag` (`src/tag.tsx`), `SplitPane` / `clampSplit` (`src/splitter.tsx`), and `CodeBlock` (`src/code-block.tsx`) with full `.d.ts` declarations and DOM CSS parity (`.tblu-chip`, `.tblu-dropzone`, `.tblu-code-block`).
+  - Dogfooded across Studio (`detail-controls.tsx`, `detail-data.tsx`, `detail-tools.tsx`, `conversation.tsx`), upgraded `Explorer` empty folder and `Queue` warning states to `EmptyState` and `Alert`, and refined `AvatarGroup` overlap opacity and spacing.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (162/162 passing, including `test/dropzone-and-splitter.test.mjs` and pre-1.0 SemVer + `.d.ts` + DOM CSS parity contract assertions), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.0.tgz`, 123 files, SHA-256 `5399D3383C7A2B06CB56BBAFE467C35EE0290382DB8108FB3BA7B49BBFD7A1DA`).
+  - Live Chromium verification (`http://127.0.0.1:8791/`, `1280×900`, 0 console/page errors) across `#/navigation` (`SplitPane` keyboard resize), `#/collections` (symmetric bordered `DescriptionList` & `AvatarGroup`), `#/content` (`CodeBlock` + `CopyButton`), `#/workflow` (`Board` `<Tag dot>`), and `#/media` (`Dropzone`).
+
 ## `0.5.0-rc.1` five workflow & data primitives, DOM CSS parity & Suspense skeleton polish (`main`, 2026-12-29)
 
 - **Five newly promoted exported `@tblu/ui` primitives**:

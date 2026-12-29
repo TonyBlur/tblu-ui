@@ -235,7 +235,24 @@ npm.cmd run build
 
 ## 六、开发期增量同步记录（供 `tblu-bookmark` AI 实时核对）
 
-> 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
+> 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
+
+### 2026-12-29 · `0.5.0` 版本号规范化（`0.y.z`）+ 新增 5 个高频组件原语与 DOM 样式对等（无 Breaking Change）
+
+- **版本号规范化**：
+  - `scripts/check-contract.mjs`、`test/package-contract.test.mjs` 与 `docs/RELEASES.md` 统一改为校验 pre-1.0 简洁 SemVer `0.y.z`（禁止在 `1.0.0` 之前附加 `-rc.xx` 后缀），本次直接交付 `@tblu/ui@0.5.0`。
+- **新增导出原语（`@tblu/ui`，含完整 `.d.ts`）**：
+  1. **`Dropzone` / `filterDroppedFiles`**（`src/dropzone.tsx`）：拖放与点击文件选择区，支持 `accept` / `maxFiles` / `maxSize` 过滤、拒绝原因回调、拖拽高亮与键盘 `Enter`/`Space` 激活；
+  2. **`AvatarGroup`**（`src/avatar.tsx`）：不透明混合防透底叠放头像组，支持 `max` 溢出 `+N` 胶囊与尺寸继承；
+  3. **`Tag`**（`src/tag.tsx`）：语义状态标签胶囊（`default` / `accent` / `success` / `warning` / `danger`），支持彩色圆点 `dot`、图标与可移除按钮；
+  4. **`SplitPane` / `clampSplit`**（`src/splitter.tsx`）：水平/垂直可拖拽分栏容器，支持指针捕获拖拽、键盘方向键与 `Home`/`End` 调整、双击复位与完整 ARIA `role="separator"`；
+  5. **`CodeBlock`**（`src/code-block.tsx`）：带文件名/语言顶栏、可选行号与内置 `CopyButton` 的等宽代码块组件。
+- **DOM 样式新增对等类名（`@tblu/ui/dom/styles.css`）**：
+  - 新增 `.tblu-chip`（含 5 档语义色调与圆点）、`.tblu-dropzone`、`.tblu-code-block`。
+- **最新交付包信息（`0.5.0`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.0.tgz`（`@tblu/ui@0.5.0`，`873.2 kB`，123 files）
+  - SHA-256：`5399D3383C7A2B06CB56BBAFE467C35EE0290382DB8108FB3BA7B49BBFD7A1DA`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（162/162，含 `dropzone-and-splitter.test.mjs`、pre-1.0 SemVer 契约及全部新原语 `.d.ts` + DOM CSS 契约断言）、`npm run build`、`npm pack --ignore-scripts`、Chromium 实机交互与截图复核（0 报错）。
 
 ### 2026-12-29 · `0.5.0-rc.1` 新增 5 个工作流与数据原语、DOM 对等样式与统一加载态（无 Breaking Change）
 

@@ -178,6 +178,16 @@
   .tblu-dl__item { display:grid; gap:4px; min-width:0; }
   .tblu-dl__term { font-size:12px; font-weight:560; color:var(--tblu-color-muted); }
   .tblu-dl__detail { margin:0; font-size:13px; font-weight:500; color:var(--tblu-color-text); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .tblu-chip { --tblu-chip-color:var(--tblu-color-muted); display:inline-flex; align-items:center; gap:6px; width:fit-content; min-height:26px; padding:2px 10px; border-radius:999px; border:1px solid color-mix(in srgb,var(--tblu-chip-color) 28%,var(--tblu-color-border)); background:color-mix(in srgb,var(--tblu-chip-color) 11%,transparent); color:var(--tblu-color-text); font-size:12px; font-weight:560; }
+  .tblu-chip[data-tone=accent] { --tblu-chip-color:var(--tblu-color-accent-ink); color:var(--tblu-color-accent-ink); }
+  .tblu-chip[data-tone=success] { --tblu-chip-color:var(--tblu-color-success,#2f9e73); color:var(--tblu-color-success,#2f9e73); }
+  .tblu-chip[data-tone=warning] { --tblu-chip-color:var(--tblu-color-warning,#d9822b); color:var(--tblu-color-warning,#d9822b); }
+  .tblu-chip[data-tone=danger] { --tblu-chip-color:var(--tblu-color-danger); color:var(--tblu-color-danger); }
+  .tblu-chip__dot { width:6px; height:6px; border-radius:50%; background:var(--tblu-chip-color); flex:none; }
+  .tblu-dropzone { display:grid; justify-items:center; text-align:center; gap:8px; width:100%; min-width:0; padding:24px 20px; border-radius:var(--tblu-radius-panel); border:1.5px dashed color-mix(in srgb,var(--tblu-color-muted) 42%,var(--tblu-color-border)); background:color-mix(in srgb,var(--tblu-color-surface) 52%,transparent); cursor:pointer; }
+  .tblu-code-block { display:grid; width:100%; min-width:0; border-radius:var(--tblu-radius-panel); border:1px solid var(--tblu-color-border); background:color-mix(in srgb,var(--tblu-color-surface) 84%,transparent); overflow:hidden; }
+  .tblu-code-block__header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 12px; border-bottom:1px solid var(--tblu-color-border); }
+  .tblu-code-block__pre { margin:0; padding:14px 16px; overflow-x:auto; font-family:var(--tblu-font-mono); font-size:12.5px; line-height:1.6; color:var(--tblu-color-text); }
   .tblu-markdown-preview,.tblu-editor { min-height:140px; padding:20px; border-radius:20px; background:color-mix(in srgb,var(--tblu-color-muted) 4%,transparent); line-height:1.7; overflow-wrap:anywhere; }
   .tblu-markdown-preview :is(h1,h2,h3,h4) { font-size:revert; letter-spacing:normal; }
   .tblu-prose :is(p,ul,ol,blockquote,pre)+* { margin-top:12px; }

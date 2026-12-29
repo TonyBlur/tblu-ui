@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FolderSearch, Plus, TrendingUp, X } from 'lucide-react'
-import { Avatar, CopyButton, DescriptionList, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress, StatCard } from '..'
+import { AvatarGroup, CodeBlock, DescriptionList, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress, StatCard } from '..'
 import { evaluateQuery } from '../dom/patterns-collections.js'
 import { renderMarkdown } from '../dom/patterns-content.js'
 import type { Detail } from './coverage'
@@ -19,7 +19,24 @@ function Properties(){
       columns={2}
       items={[
         { id: 'workspace', term: c('工作区', 'Workspace'), detail: 'Studio' },
-        { id: 'members', term: c('成员', 'Members'), detail: <span className="studio-row">{['Alex Chen', 'Jamie Lin', 'Sam Wu'].map(name => <Avatar key={name} name={name} size="sm" />)}</span> },
+        {
+          id: 'members',
+          term: c('成员', 'Members'),
+          detail: (
+            <AvatarGroup
+              size="sm"
+              max={3}
+              label={c('成员列表', 'Members')}
+              overflowLabel={(n) => c(`另外 ${n} 位成员`, `${n} more members`)}
+              items={[
+                { name: 'Alex Chen', status: 'online', statusLabel: c('在线', 'Online') },
+                { name: 'Jamie Lin', status: 'online', statusLabel: c('在线', 'Online') },
+                { name: 'Sam Wu', status: 'away', statusLabel: c('离开', 'Away') },
+                { name: 'Morgan Lee' },
+              ]}
+            />
+          ),
+        },
       ]}
     />
     <GlassTabs aria-label={c('规则','Match')} value={operator} onValueChange={join} options={[{value:'and',label:c('满足全部','All rules')},{value:'or',label:c('满足任一','Any rule')}]}/>
@@ -90,22 +107,22 @@ function Metrics(){
 
 function DocumentDemo({markdown}:{markdown:boolean}){
   const c=useCopy()
-  const [text,edit]=useState(markdown?c('## 设计笔记\n\n**组件库** · 今日更新','## Notes\n\n**Library** · Updated today'):'<GlassButton>Save</GlassButton>')
+  const [text,edit]=useState(markdown
+    ? c('## 设计笔记\n\n**组件库** · 今日更新','## Notes\n\n**Library** · Updated today')
+    : `import { GlassButton } from '@tblu/ui'\n\nexport function SaveAction() {\n  return <GlassButton>Save</GlassButton>\n}`)
   const ref=useRef<HTMLDivElement>(null)
   useEffect(()=>{if(markdown&&ref.current)ref.current.replaceChildren(renderMarkdown(document,text))},[text,markdown])
   return markdown?<div className="studio-detail-grid">
     <GlassTextarea aria-label="Markdown" rows={8} value={text} onChange={e=>edit(e.target.value)}/>
     <div ref={ref} className="studio-document" aria-label={c('预览','Preview')}/>
-  </div>:<div className="studio-stack"><pre><code>{text}</code></pre>
-    <div className="studio-row">
-      <CopyButton
-        text={text}
-        label={c('复制代码','Copy code')}
-        copiedLabel={c('已复制','Copied')}
-        errorLabel={c('请手动复制代码','Copy manually')}
-      />
-    </div>
-  </div>
+  </div>:<CodeBlock
+    filename="SaveAction.tsx"
+    showLineNumbers
+    code={text}
+    copyLabel={c('复制代码','Copy code')}
+    copiedLabel={c('已复制','Copied')}
+    copyErrorLabel={c('请手动复制代码','Copy manually')}
+  />
 }
 
 export default function Data({section}:{section:Detail}){
