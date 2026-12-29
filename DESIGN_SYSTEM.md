@@ -47,11 +47,37 @@ Shape is configurable per component family through `ui.setTheme({radii:{...}})` 
 | Geometry | `--tblu-radius-control`, `--tblu-radius-card`, `--tblu-radius-panel` | Geometry is a system rule; do not replace it on an individual control. |
 | Size | `--tblu-control-sm`, `--tblu-control-height`, `--tblu-control-lg` | Small: 32 px; medium: 40 px; large: 48 px. Text and icon controls at the same size have equal height. |
 | Typography | `--tblu-font-body`, `--tblu-font-size`, `--tblu-line-height` | Base typography belongs to the framework; content headings may use the application layer. |
-| Spacing | `--tblu-space-1`, `--tblu-space-2`, `--tblu-space-3`, `--tblu-space-4`, `--tblu-space-6` | Prefer the 4/8/12/16/24 px scale. |
+| Spacing | `--tblu-space-1` .. `--tblu-space-8` | Strictly use the 4px spatial grid (`4 / 8 / 12 / 16 / 20 / 24 / 32 px`). Do not invent arbitrary odd-pixel gaps (`7px`, `9px`, `13px`, `15px`, `25px`). |
 | Motion | `--tblu-motion-enter`, `--tblu-motion-exit`, `--tblu-motion-press`, `--tblu-ease` | Use shared timings and honor both explicit and system reduced-motion preferences. |
 | Material | `--tblu-lens-blur`, `--tblu-lens-brightness`, `--tblu-shadow-control`, `--tblu-shadow-floating` | Use material API/configuration; do not fake a second rim with extra borders. |
 
 Public API preferences are validated and applied consistently. Treat implementation-only optics variables as private. A token change affects the whole theme and must be reviewed across the state matrix.
+
+## Spatial rhythm, layout geometry, and craft restraint
+
+Inspired by disciplined human-interface craft and anti-slop design standards (such as [`gwevans/skills` `deslop-ui`](https://github.com/gwevans/skills)), every screen and component in `@tblu/ui` and its consumers must earn every pixel of chrome, border, color, and copy.
+
+### 1. Spatial grid (`padding`, `margin`, `gap`)
+
+- **4px base scale**: Use `--tblu-space-1` (`4px`), `--tblu-space-2` (`8px`), `--tblu-space-3` (`12px`), `--tblu-space-4` (`16px`), `--tblu-space-5` (`20px`), `--tblu-space-6` (`24px`), and `--tblu-space-8` (`32px`). Reserve `2px` / `6px` strictly for micro-optical baselines (such as form label-to-input tightness or icon cap-height alignment).
+- **Prefer `gap` over ad-hoc margins**: Containers own rhythm between children via `display: flex | grid` + `gap`. Child elements must not carry arbitrary `margin-top` / `margin-right` hacks that break reusability across layouts. Reserve `margin` for page-level section flow (`margin-bottom: var(--tblu-space-6)` on page headings) and explicit centering (`margin: auto`).
+- **Proximity ratio (`1 : 2 : 3+`)**: Related items stay closer than unrelated groups:
+  - Label → its own control: `4px–6px`
+  - Controls inside one toolbar / row / chip group: `8px` (`--tblu-space-2`)
+  - Sibling fields or list items inside a card: `12px` (`--tblu-space-3`)
+  - Card internal sections / grid gutter: `16px` (`--tblu-space-4`)
+  - Card & panel padding: `16px` compact, `20px` comfortable, `24px` spacious / dialogs (`--tblu-space-4` .. `--tblu-space-6`)
+  - Distinct page sections / header-to-content break: `24px–32px` (`--tblu-space-6` .. `--tblu-space-8`)
+- **Concentric corner geometry**: Nested rounded surfaces follow $R_{\text{inner}} = \max(0, R_{\text{outer}} - \text{padding})$ (for example, a `24px` card with `16px` padding frames `12px–16px` inner regions; a `999px` pill tab bar with `4px` padding frames `calc(R - 4px)` inner pills).
+
+### 2. Anti-slop visual restraint ("Less UI, more intent")
+
+- **No nested boxes or border spam**: Prefer whitespace, alignment, and typography weight over wrapping every sub-group in another bordered card. Never stack a heavy floating drop shadow inside an already-bordered card.
+- **No decorative icon badges or clichés**: Do not wrap routine card icons (`StatCard`, `EmptyState`, `Dropzone`, directory rows) in loud accent-colored square badges when neutral monochrome surfaces communicate clearly. Never use decorative sparkle icons (`Sparkles`), purple/cyan neon hero gradients, pulsing status dots, glowing dot halos, or arbitrary colored left accent strips on cards.
+- **Meaningful color only**: Accent color (`--tblu-accent`) is reserved for active selection, keyboard focus, primary intent, and live interactive feedback (such as an active drag-over target). Static resting surfaces stay calm and neutral.
+- **One primary action per view or group**: Restrict each form, toolbar, or dialog footer to at most one filled primary button (`primary` / `solid`), keeping supporting actions quiet or secondary.
+- **Actionable copy, zero filler**: Cut redundant sublabels, marketing filler, and decorative subtitles nobody reads. Button labels name the concrete action ("Save draft", "Create bookmark"), never vague verbs ("Submit", "Proceed"). Display each fact once.
+- **Defensive layout sizing (zero CLS)**: Reserve stable heights and widths for async loading states (`Skeleton`, `Spinner`), dynamic counters (`font-variant-numeric: tabular-nums`), and hover/press transitions (`scale` instead of changing borders/padding) so content never jumps.
 
 ## Component contract
 

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
-import { ArrowLeft, ArrowRight, GripVertical, Layers3, PanelTop, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, GripVertical, Layers3, PanelTop, Shapes } from 'lucide-react'
 import { GlassCard } from '../glass/glass-card'
 import { Separator } from '../separator'
 import { Sample } from './sample'
@@ -102,7 +102,7 @@ export function Foundations({material, optics}: {material: StudioMaterial; optic
       {[
         [PanelTop, copy('布局', 'Layout'), copy('卡片在可用空间内自动换行。', 'Cards reflow as the workspace narrows.')],
         [Layers3, copy('表面', 'Surface'), copy('面板的背景、边缘和文字均使用主题颜色。', 'The panel background, rim and text follow the theme.')],
-        [Sparkles, copy('图标', 'Icons'), copy('配合文字标识组件，装饰性图标从辅助技术隐藏。', 'Labels identify components, and decorative icons are hidden from assistive technology.')],
+        [Shapes, copy('图标', 'Icons'), copy('配合文字标识组件，装饰性图标从辅助技术隐藏。', 'Labels identify components, and decorative icons are hidden from assistive technology.')],
       ].map(([Icon, label, description]) => {
         const Glyph = Icon as typeof PanelTop
         return <GlassCard className="studio-foundation__card" key={String(label)}>

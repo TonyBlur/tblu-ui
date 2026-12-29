@@ -1,5 +1,15 @@
 # Verification notes
 
+## `0.5.1` 4px spatial rhythm, layout geometry & anti-slop visual restraint (`main`, 2026-12-29)
+
+- **Spatial tokens & craft standards**:
+  - Defined the full 4px spacing scale (`--tblu-space-1` .. `--tblu-space-8`: `4 / 8 / 12 / 16 / 20 / 24 / 32 px`) across both `src/styles.css` and `src/dom/tokens.css` (guarded in `test/package-contract.test.mjs`), snapped component/Studio padding, margin, gaps, and concentric radii (`16px`) onto the 4px grid, and documented spacing/proximity/concentric-radius and anti-slop rules inspired by `gwevans/skills` (`deslop-ui`) in `DESIGN_SYSTEM.md` and `docs/BOOKMARK_ADAPTATION_GUIDE.md`.
+- **Anti-slop visual restraint (React + DOM)**:
+  - Removed glowing dot halos from `Timeline` (8px cap-aligned dots + 1px rail), removed boxed blue icon badges and heavy nested drop shadows from `StatCard`, calmed `EmptyState` and `Dropzone` resting icon containers to neutral surfaces (accent only on active drag-over), replaced purple/cyan neon hero gradients and `Sparkles` icon in Studio with restrained monochrome architectural planes and `Shapes`, and removed dead legacy CSS rules.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (162/162 passing), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.1.tgz`, 123 files, SHA-256 `941B482199BEA22209475F6578A4EEEB2A3B655A93B0F4C6BC22CD6CDDC77090`).
+  - Live Chromium verification (`http://127.0.0.1:8791/`, `1280×900`, 0 console/page errors) across Dark & Light Frosted Overview, `#/workflow` (`Timeline` / `Stepper` / `AvatarGroup`), `#/content` (`StatCard`), and `#/feedback`.
+
 ## `0.5.0` clean pre-1.0 SemVer & five new exported primitives (`main`, 2026-12-29)
 
 - **Standard pre-1.0 SemVer (`0.y.z`)**:

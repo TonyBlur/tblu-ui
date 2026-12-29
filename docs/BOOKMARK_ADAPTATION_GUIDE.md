@@ -74,7 +74,7 @@
 
 - **色彩**：`--tblu-color-bg`、`--tblu-color-surface`、`--tblu-color-text`、`--tblu-color-muted`、`--tblu-color-accent`、`--tblu-color-accent-ink`、`--tblu-color-accent-soft`、`--tblu-color-border`、`--tblu-color-danger`
 - **尺寸**：`--tblu-control-sm`（32px）、`--tblu-control-height`（40px）、`--tblu-control-lg`（48px）——同行文本按钮与图标按钮必须同高
-- **间距**：优先 `4 / 8 / 12 / 16 / 24 px`（`--tblu-space-1` ~ `--tblu-space-6`）
+- **间距**：严格使用 4px 栅格令牌 `--tblu-space-1`（4px）、`--tblu-space-2`（8px）、`--tblu-space-3`（12px）、`--tblu-space-4`（16px）、`--tblu-space-5`（20px）、`--tblu-space-6`（24px）、`--tblu-space-8`（32px）；禁止随意使用 `7px`、`9px`、`13px`、`15px`、`25px` 等零散奇数间距。
 - **形状**：18 组独立 `--tblu-radius-*` 通过 `ui.setTheme({ radii })` 统一管理；关闭按钮统一标记 `data-tblu-close="true"`（独立默认圆形）
 - **字体与图标**：使用随包分发的 `Cal Sans` / `Geist` / `Geist Mono` + CJK 回退链；图标统一通过 `@tblu/ui/dom` 的 `icon(name)`（Lucide 24px 体系），禁止混用第二套图标库或用 Emoji 充当操作图标。
 
@@ -93,6 +93,24 @@
 - **表格**：使用 `.tblu-table` + `.tblu-table-scroll` + `mountFloatingTableHeader()`；所有数据行（含首行）统一使用水平内缩直线分割线，悬停或选中行自动隐藏相邻分割线；粘性表头玻璃层必须确保表头文字不落入背景采样（避免文字白晕）；
 - **表单控件**：保留原生 `<input>` / `<select>` / `<textarea>` 供 `FormData`、校验与 `reset` 使用，事件绑定在原生控件或 `<form>` 上；无可见标签时必须提供 `aria-label`；错误提示通过 `aria-invalid="true"` + `aria-describedby` 关联；
 - **弹层与键盘**：菜单统一走 `openMenu()`，非模态浮层走 `createPopover()`，模态对话框走 `openDialog()`，通知走 `showToast()`；路由切换卸载宿主前调用 `dismissDialogs(root)` / `destroyOverlays(root)`，组件销毁时执行 `controller.destroy()`。
+
+### 5. 布局间距（Padding / Margin / Gap）与「去 AI 低级品味」红线（参考 `gwevans/skills` `deslop-ui`）
+
+- **容器优先用 `gap`，少用孤立 `margin`**：子元素间距统一由父级 `flex` / `grid` 的 `gap` 控制，避免在子控件上硬写 `margin-top` / `margin-right` 破坏复用性；`margin` 仅用于页级标题与正文分隔（`margin-bottom: var(--tblu-space-6)`）或居中定位（`margin: auto`）。
+- **严格亲密性比例（`1 : 2 : 3+`）**：
+  - 标签 → 自身控件：`4px–6px`
+  - 同组工具栏/按钮行/标签行：`8px`（`--tblu-space-2`）
+  - 卡片内同级字段或列表项：`12px`（`--tblu-space-3`）
+  - 卡片内分组间距与网格列距：`16px`（`--tblu-space-4`）
+  - 卡片/面板内边距：紧凑 `16px`、标准 `20px`、对话框与大面板 `24px`（`--tblu-space-4` ~ `--tblu-space-6`）
+  - 独立页面区块间距：`24px–32px`（`--tblu-space-6` ~ `--tblu-space-8`）
+- **同心圆角纪律**：嵌套容器遵循 $R_{\text{内}} = \max(0, R_{\text{外}} - \text{padding})$，外层 `24px` 卡片搭配 `16px` 内边距时内部区块使用 `12px–16px`，禁止随意混用 `15px` / `17px` / `19px`。
+- **视觉克制与去 AI 装饰红线**：
+  1. **不堆砌边框与嵌套重阴影**：优先用留白、对齐与字重建立层级，禁止在已有边框卡片内再叠加重阴影浮层卡片；
+  2. **禁用低级装饰元素**：禁止给常规指标/空态/列表图标套一层刺眼的蓝底圆角方块，禁止使用 `Sparkles` 星星装饰图标、紫青霓虹发光背景块、彩色发光圆点光晕或无语义彩色左边框；
+  3. **色彩仅承载语义**：强调色仅用于激活选中、键盘焦点、主按钮意图与实时交互反馈（如拖拽悬停），静态表面保持克制中性；
+  4. **单主操作与精炼文案**：每个表单/工具栏/弹窗底部最多保留 1 个填充主按钮；删除无信息量的副标题与营销套话，按钮直述具体动作（如「保存书签」而非「提交」）；
+  5. **防布局抖动（零 CLS）**：异步加载区使用 `Skeleton` / `Spinner` 预留高度，动态数字启用 `font-variant-numeric: tabular-nums`，悬停/按压通过 `scale` 而非改边框厚度实现。
 
 ---
 
@@ -236,6 +254,22 @@ npm.cmd run build
 ## 六、开发期增量同步记录（供 `tblu-bookmark` AI 实时核对）
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
+
+### 2026-12-29 · `0.5.1` 4px 间距与布局设计规范梳理、去 AI 低级品味视觉克制化（React + DOM 双端生效）
+
+- **空间与几何规范落地**：
+  1. 在 React（`src/styles.css`）与 DOM（`src/dom/tokens.css`）双端补齐完整的 4px 栅格间距令牌 `--tblu-space-1` ~ `--tblu-space-8`（`4 / 8 / 12 / 16 / 20 / 24 / 32 px`，已在 `test/package-contract.test.mjs` 契约锁定）；
+  2. 将零散奇数像素（`7px` / `9px` / `11px` / `13px` / `15px` / `17px` / `22px` / `25px` / `27px`）系统收敛至 4px 栅格与同心圆角（`--tblu-textarea-radius: 16px`、`--tblu-option-radius: 16px`、`.tblu-shell` 栏距 `20px`）；
+  3. 参考 `gwevans/skills`（`deslop-ui`）在 `DESIGN_SYSTEM.md` 与本指南第二节固化了 `gap` 优先于孤立 `margin`、亲密性比例（`1 : 2 : 3+`）、同心圆角公式与去 AI 装饰红线。
+- **去 AI 低级品味视觉改造（React + DOM 同步生效）**：
+  1. **`Timeline`**（React + DOM）：移除彩色圆点发光光晕，改为精准对齐首行字高的 8px 实心圆点与 1px 细轨；
+  2. **`StatCard`**（React + DOM）：去掉冗余蓝底圆角图标方块与嵌套重阴影，保留克制无框图标与细腻表面层次；
+  3. **`EmptyState` 与 `Dropzone`**（React + DOM）：默认图标容器收敛为中性静谧材质，仅在主动拖放悬停时激活强调色；
+  4. **Studio 演示站**：Hero 去除紫青霓虹发光旋转胶囊，目录卡片收敛为静谧中性图标块，替换 `Sparkles` 装饰图标并清理死样式。
+- **最新交付包信息（`0.5.1`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.1.tgz`（`@tblu/ui@0.5.1`，`874.7 kB`，123 files）
+  - SHA-256：`941B482199BEA22209475F6578A4EEEB2A3B655A93B0F4C6BC22CD6CDDC77090`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（162/162，含双端 `--tblu-space-1..8` 契约断言）、`npm run build`、`npm pack --ignore-scripts`、Chromium 深浅双主题磨砂实机验收（0 报错）。
 
 ### 2026-12-29 · `0.5.0` 版本号规范化（`0.y.z`）+ 新增 5 个高频组件原语与 DOM 样式对等（无 Breaking Change）
 

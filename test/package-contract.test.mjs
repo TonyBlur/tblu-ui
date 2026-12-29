@@ -124,6 +124,10 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(domCss, /\.tblu-root\[data-tblu-material=liquid\] \.tblu-overlay-panel\[data-glass-popup\]:not\(\[data-glass-off\]\)\{[^}]*backdrop-filter:none/, 'Overlay backdrop-filter reset must be scoped to active liquid glass popups');
   assert.match(domCss, /dialog\.tblu-dialog\{[^}]*inset:0[^}]*margin:auto|dialog\.tblu-dialog\{[^}]*margin:auto[^}]*inset:0/, 'dialog.tblu-dialog must explicitly declare inset:0 and margin:auto to survive Preflight');
   assert.match(domCss, /--tblu-frost-overlay-background:/, 'DOM tokens must define --tblu-frost-overlay-background for legible frosted overlays');
+  for (const spaceToken of ['--tblu-space-1:', '--tblu-space-2:', '--tblu-space-3:', '--tblu-space-4:', '--tblu-space-5:', '--tblu-space-6:', '--tblu-space-8:']) {
+    assert.ok(domCss.includes(spaceToken), `library/dom-styles.css must define ${spaceToken}`);
+    assert.ok(reactCss.includes(spaceToken), `library/styles.css must define ${spaceToken}`);
+  }
   assert.doesNotMatch(domCss, /@layer\s+components\b/, 'DOM styles must not introduce a top-level @layer components outside the tblu layer order');
   const glassLayerSource = fs.readFileSync(new URL('../src/glass/glass-layer.tsx', import.meta.url), 'utf8');
   const glassCssMatch = glassLayerSource.match(/export const GLASS_CSS = `([\s\S]*?)`/);
