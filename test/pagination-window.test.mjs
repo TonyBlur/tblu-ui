@@ -21,3 +21,9 @@ test('paginationWindow clamps out-of-range page numbers and respects siblingCoun
   assert.deepEqual(paginationWindow(99, 10), [1, 'ellipsis', 9, 10])
   assert.deepEqual(paginationWindow(6, 15, 2), [1, 'ellipsis', 4, 5, 6, 7, 8, 'ellipsis', 15])
 })
+
+test('paginationWindow handles non-finite inputs gracefully without producing NaN', () => {
+  assert.deepEqual(paginationWindow(Number.NaN, 10), [1, 2, 'ellipsis', 10])
+  assert.deepEqual(paginationWindow(3, Number.NaN), [1])
+  assert.deepEqual(paginationWindow(Number.POSITIVE_INFINITY, Number.POSITIVE_INFINITY, Number.NaN), [1])
+})

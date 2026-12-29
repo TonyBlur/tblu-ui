@@ -8,7 +8,7 @@
   inline-size: fit-content;
   padding: 4px;
   border-radius: var(--tblu-tabs-radius, 999px);
-  background-color: rgb(0 0 0 / .05);
+  background-color: rgb(15 23 42 / .065);
   color: #202124;
   vertical-align: middle;
 }
@@ -43,21 +43,31 @@
 .tblu-glass-tabs__item[aria-checked=true] { color: color-mix(in srgb, var(--tblu-accent, var(--tblu-color-accent-ink, #185fc3)) 82%, #050e25); }
 :where([data-theme=dark]) .tblu-glass-tabs__item[aria-checked=true] { color: var(--tblu-accent, var(--tblu-color-accent-ink, #98c9ff)); }
 .tblu-glass-tabs__item:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
-.tblu-glass-tabs__highlight { position: absolute; inset: 0; border-radius: inherit; background-color: color-mix(in srgb, var(--tblu-accent, #185fc3) 12%, var(--tblu-panel, #fff)); box-shadow: 0 1px 3px rgb(15 23 42 / .08); pointer-events: none; }
-:where([data-theme=dark]) .tblu-glass-tabs__highlight { background-color: color-mix(in srgb, var(--tblu-accent, #98c9ff) 24%, var(--tblu-panel, #242635)); box-shadow: none; }
+.tblu-glass-tabs__highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: color-mix(in srgb, var(--tblu-accent, #185fc3) 8%, #ffffff);
+  box-shadow: 0 1px 4px rgb(15 23 42 / .12), 0 0 0 1px rgb(15 23 42 / .05), inset 0 1px 0 rgb(255 255 255 / .9);
+  pointer-events: none;
+}
+:where([data-theme=dark]) .tblu-glass-tabs__highlight {
+  background-color: color-mix(in srgb, var(--tblu-accent, #98c9ff) 24%, var(--tblu-panel, #242635));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 2px 8px -2px rgb(0 0 0 / .32);
+}
 .tblu-glass-tabs__slider {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 1;
-  background-color: color-mix(in srgb, var(--tblu-accent, #185fc3) 12%, var(--tblu-panel, #fff));
-  box-shadow: 0 1px 3px rgb(15 23 42 / .08);
+  background-color: color-mix(in srgb, var(--tblu-accent, #185fc3) 8%, #ffffff);
+  box-shadow: 0 1px 4px rgb(15 23 42 / .12), 0 0 0 1px rgb(15 23 42 / .05), inset 0 1px 0 rgb(255 255 255 / .9);
   pointer-events: none;
   will-change: transform, width, height;
 }
 :where([data-theme=dark]) .tblu-glass-tabs__slider {
   background-color: color-mix(in srgb, var(--tblu-accent, #98c9ff) 24%, var(--tblu-panel, #242635));
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .14), 0 2px 8px -2px rgb(0 0 0 / .32);
 }
 .tblu-glass-tabs__slider[data-animate] {
   transition:

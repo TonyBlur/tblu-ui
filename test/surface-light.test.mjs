@@ -58,6 +58,9 @@ class FakeNode extends FakeTarget {
       if (part === '[aria-current]:not([aria-current=false])') {
         return this.hasAttribute('aria-current') && this.getAttribute('aria-current') !== 'false'
       }
+      if (part === '[data-disabled]:not([data-disabled=false])') {
+        return this.hasAttribute('data-disabled') && this.getAttribute('data-disabled') !== 'false'
+      }
       if (part.startsWith('[') && part.endsWith(']')) {
         const inner = part.slice(1, -1)
         const eq = inner.indexOf('=')
@@ -103,8 +106,9 @@ function setupBoundary() {
   doc.documentElement.setAttribute('data-tblu-material', 'frosted')
   doc.querySelectorAll = selector => doc.documentElement.querySelectorAll(selector)
   const flushRaf = () => { while (rafQueue.length) rafQueue.shift().fn(16) }
+  const pendingRafCount = () => rafQueue.length
   const restore = () => { globalThis.Element = prevElement; globalThis.Node = prevNode }
-  return { doc, win, flushRaf, restore }
+  return { doc, win, flushRaf, pendingRafCount, restore }
 }
 
 test('mountSurfaceLight illuminates frosted edges on proximity approach before entering, syncs border inset, and disables in solid mode', () => {
@@ -166,11 +170,50 @@ test('mountSurfaceLight illuminates frosted edges on proximity approach before e
     doc.dispatchEvent({ type: 'pointerout', pointerType: 'mouse', target: link, relatedTarget: null })
     assert.equal(link.hasAttribute('data-glass-hover-lit'), false)
 
-    // Solid mode disables hover proximity lighting.
+    // Solid mode disables hover proximity lighting and skips scheduling pointermove RAF frames.
     doc.documentElement.setAttribute('data-tblu-material', 'solid')
-    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 220, clientY: 120 })
     flushRaf()
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: card, clientX: 220, clientY: 120 })
     assert.equal(card.hasAttribute('data-glass-hover-lit'), false)
+
+    stop()
+  } finally {
+    restore()
+  }
+})
+
+test('mountSurfaceLight skips data-disabled hosts, short-circuits RAF in solid mode, and clears hover when tab is hidden', () => {
+  const { doc, flushRaf, pendingRafCount, restore } = setupBoundary()
+  try {
+    const activeCard = new FakeNode(doc, 'div')
+    activeCard.setAttribute('data-glass-host', '')
+    activeCard.rect = { left: 100, top: 100, right: 200, bottom: 200, width: 100, height: 100 }
+
+    const disabledCard = new FakeNode(doc, 'div')
+    disabledCard.setAttribute('data-glass-host', '')
+    disabledCard.setAttribute('data-disabled', '')
+    disabledCard.rect = { left: 100, top: 100, right: 200, bottom: 200, width: 100, height: 100 }
+
+    doc.documentElement.append(activeCard, disabledCard)
+    const stop = mountSurfaceLight(doc)
+    flushRaf()
+
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: activeCard, clientX: 150, clientY: 150 })
+    flushRaf()
+    assert.equal(activeCard.hasAttribute('data-glass-hover-lit'), true)
+    assert.equal(disabledCard.hasAttribute('data-glass-hover-lit'), false)
+
+    // Backgrounding the tab clears hover immediately.
+    doc.hidden = true
+    doc.dispatchEvent({ type: 'visibilitychange' })
+    assert.equal(activeCard.hasAttribute('data-glass-hover-lit'), false)
+    doc.hidden = false
+
+    // Solid mode does not schedule any hover RAF frames on pointermove.
+    doc.documentElement.setAttribute('data-tblu-material', 'solid')
+    flushRaf()
+    doc.dispatchEvent({ type: 'pointermove', pointerType: 'mouse', target: activeCard, clientX: 150, clientY: 150 })
+    assert.equal(pendingRafCount(), 0)
 
     stop()
   } finally {

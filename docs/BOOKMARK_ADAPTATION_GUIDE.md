@@ -237,6 +237,23 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-29 · `0.4.0-rc.2` 稳定性加固与明暗/三材质美学细节打磨（无 Breaking Change，React + DOM 双端生效）
+
+- **稳定性与性能加固**：
+  1. **消除 `surface-light` 读写回流与实色空转（`src/glass/surface-light.ts`，React + DOM 共享）**：将 `paintHover()` 拆分为先批量读几何/边框再批量写样式的两阶段，避免单帧内反复触发布局回流；在 `solid` 材质、`data-glass-light=off` 或后台页签（`visibilitychange`）下直接短路跳过 `requestAnimationFrame`；同步跳过 `[data-disabled]:not([data-disabled=false])` 禁用宿主；
+  2. **WebGL 后台页签暂停与上下文丢失降级（`src/glass/controls/glass/runtime.ts`）**：`document.hidden` 时暂停共享 WebGL2 渲染循环、返回前台自动重绘；`webglcontextlost` 时即时启用 CSS 降级控件避免冻结白屏，`webglcontextrestored` 自动无缝恢复；补齐 `getContext('2d')` 空值保护；
+  3. **DOM 弹层属性同步清理（`src/dom/overlays.js`）**：`syncPortalTheme()` 在宿主移除 `data-tblu-*` 属性（如关闭 `reduced` 动态）时同步清理门户副本，且离场 `liquid` 材质时清除残留 `data-glass-popup` 属性；
+  4. **非有限数值边界防护（`src/pagination.tsx`、`src/number-stepper.tsx`）**：为 `Pagination`/`paginationWindow` 与 `NumberStepper` 补齐 `NaN`/`Infinity` 及动态边界收窄防护。
+- **美学与视觉层次打磨（明暗双主题 × 液态/磨砂/实色）**：
+  1. **解除基础材质选择器优先级压制（`src/styles.css`）**：以 `:where()` 包装磨砂/实色基础表面覆写规则，使 `.tblu-radio-item[data-checked=true]` 与 `.tblu-pagination__page[data-active=true]` 的语义高亮在浅色磨砂与实色下完整呈现；
+  2. **`RadioItem` 键盘聚焦环与悬停质感**：去除内部 17px 圆点上的双圈焦点线，将 `:focus-visible` 清晰提升至整枚 `.tblu-radio-item` 胶囊外缘；
+  3. **浅色/深色标签滑块与分页激活态（`src/glass/glass-tabs.css`、`src/dom/primitives.css`）**：为浅色滑块补齐通透白底、微细描边与柔和阴影，深色滑块与 DOM `.tblu-tabs-slider` 补充顶部高光微线；
+  4. **浅色磨砂滑杆拇指立体度、嵌套 `StatCard` 阴影收敛（含 DOM `.tblu-stat-card`）与浅色实色禁用按钮可读性**：显著提升浅色界面下控件边界清晰度与层次克制度。
+- **最新候选包交付信息（`0.4.0-rc.2`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.4.0-rc.2.tgz`（`@tblu/ui@0.4.0-rc.2`，`865.2 kB`，114 files）
+  - SHA-256：`49F93FEFFE905CDC2FE87561AFD1F27F6117D82A34356728692FD970C2C978C6`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（158/158，含 `surface-light` 禁用跳过/实色零 RAF/后台页签清理回归、`paginationWindow` 非有限值测试与生命周期监听器计数断言）、`npm run build`、`npm pack --ignore-scripts`、Chromium 明暗双主题 × 磨砂/实色实机复核（0 控制台/页面错误）。
+
 ### 2026-12-29 · `0.4.0-rc.1` 潜在缺陷清理（A11y / DOM 材质切换与非线性动效）+ 6 个新导出原语（无 Breaking Change）
 
 - **DOM 侧潜在缺陷修复与体验升级（对 `tblu-bookmark` 直接生效）**：

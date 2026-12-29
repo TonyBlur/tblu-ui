@@ -68,7 +68,9 @@ export function createPopover(anchor, { content, title = '', placement = 'bottom
     if (!themeRoot || themeRoot === doc.documentElement) return;
     popup.classList.add('tblu-root', 'tblu-ui');
     for (const name of ['theme', 'material', 'motion', 'input']) {
-      if (themeRoot.dataset[`tblu${name[0].toUpperCase()}${name.slice(1)}`]) popup.dataset[`tblu${name[0].toUpperCase()}${name.slice(1)}`] = themeRoot.dataset[`tblu${name[0].toUpperCase()}${name.slice(1)}`];
+      const key = `tblu${name[0].toUpperCase()}${name.slice(1)}`;
+      if (themeRoot.dataset[key]) popup.dataset[key] = themeRoot.dataset[key];
+      else delete popup.dataset[key];
     }
     const computed = view.getComputedStyle(themeRoot), active = new Set();
     for (let i = 0; i < computed.length; i++) {
@@ -121,6 +123,7 @@ export function createPopover(anchor, { content, title = '', placement = 'bottom
     if (liquidSurface && materialRoot.dataset.tbluMaterial !== 'liquid') {
       liquidSurface.destroy();
       liquidSurface = undefined;
+      panel.removeAttribute('data-glass-popup');
     }
   });
   themeObserver.observe(materialRoot, { attributes: true, attributeFilter: ['data-tblu-theme', 'data-tblu-material', 'data-tblu-motion', 'data-tblu-input', 'style', 'class'] });

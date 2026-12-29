@@ -6,9 +6,10 @@ export type PaginationToken = number | 'ellipsis'
 
 /** Compute compact numbered page tokens with ellipsis around the active page. */
 export function paginationWindow(page: number, totalPages: number, siblingCount = 1): PaginationToken[] {
-  const total = Math.max(1, Math.floor(totalPages))
-  const current = Math.max(1, Math.min(total, Math.floor(page)))
-  const siblings = Math.max(0, Math.floor(siblingCount))
+  const total = Number.isFinite(totalPages) ? Math.max(1, Math.floor(totalPages)) : 1
+  const safePage = Number.isFinite(page) ? Math.floor(page) : 1
+  const current = Math.max(1, Math.min(total, safePage))
+  const siblings = Number.isFinite(siblingCount) ? Math.max(0, Math.floor(siblingCount)) : 1
   if (total <= 5 + siblings * 2) return Array.from({ length: total }, (_, i) => i + 1)
 
   const left = Math.max(2, current - siblings)
@@ -59,11 +60,12 @@ export function Pagination({
   onPageSizeChange,
   className = '',
 }: PaginationProps) {
-  const safePageSize = Math.max(1, Math.floor(pageSize))
-  const pages = totalPages !== undefined
+  const safePageSize = Number.isFinite(pageSize) && pageSize >= 1 ? Math.floor(pageSize) : 10
+  const pages = totalPages !== undefined && Number.isFinite(totalPages)
     ? Math.max(1, Math.floor(totalPages))
-    : Math.max(1, Math.ceil(Math.max(0, total ?? 0) / safePageSize))
-  const current = Math.max(1, Math.min(pages, Math.floor(page)))
+    : Math.max(1, Math.ceil(Math.max(0, Number.isFinite(total) ? (total as number) : 0) / safePageSize))
+  const safePage = Number.isFinite(page) ? Math.floor(page) : 1
+  const current = Math.max(1, Math.min(pages, safePage))
   const tokens = compact ? [] : paginationWindow(current, pages, siblingCount)
 
   return (

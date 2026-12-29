@@ -49,8 +49,12 @@ export function NumberStepper({
   className = '',
 }: NumberStepperProps) {
   const controlled = value !== undefined
-  const [internal, setInternal] = useState(() => stepQuantity(defaultValue, 0, { min, max, step }))
-  const numeric = controlled ? value : internal
+  const safeMin = Number.isFinite(min) ? min : 0
+  const safeMax = Number.isFinite(max) ? Math.max(safeMin, max) : Infinity
+  const [internal, setInternal] = useState(() => stepQuantity(defaultValue, 0, { min: safeMin, max: safeMax, step }))
+  const numeric = controlled
+    ? (Number.isFinite(value) ? value : safeMin)
+    : Math.min(safeMax, Math.max(safeMin, internal))
   const [draft, setDraft] = useState(() => String(numeric))
 
   useEffect(() => {
@@ -58,7 +62,7 @@ export function NumberStepper({
   }, [numeric])
 
   const commit = (raw: number | string, direction = 0) => {
-    const next = stepQuantity(raw, direction, { min, max, step })
+    const next = stepQuantity(raw, direction, { min: safeMin, max: safeMax, step })
     setDraft(String(next))
     if (!controlled) setInternal(next)
     if (next !== numeric) onChange?.(next)

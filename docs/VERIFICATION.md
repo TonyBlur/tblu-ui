@@ -1,5 +1,19 @@
 # Verification notes
 
+## `0.4.0-rc.2` stability hardening & light/dark aesthetic refinement (`main`, 2026-12-29)
+
+- **Stability & runtime performance**:
+  - Split `paintHover()` in `src/glass/surface-light.ts` into batched Read and Write phases to eliminate per-frame layout thrashing, short-circuited pointermove RAF scheduling in `solid` / `data-glass-light=off` / hidden tabs (`visibilitychange`), and skipped `[data-disabled]:not([data-disabled=false])` hosts.
+  - Added hidden-tab RAF pausing (`visibilitychange`), immediate CSS fallback activation on `webglcontextlost` with clean restoration on `webglcontextrestored`, and safe 2D context null handling in `src/glass/controls/glass/runtime.ts`.
+  - Fixed `syncPortalTheme()` in `src/dom/overlays.js` to remove deleted `data-tblu-*` attributes and clear stale `data-glass-popup` attributes when switching out of `liquid`.
+  - Guarded `Pagination` / `paginationWindow` and `NumberStepper` against `NaN` / `Infinity` and dynamically tightened bounds.
+- **Aesthetic polish (Light & Dark × Liquid / Frosted / Solid)**:
+  - Lowered specificity of base frosted/solid surface rules with `:where(...)` in `src/styles.css` so active `RadioItem` and `Pagination` accent states render cleanly in Light Frosted and Solid modes.
+  - Moved `RadioItem` `:focus-visible` ring from the inner 17px radio dot onto the outer `.tblu-radio-item` pill/card; enhanced `GlassTabs` and DOM `.tblu-tabs-slider` contrast & top specular highlight; boosted Light-mode non-liquid slider thumb shadow separation, calibrated nested `StatCard` elevation (React & DOM), and improved disabled button legibility in Light Solid mode.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (158/158 passing), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.4.0-rc.2.tgz`, 114 files, SHA-256 `49F93FEFFE905CDC2FE87561AFD1F27F6117D82A34356728692FD970C2C978C6`).
+  - Live Chromium visual verification across Light Frosted (`#/navigation`, `#/forms`, `#/content`), Light Solid (`#/actions`), and Dark Frosted (`#/forms` keyboard Tab focus on `RadioItem`) with 0 console/page errors.
+
 ## `0.4.0-rc.1` A11y & DOM motion hardening + six first-class primitives (`main`, 2026-12-29)
 
 - **Latent A11y, DOM material & nonlinear motion fixes**:

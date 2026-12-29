@@ -67,7 +67,7 @@ test('concurrent calls share one promise/controller; destroy closes scoped porta
   first.setLocale('zh-CN');assert.equal(root.getAttribute('lang'),'zh-CN');
   assert.throws(()=>first.setLocale('not_a_locale'));assert.equal(root.getAttribute('lang'),'zh-CN');
   const popup=createPopover(button,{content:doc.createElement('p'),title:'Information'});
-  assert.equal(doc.listenerCount,4,'document modality plus overlay dismissal listeners');
+  assert.equal(doc.listenerCount,5,'document modality, visibility, plus overlay dismissal listeners');
   await first.destroy();await other.destroy();
   assert.equal(popup.isConnected,false,'a body portal is removed through its scoped anchor');
   assert.equal(doc.listenerCount,0);assert.equal(root.listenerCount,0);assert.equal(frames.size,0);

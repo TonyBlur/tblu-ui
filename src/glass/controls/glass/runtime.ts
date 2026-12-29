@@ -455,24 +455,47 @@ async function createRuntime() {
   // The loop runs only while a control moves, a view is dirty or the cursor light changes;
   // at rest it stops completely, and whatever can change a control wakes it.
   let raf = 0
+  let last = 0
   const wake = () => {
-    if (!raf) raf = requestAnimationFrame(tick)
+    if (!raf && !document.hidden && views.size > 0) raf = requestAnimationFrame(tick)
   }
 
-  // A lost context takes the program and every texture with it. When it comes back they are
-  // made again and every view is drawn again; until then the canvases keep their last picture.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0 }
+      last = 0
+    } else if (views.size > 0) {
+      views.forEach((v) => { if (v.visible) v.dirty = true })
+      wake()
+    }
+  })
+
+  // A lost context takes the program and every texture with it. Activate CSS fallbacks
+  // immediately so controls remain interactive, and restore GPU surfaces if the context returns.
   glCanvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault()
     alive = false
+    for (const v of views) {
+      v.canvas.dataset.glassFallback = ''
+      v.canvas.style.display = 'none'
+    }
   })
   glCanvas.addEventListener('webglcontextrestored', () => {
     for (const v of views) {
       v.bgTex = v.fgTex = null
       v.dirty = true
+      delete v.canvas.dataset.glassFallback
+      v.canvas.style.display = ''
     }
     glW = glCanvas.width
     glH = glCanvas.height
     alive = setUp()
+    if (!alive) {
+      for (const v of views) {
+        v.canvas.dataset.glassFallback = ''
+        v.canvas.style.display = 'none'
+      }
+    }
     wake()
   })
 
@@ -790,9 +813,9 @@ async function createRuntime() {
     v.renderMs += performance.now() - t0
   }
 
-  let last = 0
   function tick(now: number) {
     raf = 0
+    if (document.hidden || views.size === 0) { last = 0; return }
     const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
     last = now
     const mixTarget = pointer.active ? 1 : 0
@@ -830,9 +853,11 @@ async function createRuntime() {
 
   return {
     async createView(canvas: HTMLCanvasElement, spec: () => GlassViewSpec): Promise<GlassViewHandle> {
+      const ctx = canvas.getContext('2d', { willReadFrequently: false })
+      if (!ctx) throw new Error('WebGL2 is not available')
       const view: View = {
         canvas,
-        ctx: canvas.getContext('2d', { willReadFrequently: false })!,
+        ctx,
         spec,
         bgCanvas: makeLayer(),
         fgCanvas: makeLayer(),
