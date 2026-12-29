@@ -176,12 +176,6 @@ body { margin: 0; overflow-x: clip; background: var(--tblu-bg); color: var(--tbl
   .studio-page, .studio-view-swap, .studio-motion-sample { animation: none; }
 }
 
-.studio-timeline { list-style: none; padding: 0; margin: 0; width: 100%; }
-.studio-timeline { display: grid; gap: 12px; position: relative; }
-.studio-timeline::before { content: ''; position: absolute; inset-block: 17px; inset-inline-start: 16px; inline-size: 1px; background: linear-gradient(var(--tblu-accent), var(--tblu-line)); }
-.studio-timeline li { position: relative; min-height: 34px; }
-.studio-timeline li { display: flex; align-items: center; gap: 10px; color: var(--tblu-muted); font-size: 14px; }
-.studio-timeline li[aria-current=step] { color: var(--tblu-ink); }
 .studio-completion { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 6px 12px; border-radius: 999px; background: var(--tblu-select); color: var(--tblu-accent); }
 @media (prefers-reduced-motion: no-preference) {
   .studio-completion, .studio-timeline li[data-completed=true] .studio-timeline__marker svg { animation: studio-settle var(--tblu-timing) var(--tblu-ease) both; }

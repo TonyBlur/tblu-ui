@@ -1,13 +1,12 @@
 import { useRef, useState } from 'react'
 import { ArrowRight, Check, Settings2, RotateCcw, Search, X } from 'lucide-react'
-import { GlassLayer } from '../glass/glass-layer'
 import { GlassButton } from '../glass/glass-button'
 import { GlassTabs } from '../glass/glass-tabs'
 import { GlassInput } from '../glass/glass-input'
 import { GlassSearch, type GlassSearchLayer } from '../glass/glass-search'
 import { Checkbox } from '../glass/controls/Checkbox'
 import { ChevronRight, ArrowUpDown, ArrowLeftRight } from 'lucide-react'
-import { Alert, DataTable, Text } from '..'
+import { Alert, DataTable, Stepper, Text, Timeline } from '..'
 import { Sample } from './sample'
 import { useCopy } from './strings'
 
@@ -38,13 +37,41 @@ export default function Workflow() {
       {queryResult && <output className="studio-output">{queryResult}</output>}
     </Sample>
     <Sample id="timeline" title={copy('步骤与时间轴', 'Steps and timeline')}>
-      <ol className="studio-timeline" aria-label={copy('流程步骤', 'Workflow steps')}>{steps.map((label, index) => <li key={label} data-completed={index < step}
-        aria-current={index === step ? 'step' : undefined}><span className="studio-timeline__marker" data-glass-host=""><GlassLayer swell={false} />{index < step ? <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path data-glass-draw="" d="m5 12 4 4L19 6" /></svg> : index + 1}</span>{label}</li>)}</ol>
+      <Stepper
+        label={copy('流程步骤', 'Workflow steps')}
+        current={step}
+        onStepClick={setStep}
+        steps={steps.map((label) => ({ label }))}
+      />
       <div className="studio-row">
         <GlassButton size="sm" disabled={step >= steps.length} icon={<ArrowRight size={16} />} onClick={() => setStep(n => Math.min(steps.length, n + 1))}>{copy('下一步', 'Next')}</GlassButton>
         <GlassButton size="sm" disabled={step === 0} icon={<RotateCcw size={16} />} onClick={() => setStep(0)}>{copy('重置', 'Reset')}</GlassButton>
       </div>
       {step === steps.length && <Alert tone="success" title={copy('流程已完成', 'Workflow complete')} />}
+      <Timeline
+        compact
+        label={copy('最近动态', 'Recent activity')}
+        items={[
+          {
+            id: 'create',
+            title: copy('草稿已创建', 'Draft created'),
+            timestamp: '09:40',
+            tone: step > 0 ? 'success' : 'accent',
+          },
+          {
+            id: 'review',
+            title: copy('进入设计评审', 'Submitted for design review'),
+            timestamp: '10:15',
+            tone: step > 1 ? 'success' : step === 1 ? 'accent' : 'default',
+          },
+          {
+            id: 'finish',
+            title: copy('归档并发布版本', 'Published release'),
+            timestamp: '11:00',
+            tone: step >= 3 ? 'success' : step === 2 ? 'accent' : 'default',
+          },
+        ]}
+      />
     </Sample>
 
     <Sample title={copy('长文本显示', 'Text overflow')}>

@@ -237,6 +237,23 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向 RC 的修复或样式增量更新时，都会实时同步追加到本节并产出新的候选锁定包（不覆盖已交付版本号）。
 
+### 2026-12-29 · `0.5.0-rc.1` 新增 5 个工作流与数据原语、DOM 对等样式与统一加载态（无 Breaking Change）
+
+- **新增导出原语（`@tblu/ui`，附完整 `.d.ts`）**：
+  1. **`OtpInput`**（`src/otp-input.tsx`）：分段式 4–12 位验证码 / PIN 输入框，支持自动前进、退格回退、左右/首尾方向键跳转、整段剪贴板粘贴拆分、`one-time-code` 与 `onComplete` 回调；
+  2. **`Stepper` / `resolveStepStatus`**（`src/stepper.tsx`）：水平/垂直多步进度条，支持 `pending` / `active` / `completed` / `error` 状态、对勾路径绘制与连线进度填充，并支持点击已完成步骤回跳；
+  3. **`Timeline`**（`src/timeline.tsx`）：时间轴组件，支持语义状态圆点（`default` / `accent` / `success` / `warning` / `danger`）、图标节点、时间戳、描述与右侧附加槽；
+  4. **`DescriptionList`**（`src/description-list.tsx`）：1–3 列结构化键值元数据列表，支持 `stacked` / `inline` 与对称网格线 `bordered` 模式；
+  5. **`CopyButton`**（`src/copy-button.tsx`）：一键剪贴板复制按钮，内置空闲 / 已复制（绿色对勾）/ 失败回退状态机与 `aria-live="polite"` 播报。
+- **DOM 样式新增对等类名（`@tblu/ui/dom/styles.css`）**：
+  - 新增 `.tblu-steps`、`.tblu-timeline`、`.tblu-dl` 样式类，书签端无 React 场景可直接复用同套视觉语言。
+- **演示站自用与加载统一**：
+  - 全面替换 Studio 中的验证码、步骤条、向导、版本历史、属性描述与代码片段复制逻辑，并将 `<Suspense>` 代码分割加载态升级为 `<Spinner size="sm" />` + `<Skeleton />`。
+- **最新候选包交付信息（`0.5.0-rc.1`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.0-rc.1.tgz`（`@tblu/ui@0.5.0-rc.1`，`869.8 kB`，119 files）
+  - SHA-256：`397319758B94BE69C46FE4461B45D1D468C8326F0D0A6D2F879DA1E2AD528825`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（160/160，含 `stepper.test.mjs` 与 5 个新原语 `.d.ts` + DOM CSS 契约断言）、`npm run build`、`npm pack --ignore-scripts`、Chromium 实机全功能与截图复核（0 控制台/页面错误）。
+
 ### 2026-12-29 · `0.4.0-rc.2` 稳定性加固与明暗/三材质美学细节打磨（无 Breaking Change，React + DOM 双端生效）
 
 - **稳定性与性能加固**：

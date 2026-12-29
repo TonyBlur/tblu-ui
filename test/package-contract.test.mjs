@@ -74,6 +74,18 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(separatorTypes, /export declare function Separator\b/, 'separator.d.ts must export Separator');
   const statCardTypes = fs.readFileSync(new URL('../library/types/stat-card.d.ts', import.meta.url), 'utf8');
   assert.match(statCardTypes, /export declare function StatCard\b/, 'stat-card.d.ts must export StatCard');
+  const otpTypes = fs.readFileSync(new URL('../library/types/otp-input.d.ts', import.meta.url), 'utf8');
+  assert.match(otpTypes, /export declare function OtpInput\b/, 'otp-input.d.ts must export OtpInput');
+  const stepsTypes = fs.readFileSync(new URL('../library/types/stepper.d.ts', import.meta.url), 'utf8');
+  for (const symbol of ['Stepper', 'resolveStepStatus']) {
+    assert.match(stepsTypes, new RegExp(`export declare function ${symbol}\\b`), `stepper.d.ts must export ${symbol}`);
+  }
+  const timelineTypes = fs.readFileSync(new URL('../library/types/timeline.d.ts', import.meta.url), 'utf8');
+  assert.match(timelineTypes, /export declare function Timeline\b/, 'timeline.d.ts must export Timeline');
+  const dlTypes = fs.readFileSync(new URL('../library/types/description-list.d.ts', import.meta.url), 'utf8');
+  assert.match(dlTypes, /export declare function DescriptionList\b/, 'description-list.d.ts must export DescriptionList');
+  const copyBtnTypes = fs.readFileSync(new URL('../library/types/copy-button.d.ts', import.meta.url), 'utf8');
+  assert.match(copyBtnTypes, /export declare function CopyButton\b/, 'copy-button.d.ts must export CopyButton');
   const domTypes = fs.readFileSync(new URL('../library/types/dom/index.d.ts', import.meta.url), 'utf8');
   for (const symbol of ['mountUI', 'openMenu', 'createPopover', 'openDialog', 'showToast', 'attachTooltip']) {
     assert.match(domTypes, new RegExp(`export function ${symbol}\\b`), `dom/index.d.ts must declare ${symbol}`);
@@ -81,7 +93,7 @@ test('package.json exports resolve to existing built files when library is built
   assert.equal(Object.hasOwn(pkg.dependencies ?? {}, '@awesome.me/webawesome'), false, 'package.json must not depend on @awesome.me/webawesome');
   const domCss = fs.readFileSync(new URL('../library/dom-styles.css', import.meta.url), 'utf8');
   assert.doesNotMatch(domCss, /wa-(?:popup|tooltip|switch|color-picker|select|tab|tree|slider)/, 'Built library/dom-styles.css must not contain legacy wa-* selectors');
-  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-separator', '.tblu-stat-card', '.tblu-tabs-slider', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
+  for (const selector of ['.tblu-list-row', '.tblu-floating-toolbar', '.tblu-alert', '.tblu-empty-state', '.tblu-kbd', '.tblu-form-field', '.tblu-separator', '.tblu-stat-card', '.tblu-steps', '.tblu-timeline', '.tblu-dl', '.tblu-tabs-slider', '.tblu-toaster', '.tblu-toast', '.tblu-toast__body', '.tblu-toast__corner', '.tblu-toast-head', '.tblu-toast-head__btn', '.tblu-glass-reveal']) {
     assert.ok(domCss.includes(selector), `Built library/dom-styles.css must include ${selector}`);
   }
   const glassToastSource = fs.readFileSync(new URL('../src/glass/glass-toast.tsx', import.meta.url), 'utf8');

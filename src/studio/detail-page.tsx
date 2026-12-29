@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react'
+import { Skeleton, Spinner } from '..'
 import { Sample } from './sample'
 import type { Detail } from './coverage'
 import { useCopy } from './strings'
@@ -34,6 +35,15 @@ function Example(props: Props) {
 export default function DetailPage({title,...props}:Props & {title:string}) {
   const copy=useCopy()
   return <Sample id={props.section} title={title} wide={['calendar','board','explorer','hierarchy','properties','editor','json','chart'].includes(props.section)}>
-    <div className="studio-detail studio-stack"><Suspense fallback={<p role="status">{copy('正在载入…','Loading…')}</p>}><Example {...props}/></Suspense></div>
+    <div className="studio-detail studio-stack">
+      <Suspense fallback={
+        <div className="studio-stack" role="status" aria-busy="true">
+          <div className="studio-row"><Spinner size="sm" decorative /><span>{copy('正在载入…','Loading…')}</span></div>
+          <Skeleton lines={2} />
+        </div>
+      }>
+        <Example {...props}/>
+      </Suspense>
+    </div>
   </Sample>
 }

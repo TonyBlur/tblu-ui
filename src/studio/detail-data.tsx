@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, FolderSearch, Plus, TrendingUp, X } from 'lucide-react'
-import { Avatar, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress, StatCard } from '..'
+import { Avatar, CopyButton, DescriptionList, EmptyState, ResultTree, CircularProgress, GlassButton, GlassDialog, GlassDialogTitle, GlassDialogTrigger, GlassDialogContent, GlassDialogClose, GlassInput, GlassTextarea, GlassSelect, GlassTabs, RangeSlider, Progress, StatCard } from '..'
 import { evaluateQuery } from '../dom/patterns-collections.js'
 import { renderMarkdown } from '../dom/patterns-content.js'
 import type { Detail } from './coverage'
@@ -13,8 +13,15 @@ function Properties(){
   const records=[{id:'design',name:c('设计稿','Design'),count:24},{id:'research',name:c('研究笔记','Research'),count:12},{id:'api',name:c('接口文档','API docs'),count:8}]
   const results=records.filter(row=>evaluateQuery(row,{operator,rules}))
   return <div className="studio-stack">
-    <dl className="studio-row"><dt>{c('工作区','Workspace')}</dt><dd>Studio</dd>
-      <dt>{c('成员','Members')}</dt><dd className="studio-row">{['Alex Chen','Jamie Lin','Sam Wu'].map(name=><Avatar key={name} name={name} size="sm" />)}</dd></dl>
+    <DescriptionList
+      bordered
+      layout="inline"
+      columns={2}
+      items={[
+        { id: 'workspace', term: c('工作区', 'Workspace'), detail: 'Studio' },
+        { id: 'members', term: c('成员', 'Members'), detail: <span className="studio-row">{['Alex Chen', 'Jamie Lin', 'Sam Wu'].map(name => <Avatar key={name} name={name} size="sm" />)}</span> },
+      ]}
+    />
     <GlassTabs aria-label={c('规则','Match')} value={operator} onValueChange={join} options={[{value:'and',label:c('满足全部','All rules')},{value:'or',label:c('满足任一','Any rule')}]}/>
     {rules.map(rule=>{
       const change=(patch:Partial<typeof rule>)=>update(old=>old.map(r=>r.id===rule.id?{...r,...patch}:r))
@@ -84,15 +91,21 @@ function Metrics(){
 function DocumentDemo({markdown}:{markdown:boolean}){
   const c=useCopy()
   const [text,edit]=useState(markdown?c('## 设计笔记\n\n**组件库** · 今日更新','## Notes\n\n**Library** · Updated today'):'<GlassButton>Save</GlassButton>')
-  const [result,set]=useState('')
   const ref=useRef<HTMLDivElement>(null)
   useEffect(()=>{if(markdown&&ref.current)ref.current.replaceChildren(renderMarkdown(document,text))},[text,markdown])
   return markdown?<div className="studio-detail-grid">
     <GlassTextarea aria-label="Markdown" rows={8} value={text} onChange={e=>edit(e.target.value)}/>
     <div ref={ref} className="studio-document" aria-label={c('预览','Preview')}/>
   </div>:<div className="studio-stack"><pre><code>{text}</code></pre>
-    <GlassButton onClick={async()=>{try{await navigator.clipboard.writeText(text);set(c('已复制','Copied'))}catch{set(c('请手动复制代码','Select and copy the code manually'))}}}>{c('复制代码','Copy code')}</GlassButton>
-    <output>{result}</output></div>
+    <div className="studio-row">
+      <CopyButton
+        text={text}
+        label={c('复制代码','Copy code')}
+        copiedLabel={c('已复制','Copied')}
+        errorLabel={c('请手动复制代码','Copy manually')}
+      />
+    </div>
+  </div>
 }
 
 export default function Data({section}:{section:Detail}){

@@ -1,5 +1,14 @@
 # Verification notes
 
+## `0.5.0-rc.1` five workflow & data primitives, DOM CSS parity & Suspense skeleton polish (`main`, 2026-12-29)
+
+- **Five newly promoted exported `@tblu/ui` primitives**:
+  - Exported `OtpInput` (`src/otp-input.tsx`), `Stepper` / `resolveStepStatus` (`src/stepper.tsx`), `Timeline` (`src/timeline.tsx`), `DescriptionList` (`src/description-list.tsx`), and `CopyButton` (`src/copy-button.tsx`) with full `.d.ts` declarations, DOM CSS parity (`.tblu-steps`, `.tblu-timeline`, `.tblu-dl` in `src/dom/patterns.css`), and Studio dogfooding across `form-examples.tsx`, `workflow.tsx`, `detail-panels.tsx`, and `detail-data.tsx`.
+  - Upgraded lazy `<Suspense>` route fallbacks in `src/studio/detail-page.tsx` from plain text to `<Spinner size="sm" />` + `<Skeleton lines={2} />`.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (160/160 passing, including `test/stepper.test.mjs` and `.d.ts` + DOM CSS parity assertions in `test/package-contract.test.mjs`), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.0-rc.1.tgz`, 119 files, SHA-256 `397319758B94BE69C46FE4461B45D1D468C8326F0D0A6D2F879DA1E2AD528825`).
+  - Live Chromium verification (`http://127.0.0.1:8791/`, `1280×900`, 0 console/page errors) across `#/forms` (`OtpInput` auto-advance & Backspace), `#/workflow` (`Stepper` advance/click-back, `Timeline`, `Wizard`, `History`), `#/collections` (`DescriptionList`, followed by symmetric 1px bordered grid hairline refinement), and `#/content` (`CopyButton` click-to-copied feedback).
+
 ## `0.4.0-rc.2` stability hardening & light/dark aesthetic refinement (`main`, 2026-12-29)
 
 - **Stability & runtime performance**:

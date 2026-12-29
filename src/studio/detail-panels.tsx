@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FolderSearch, Inbox as InboxIcon, RefreshCw } from 'lucide-react'
-import { Alert, Avatar, Checkbox, EmptyState, GlassButton, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger, GlassInput, GlassPopover, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger, GlassTabs, GlassTextarea, GlassTooltip, Kbd, Skeleton, Spinner } from '..'
+import { Alert, Avatar, Checkbox, EmptyState, GlassButton, GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogFooter, GlassDialogTitle, GlassDialogTrigger, GlassInput, GlassPopover, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger, GlassTabs, GlassTextarea, GlassTooltip, Kbd, Skeleton, Spinner, Stepper, Timeline } from '..'
 import { validateWizardStep } from '../dom/patterns-workflow.js'
 import type { Detail } from './coverage'
 import { useCopy } from './strings'
@@ -51,12 +51,31 @@ function Inbox({history}:{history:boolean}){
       {history?<GlassButton onClick={()=>setAdded(n=>n+1)}>{c('保存版本','Save revision')}</GlassButton>:<GlassButton disabled={!unread} onClick={()=>setSeen(messages.map((_,i)=>i))}>{c('全部标为已读','Mark all read')}</GlassButton>}
     </div>
     {!history && <Alert tone={unread ? 'info' : 'success'} title={unread ? c('未读通知 ', 'Unread messages ') + unread : c('已读完全部通知', 'All caught up')} />}
-    <ol className="studio-detail-list">{messages.map((message,i)=>{
-      const read=seen.includes(i)
-      if(filter==='some'&&(history?i>=added:read))return null
-      return <li key={message} className="studio-row">{message}{!history&&<GlassButton size="sm" onClick={()=>setSeen(old=>read?old.filter(id=>id!==i):[...old,i])}>{read?c('标为未读','Mark unread'):c('标为已读','Mark read')}</GlassButton>}</li>
-    })}</ol>
-    {history&&!added&&filter==='some'&&<EmptyState compact icon={<InboxIcon size={18} />} title={c('还没有保存版本','No versions saved yet')} />}
+    {history ? (
+      messages.filter((_, i) => filter !== 'some' || i < added).length > 0 ? (
+        <Timeline
+          compact
+          label={c('版本历史', 'Revision history')}
+          items={messages
+            .map((message, i) => ({ message, i }))
+            .filter(({ i }) => filter !== 'some' || i < added)
+            .map(({ message, i }) => ({
+              id: `${message}-${i}`,
+              title: message,
+              tone: i < added ? 'accent' : 'default',
+              timestamp: i < added ? c('刚刚', 'Just now') : c('今天', 'Today'),
+            }))}
+        />
+      ) : (
+        <EmptyState compact icon={<InboxIcon size={18} />} title={c('还没有保存版本','No versions saved yet')} />
+      )
+    ) : (
+      <ol className="studio-detail-list">{messages.map((message,i)=>{
+        const read=seen.includes(i)
+        if(filter==='some'&&read)return null
+        return <li key={message} className="studio-row">{message}<GlassButton size="sm" onClick={()=>setSeen(old=>read?old.filter(id=>id!==i):[...old,i])}>{read?c('标为未读','Mark unread'):c('标为已读','Mark read')}</GlassButton></li>
+      })}</ol>
+    )}
   </div>
 }
 
@@ -108,9 +127,18 @@ function Wizard(){
   const error=step<3&&validateWizardStep({name,email,accept},step)
   const advance=()=>{attempt(!!error);if(!error)set(step+1)}
   if(step===3)return <div className="studio-row"><p role="status">{c('已创建','Created')} · {name}</p><GlassButton onClick={()=>{set(0);check(false);setName('');setEmail('')}}>{c('重新开始','Restart')}</GlassButton></div>
-  const label=[c('工作区名称','Workspace name'),c('邮箱','Email'),c('确认','Review')][step]
+  const stepLabels = [c('工作区名称','Workspace name'), c('邮箱','Email'), c('确认','Review')]
+  const label = stepLabels[step]
   return <form noValidate className="studio-stack" onSubmit={e=>{e.preventDefault();advance()}}>
-    <h3>{step+1} / 3 · {label}</h3>
+    <Stepper
+      label={c('向导进度', 'Wizard steps')}
+      current={step}
+      onStepClick={(next) => { attempt(false); set(next) }}
+      steps={stepLabels.map((title, i) => ({
+        label: title,
+        status: attempted && error && i === step ? 'error' : undefined,
+      }))}
+    />
     {step===0?<GlassInput aria-label={label} value={name} onValueChange={setName}/>:step===1?<GlassInput aria-label={label} type="email" value={email} onValueChange={setEmail}/>:<>
       <p>{name} · {email}</p><Checkbox label={c('我确认这是本地演示','I understand this is a local demo')} checked={accept} onChange={check}/></>}
     {attempted&&error&&<Alert tone="danger" title={c(['请输入 1 至 80 个字符','请输入有效邮箱','请先确认'][step],error.message)} />}

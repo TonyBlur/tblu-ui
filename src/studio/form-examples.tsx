@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { Alert, FormField, GlassButton, GlassInput, NumberStepper, PasswordInput, RadioGroup, RadioItem } from '..'
+import { Alert, FormField, GlassButton, GlassInput, NumberStepper, OtpInput, PasswordInput, RadioGroup, RadioItem } from '..'
 import { formatPhoneDigits } from '../dom/form-values.mjs'
 import { showToast } from '../dom/feedback.js'
 import { useCopy } from './strings'
@@ -121,8 +121,14 @@ export function FormExamples() {
     <Sample id="structured" title={copy('验证码与格式化输入','Codes and structured input')}>
       <div className="studio-stack">
         <FormField label={copy('六位验证码','Six-digit code')} htmlFor={id+'code'} hint={`${code.length} / 6`}>
-          <GlassInput id={id+'code'} inputMode="numeric" autoComplete="one-time-code" value={code} clearLabel={copy('清除验证码','Clear code')}
-            onValueChange={text=>setCode(text.replace(/[^0-9]/g,'').slice(0,6))} />
+          <OtpInput
+            id={id+'code'}
+            length={6}
+            value={code}
+            onChange={setCode}
+            label={copy('六位验证码','Six-digit code')}
+            slotLabel={(n, total) => copy(`第 ${n} 位验证码（共 ${total} 位）`, `Digit ${n} of ${total}`)}
+          />
         </FormField>
         <label htmlFor={id+'phone'}>{copy('十位电话号码','Ten-digit phone number')}</label>
         <GlassInput id={id+'phone'} type="tel" value={formatPhoneDigits(phone).formatted} placeholder="(123) 456-7890"
