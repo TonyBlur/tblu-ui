@@ -658,6 +658,7 @@ function localeOf(lang: string) {
 }
 
 export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: DomSnapshotOptions) {
+  const activeRoot = root === document.body && document.fullscreenElement ? document.fullscreenElement : root
   const { origin, region, pinnedIn, skip, onStale, cacheKey = document.documentElement.className, found } = options
   const originX = origin.left
   const originY = origin.top
@@ -672,7 +673,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     if (style.display === 'none' || style.visibility === 'hidden') return
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
-    if (!isDeferred && element !== root && (style.position === 'fixed' || style.position === 'sticky')) {
+    if (!isDeferred && element !== activeRoot && (style.position === 'fixed' || style.position === 'sticky')) {
       deferred.push({ element, opacity: parentOpacity })
       found?.pinned.push(element)
       return
@@ -806,7 +807,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, radius, style)
       return
     }
-    const clips = element !== root && style.overflow !== 'visible' && element !== document.body && element !== document.documentElement
+    const clips = element !== activeRoot && style.overflow !== 'visible' && element !== document.body && element !== document.documentElement
     if (clips) {
       ctx.save()
       ctx.beginPath()
@@ -816,7 +817,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     drawChildren()
     if (clips) ctx.restore()
   }
-  walk(root, 1)
+  walk(activeRoot, 1)
   for (let i = 0; i < deferred.length; i++) {
     if (pinnedIn) {
       const rect = deferred[i].element.getBoundingClientRect()

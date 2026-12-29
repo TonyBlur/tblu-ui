@@ -17,11 +17,6 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
   const ref = useRef<HTMLMediaElement | null>(null)
   const player = useRef<HTMLElement>(null)
   const [fullscreen, setFullscreen] = useState(false)
-  useEffect(() => {
-    const sync = () => setFullscreen(document.fullscreenElement === player.current)
-    document.addEventListener('fullscreenchange', sync)
-    return () => document.removeEventListener('fullscreenchange', sync)
-  }, [])
   const [paused, setPaused] = useState(true)
   const [muted, setMuted] = useState(false)
   const [duration, setDuration] = useState(0)
@@ -68,6 +63,15 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
       host.dispatchEvent(new Event('glass-backdrop'))
     }
   }, [kind])
+  useEffect(() => {
+    const sync = () => {
+      setFullscreen(document.fullscreenElement === player.current)
+      refreshVideoGlass()
+      requestAnimationFrame(refreshVideoGlass)
+    }
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [refreshVideoGlass])
   const mediaProps = {
     src, preload: kind === 'video' ? ('auto' as const) : ('metadata' as const),
     onLoadedMetadata: (event: SyntheticEvent<HTMLMediaElement>) => { syncDuration(event.currentTarget); setFailed(false); refreshVideoGlass() },
@@ -159,7 +163,7 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
           <div className="tblu-player__speed">
             <GlassMenu persistentTrigger open={rates} onOpenChange={setRates}>
               <GlassMenuTrigger aria-label={labels.speed ?? 'Playback speed'}>{speed}×</GlassMenuTrigger>
-              <GlassMenuContent side="top" align="end" className="tblu-player__rates">
+              <GlassMenuContent side="top" align="end" className="tblu-player__rates" data-player-kind={kind}>
                 <GlassMenuRadioGroup value={speed} onValueChange={next => {
                   if (ref.current) ref.current.playbackRate = Number(next)
                   setSpeed(next)

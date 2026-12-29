@@ -1,5 +1,15 @@
 # Verification notes
 
+## `0.5.3` fullscreen video speed menu backdrop & cinema dark fallback (`main`, 2026-12-29)
+
+- **Fullscreen backdrop snapshot fix**:
+  - Updated `drawDom()` in `src/glass/dom-snapshot.ts` so whenever `root === document.body` and `document.fullscreenElement` is active, snapshot traversal starts at `document.fullscreenElement` directly (preventing non-fullscreen ancestors from pruning the fullscreen element and preventing underlying page cards/sidebars from painting over fullscreen video).
+  - Updated `createMorph()` in `src/glass/glass-popup.tsx` so popup panels inside a fullscreen `backdrop` element (or contained within `backdropEl`) snapshot `backdropEl` directly, and `glass-backdrop` invalidates and repaints `panelPage` / `panelView` alongside `triggerView`.
+  - Wired `fullscreenchange` in `src/media-player.tsx` to refresh video glass snapshots immediately and on the next animation frame, tagged `.tblu-player__rates` with `data-player-kind={kind}`, and styled video Frosted/Solid/reduced-transparency speed popups in dark cinema tones (`src/styles.css`) so fullscreen light-mode menus no longer flash white over dark video.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (162/162 passing), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.3.tgz`, 123 files, SHA-256 `800831EF44DD317BAA8BDAE0BFD69019937034C67856B98F59F4C34877814EE4`).
+  - Inline Light Frosted dark speed menu verified visually in Chromium (`http://127.0.0.1:8791/#/media`, 0 console/page errors; native `Element.requestFullscreen()` is ignored by the embedded webview host, so real desktop browser fullscreen verification is performed directly by the user).
+
 ## `0.5.2` video player true-backdrop glass refraction & speed menu contrast (`main`, 2026-12-29)
 
 - **Video player glass backdrop fix (`MediaPlayer kind="video"`)**:

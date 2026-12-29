@@ -255,6 +255,21 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
 
+### 2026-12-29 · `0.5.3` 修复视频全屏模式下倍速菜单背景采样与深色磨砂/实色样式（无 Breaking Change）
+
+- **问题根因**：
+  1. `GlassPopup` 弹窗面（`panelPage`）此前一律回落至 `document.body` 采样；当 `.tblu-player` 进入全屏后，`drawDom(document.body)` 会因非全屏外层卡片边界裁剪跳过 `.tblu-player:fullscreen`，转而把全屏下方的网页底色与卡片绘入倍速菜单纹理；
+  2. `glass-popup.tsx` 的 `glass-backdrop` 事件未同步刷新 `panelPage` / `panelView`，且 `MediaPlayer` 切换全屏时未主动刷新视频玻璃快照；
+  3. 浅色模式下磨砂/实色倍速弹层挂载于顶层 `document.body`（脱离 `.tblu-player[data-kind=video]`），在全屏黑底视频上仍呈亮白卡片。
+- **修复内容**：
+  1. `src/glass/dom-snapshot.ts`：当 `root === document.body` 且存在 `document.fullscreenElement` 时，自动以 `document.fullscreenElement` 为快照根，全局避免全屏顶层被底层页面元素污染；
+  2. `src/glass/glass-popup.tsx`：全屏或位于 `backdrop` 容器内的弹层直接以 `backdropEl` 为快照根，并将 `glass-backdrop` 刷新同时传播至 `panelPage` 与 `panelView`；
+  3. `src/media-player.tsx` & `src/styles.css`：`fullscreenchange` 自动刷新玻璃快照；为 `.tblu-player__rates` 补充 `data-player-kind={kind}`，视频倍速菜单在磨砂/实色/减弱透明下均统一采用深色影院表面与高对比选中态。
+- **最新交付包信息（`0.5.3`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.3.tgz`（`@tblu/ui@0.5.3`，`875.7 kB`，123 files）
+  - SHA-256：`800831EF44DD317BAA8BDAE0BFD69019937034C67856B98F59F4C34877814EE4`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（162/162）、`npm run build`、`npm pack --ignore-scripts`、Chromium 浅色磨砂倍速弹层复核（0 报错；嵌入式 webview 不响应原生全屏，真机全屏由桌面浏览器实测）。
+
 ### 2026-12-29 · `0.5.2` 修复视频播放器玻璃控件背景穿透网页底色，改为真实采样下层视频帧与黑边（无 Breaking Change）
 
 - **问题根因**：

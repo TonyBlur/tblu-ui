@@ -920,7 +920,17 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
             page.ctx.clearRect(0, 0, target.width, target.height)
             page.ctx.setTransform(back.getTransform())
             const found = { pinned: [] as Element[], touched: false, loose: false }
-            const snapshotRoot = (page !== panelPage && profile.backdrop && host ? host.closest(profile.backdrop) : null) ?? document.body
+            const backdropEl = profile.backdrop && host ? host.closest(profile.backdrop) : null
+            const fullscreenEl = document.fullscreenElement
+            const inFullscreenBackdrop = !!backdropEl && !!fullscreenEl && (fullscreenEl === backdropEl || fullscreenEl.contains(backdropEl))
+            const insideBackdrop =
+              !!backdropEl &&
+              !!s.c &&
+              (() => {
+                const br = backdropEl.getBoundingClientRect()
+                return s.c.left >= br.left && s.c.right <= br.right && s.c.top >= br.top && s.c.bottom <= br.bottom
+              })()
+            const snapshotRoot = (backdropEl && (page !== panelPage || inFullscreenBackdrop || insideBackdrop) ? backdropEl : null) ?? document.body
             drawDom(page.ctx, snapshotRoot, {
               origin: { left: box.L, top: box.T },
               region,
@@ -1425,7 +1435,9 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
     }
     const onBackdrop = () => {
       for (const p of pages) p.stale = true
+      if (panelPage) panelPage.stale = true
       if (triggerView) triggerView.repaint = true
+      if (panelView) panelView.repaint = true
       e.wake()
     }
     el.addEventListener('glass-backdrop', onBackdrop)
