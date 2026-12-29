@@ -255,6 +255,21 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
 
+### 2026-12-29 · `0.5.2` 修复视频播放器玻璃控件背景穿透网页底色，改为真实采样下层视频帧与黑边（无 Breaking Change）
+
+- **问题根因**：
+  1. `.tblu-player[data-kind=video] .tblu-player__body` 此前在视频底部叠了一层 `82%` 的 `--tblu-bg`（网页底色）渐变遮罩；
+  2. `.tblu-player` 默认使用半透明 `background: var(--tblu-hover)`，导致液态玻璃引擎 `surfaceColorOf()` 穿透视频容器向上读取到了网页卡片背景色，并以 `document.body` 为快照源且在 `<video>` 解码首帧/播放/拖动时未刷新快照；
+  3. 实色模式下 `.tblu-player[data-kind=video] .tblu-glass-base` 未显式回落至不透明 `--tblu-panel`，且视频倍速菜单（`.tblu-player__rates`）顶部伸出视频覆盖浅色页面区域时深色玻璃对比度偏低。
+- **修复内容（React 媒体组件与玻璃内核生效，DOM 样式无破坏变更）**：
+  1. `src/styles.css`：将 `.tblu-player[data-kind=video]` 表面令牌收敛为影院纯黑底（`background: #000`、`--glass-surface: #000000`、`--tblu-panel: #14161a`、`--tblu-frost-background: rgb(16 18 22 / 34%)`），底部遮罩改为纯黑半透明渐变，补齐实色模式不透明按钮与深色倍速菜单选中态高亮；
+  2. `src/glass/glass-layer.tsx` 与 `src/glass/glass-popup.tsx`：`GlassSurfaceContext` 支持 `backdrop` 作用域选择器与 `glass-backdrop` 刷新事件，深色 `GlassPopup` 卡片沿用 `dark.tintColor` 并维持 `cardCover >= 0.56` 确保伸出浅色背景时的清晰对比度；
+  3. `src/media-player.tsx`：视频控制区通过 `GlassSurfaceContext` 绑定 `backdrop: '.tblu-player'` 与深色透亮光学配置，在视频元数据加载、首帧解码、拖动及播放期间（约 30fps）刷新下层玻璃背景快照。
+- **最新交付包信息（`0.5.2`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.2.tgz`（`@tblu/ui@0.5.2`，`875.4 kB`，123 files）
+  - SHA-256：`0C71ACA4DF8FF9C3A72397515D7A93CF322C50AF2289BFC67CD8A857816AD9C0`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（162/162）、`npm run build`、`npm pack --ignore-scripts`、Chromium 浅/深主题 × 液态/磨砂/实色三材质视频播放与倍速弹层实机验收（0 报错）。
+
 ### 2026-12-29 · `0.5.1` 4px 间距与布局设计规范梳理、去 AI 低级品味视觉克制化（React + DOM 双端生效）
 
 - **空间与几何规范落地**：

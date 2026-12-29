@@ -510,6 +510,7 @@ export function GlassStyles() {
 /** Shared by the shell, static cards, interactive lenses and popup triggers. */
 export const GlassSurfaceContext = createContext<{
   tint?: number; blur?: number; refraction?: boolean; optics?: GlassOptics
+  backdrop?: string; live?: boolean
   style?: CSSProperties; 'data-card-material'?: string
 }>({})
 
@@ -518,8 +519,8 @@ export function GlassLayer({
   droplet = 'none',
   tint: tintOverride,
   blur: blurOverride,
-  backdrop,
-  live = false,
+  backdrop: backdropOverride,
+  live: liveOverride,
   slack = 0,
   except,
   trigger,
@@ -534,6 +535,8 @@ export function GlassLayer({
   const profile = useContext(GlassSurfaceContext)
   const tint = tintOverride ?? profile.tint ?? liquidTint
   const blur = blurOverride ?? profile.blur ?? liquidBlur
+  const backdrop = backdropOverride ?? profile.backdrop
+  const live = liveOverride ?? profile.live ?? false
   const disabled = explicitlyDisabled || profile.refraction === false
   const canvasRef = useRef<HTMLCanvasElement>(null)
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
@@ -1333,6 +1336,15 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
     ro.observe(host, { box: 'border-box' })
     // The host's owner resized it by hand and says so (see the top of this file).
     host.addEventListener('glass-measure', dirty)
+    // Underlying dynamic content (such as video frames) can ask clear glass to re-sample its backdrop.
+    const onBackdrop = () => {
+      if (!clear) return
+      page.stale = true
+      view.refreshBackdrop = true
+      view.repaint = true
+      engine.wake()
+    }
+    host.addEventListener('glass-backdrop', onBackdrop)
     const shape = new MutationObserver(dirty)
     shape.observe(document.documentElement, {attributes: true, attributeFilter: ['data-shape-controls', 'data-shape-inputs', 'data-shape-textareas', 'data-shape-sidebar']})
     // Content changes (label, selected state) re-check the droplet and colours.
@@ -1372,6 +1384,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
       ro.disconnect()
       canvas.style.removeProperty('display')
       host.removeEventListener('glass-measure', dirty)
+      host.removeEventListener('glass-backdrop', onBackdrop)
       shape.disconnect()
       mo.disconnect()
       removeEventListener('scroll', onScroll, { capture: true })

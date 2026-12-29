@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react'
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { Maximize, Minimize, Pause, Play, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react'
 import { RangeSlider } from './glass/controls/RangeSlider'
 import { GlassButtonGroup, GlassButtonGroupItem } from './glass/glass-button-group'
+import { GlassSurfaceContext } from './glass/glass-layer'
 import { GlassMenu, GlassMenuContent, GlassMenuRadioGroup, GlassMenuRadioItem, GlassMenuTrigger } from './glass/glass-menu'
 import { GlassButton } from './glass/glass-button'
-import { liquidTint } from './glass/liquid-material'
+import { liquidBlur, liquidTint } from './glass/liquid-material'
 
 type Labels = { play: string; pause: string; mute: string; unmute: string; seek: string; fullscreen: string; exitFullscreen?: string; unavailable: string; backward?: string; forward?: string; volume?: string; speed?: string }
 const defaults = { play: 'Play', pause: 'Pause', mute: 'Mute', unmute: 'Unmute', seek: 'Playback position', fullscreen: 'Fullscreen', unavailable: 'Media unavailable' }
@@ -41,15 +42,44 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
     ref.current = media
     if (media) syncDuration(media)
   }, [syncDuration])
+  const parentProfile = useContext(GlassSurfaceContext)
+  const videoProfile = useMemo(
+    () => ({
+      ...parentProfile,
+      backdrop: '.tblu-player',
+      tint: Math.min(parentProfile.tint ?? liquidTint, 0.24),
+      blur: Math.min(parentProfile.blur ?? liquidBlur, 3),
+      optics: {
+        ...parentProfile.optics,
+        dark: {
+          ...parentProfile.optics?.dark,
+          tintColor: '#000000',
+          borderColor: '#ffffff',
+          borderAlpha: 0.24,
+        },
+      },
+    }),
+    [parentProfile],
+  )
+  const refreshVideoGlass = useCallback(() => {
+    const root = player.current
+    if (!root || kind !== 'video') return
+    for (const host of root.querySelectorAll('[data-glass-host]')) {
+      host.dispatchEvent(new Event('glass-backdrop'))
+    }
+  }, [kind])
   const mediaProps = {
-    src, preload: 'metadata' as const,
-    onLoadedMetadata: (event: SyntheticEvent<HTMLMediaElement>) => { syncDuration(event.currentTarget); setFailed(false) },
+    src, preload: kind === 'video' ? ('auto' as const) : ('metadata' as const),
+    onLoadedMetadata: (event: SyntheticEvent<HTMLMediaElement>) => { syncDuration(event.currentTarget); setFailed(false); refreshVideoGlass() },
+    onLoadedData: refreshVideoGlass,
+    onCanPlay: refreshVideoGlass,
+    onSeeked: refreshVideoGlass,
     onDurationChange: (event: SyntheticEvent<HTMLMediaElement>) => syncDuration(event.currentTarget),
     onEmptied: () => { setDuration(0); setCurrent(0); setPaused(true); setFailed(false) },
     onTimeUpdate: (event: SyntheticEvent<HTMLMediaElement>) => setCurrent(event.currentTarget.currentTime),
-    onPlay: () => setPaused(false),
-    onPause: () => setPaused(true),
-    onEnded: () => setPaused(true),
+    onPlay: () => { setPaused(false); refreshVideoGlass() },
+    onPause: () => { setPaused(true); refreshVideoGlass() },
+    onEnded: () => { setPaused(true); refreshVideoGlass() },
     onVolumeChange: (event: SyntheticEvent<HTMLMediaElement>) => {
       setMuted(event.currentTarget.muted)
       setVolume(Math.round(event.currentTarget.volume * 100))
@@ -57,6 +87,20 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
     onRateChange: (event: SyntheticEvent<HTMLMediaElement>) => setSpeed(String(event.currentTarget.playbackRate)),
     onError: () => setFailed(true),
   }
+  useEffect(() => {
+    if (kind !== 'video' || paused || failed || parentProfile.refraction === false) return
+    let raf = 0
+    let last = 0
+    const tick = (now: number) => {
+      if (!document.hidden && now - last >= 33) {
+        last = now
+        refreshVideoGlass()
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [kind, paused, failed, parentProfile.refraction, refreshVideoGlass])
   const [idle, setIdle] = useState(false)
   const [rates, setRates] = useState(false)
   const timer = useRef(0)
@@ -89,11 +133,12 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
       if (event.buttons) { event.stopPropagation(); clearTimeout(timer.current) }
     }} onPointerUp={reveal} onPointerCancel={reveal}>
       {kind === 'audio' && <strong>{title}</strong>}
-      {failed ? <p role="status">{labels.unavailable}</p> : <>
-        <RangeSlider label={labels.seek} size="sm" min={0} max={duration || 1} step={.01} keyboardStep={1}
-          value={current} showLabel={false} showValue={false} formatValue={format} disabled={!duration} onChange={seek} />
-        <div className="tblu-player__controls">
-          <GlassButtonGroup aria-label={title} size="sm" material="clear" tint={liquidTint}>
+      {failed ? <p role="status">{labels.unavailable}</p> : (
+        <GlassSurfaceContext.Provider value={kind === 'video' ? videoProfile : parentProfile}>
+          <RangeSlider label={labels.seek} size="sm" min={0} max={duration || 1} step={.01} keyboardStep={1}
+            value={current} showLabel={false} showValue={false} formatValue={format} disabled={!duration} onChange={seek} />
+          <div className="tblu-player__controls">
+            <GlassButtonGroup aria-label={title} size="sm" material="clear" tint={kind === 'video' ? undefined : liquidTint}>
             <GlassButtonGroupItem aria-label={paused ? labels.play : labels.pause} onClick={toggle}>{paused ? <Play size={17} /> : <Pause size={17} />}</GlassButtonGroupItem>
             <GlassButtonGroupItem aria-label={labels.backward ?? 'Back 10 seconds'} disabled={!duration} onClick={() => seek(current - 10)}><RotateCcw size={17} /></GlassButtonGroupItem>
             <GlassButtonGroupItem aria-label={labels.forward ?? 'Forward 10 seconds'} disabled={!duration} onClick={() => seek(current + 10)}><RotateCw size={17} /></GlassButtonGroupItem>
@@ -129,8 +174,9 @@ export function MediaPlayer({ src, title, kind = 'audio', poster, captions, labe
           {kind === 'video' && typeof document !== 'undefined' && document.fullscreenEnabled && <GlassButton size="sm"
             aria-label={fullscreen ? labels.exitFullscreen ?? 'Exit fullscreen' : labels.fullscreen} onClick={expand}>
             {fullscreen ? <Minimize size={17} /> : <Maximize size={17} />}</GlassButton>}
-        </div>
-      </>}
+          </div>
+        </GlassSurfaceContext.Provider>
+      )}
     </div>
   </section>
 }

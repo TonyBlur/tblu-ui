@@ -1,5 +1,15 @@
 # Verification notes
 
+## `0.5.2` video player true-backdrop glass refraction & speed menu contrast (`main`, 2026-12-29)
+
+- **Video player glass backdrop fix (`MediaPlayer kind="video"`)**:
+  - Scoped `.tblu-player[data-kind=video]` surface tokens (`background: #000`, `--glass-surface: #000000`, `--tblu-panel: #14161a`, `--tblu-frost-background: rgb(16 18 22 / 34%)`, `--tblu-frost-filter: blur(12px) saturate(1.35)`) with explicit solid-mode opaque override (`:root[data-tblu-material=solid] .tblu-player[data-kind=video] .tblu-glass-base`), and replaced the 82% webpage-background scrim on `.tblu-player__body` with a neutral cinema bottom gradient (`linear-gradient(transparent, rgb(0 0 0 / 50%))`).
+  - Extended `GlassSurfaceContext` (`src/glass/glass-layer.tsx`), `createMorph` (`src/glass/glass-popup.tsx`), and `MediaPlayer` (`src/media-player.tsx`) with scoped `backdrop: '.tblu-player'` snapshots, `dark.tintColor` propagation, and a `glass-backdrop` invalidation event driven by video frame decode (`loadedmetadata`/`loadeddata`/`canplay`/`seeked`/`play`/`pause`/`ended`) plus ~30fps playback RAF updates.
+  - Raised dark popup card tint floor (`cardCover >= 0.56` with `cardTint = darkRgb`) and added bright dark-tone selected speed accent styling so `.tblu-player__rates` maintains WCAG AA legibility even where its top edge extends above the video onto a light page.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (162/162 passing), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.2.tgz`, 123 files, SHA-256 `0C71ACA4DF8FF9C3A72397515D7A93CF322C50AF2289BFC67CD8A857816AD9C0`).
+  - Live Chromium verification (`http://127.0.0.1:8791/#/media`, `1280×800` / `1280×900`, 0 console/page errors) across Light & Dark Liquid Glass (paused, playing, and `1×` -> `1.5×` speed menu), Light Frosted Glass, and Light Solid modes.
+
 ## `0.5.1` 4px spatial rhythm, layout geometry & anti-slop visual restraint (`main`, 2026-12-29)
 
 - **Spatial tokens & craft standards**:

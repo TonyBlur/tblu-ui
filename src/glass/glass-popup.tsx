@@ -920,7 +920,8 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
             page.ctx.clearRect(0, 0, target.width, target.height)
             page.ctx.setTransform(back.getTransform())
             const found = { pinned: [] as Element[], touched: false, loose: false }
-            drawDom(page.ctx, document.body, {
+            const snapshotRoot = (page !== panelPage && profile.backdrop && host ? host.closest(profile.backdrop) : null) ?? document.body
+            drawDom(page.ctx, snapshotRoot, {
               origin: { left: box.L, top: box.T },
               region,
               skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
@@ -959,7 +960,8 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
   const mirrorOf = (box: Box, height: number): NonNullable<GlassLens['reflection']> => ({
     height,
     paint: (around, reach) => {
-      drawAround(around, document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
+      const mirrorRoot = (profile.backdrop && host ? host.closest(profile.backdrop) : null) ?? document.body
+      drawAround(around, mirrorRoot, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
         skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
         onStale: dirty,
       })
@@ -989,10 +991,13 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
     const s = engine.resolveColor(surfaceColorOf(host.parentElement))
     surface = [s[0], s[1], s[2]]
     let light = 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2] > 0.5
-    tint = light ? [1, 1, 1] : CARD.dark
+    const darkTintCss = tuning?.dark?.tintColor
+    const resolvedDark = darkTintCss ? engine.resolveColor(darkTintCss) : null
+    const darkRgb: Rgb = resolvedDark ? [resolvedDark[0], resolvedDark[1], resolvedDark[2]] : CARD.dark
+    tint = light ? [1, 1, 1] : darkRgb
     cover = TINT
-    cardCover = TINT
-    cardTint = light ? [1, 1, 1] : CARD.dark
+    cardCover = light ? TINT : Math.max(TINT, 0.56)
+    cardTint = light ? [1, 1, 1] : darkRgb
     if ('glassFill' in host.dataset) {
       // A control painted in its own CSS background (`data-glass-fill`, as a tinted
       // GlassButtonGroup is): the glass takes that colour whole, and the surface follows it.
@@ -1418,9 +1423,16 @@ export function createMorph(matchWidth: boolean, opening: GlassPopupOpening, fro
       if (panelView) panelView.repaint = true
       e.wake()
     }
+    const onBackdrop = () => {
+      for (const p of pages) p.stale = true
+      if (triggerView) triggerView.repaint = true
+      e.wake()
+    }
+    el.addEventListener('glass-backdrop', onBackdrop)
     addEventListener('scroll', onScroll, { passive: true, capture: true })
     e.add(view)
     return () => {
+      el.removeEventListener('glass-backdrop', onBackdrop)
       removeEventListener('keydown', onKey, { capture: true })
       removeEventListener('pointerdown', onPointer, { capture: true })
       el.removeEventListener('pointerdown', onGate, { capture: true })
