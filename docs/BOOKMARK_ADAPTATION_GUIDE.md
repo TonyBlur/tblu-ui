@@ -255,6 +255,18 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
 
+### 2026-12-30 · `0.5.4` 回应 `tblu-bookmark` 液态玻璃四项机制反馈：滚动反射刷新、下层卡片边框代理、固定侧栏免重拍与视口防漏加载（React + DOM 双端生效，无 Breaking Change）
+
+- **逐项修复与机制说明**：
+  1. **边缘环境反射（`reflection`）随滚动刷新**：在 `engine.ts` 新增 `AROUND_SCROLL = 140ms` 与 `view.refreshReflection` 通道；当固定顶栏/悬浮工具栏底层的滚动内容相对位移触发重拍时（`moved && !rides && !staticBackdrop`），自动以 ~140ms 节流刷新周围环境反射并在滚动静止后精确收口（普通随页滚动卡片保持零额外开销）。同时 `createMaterial` 开放可选属性 `data-tblu-live` / `data-glass-live`，供覆盖视频/动画画布的 DOM 表面按需开启逐帧模式；
+  2. **上层玻璃折射显示下层卡片边框与彩色按钮**：在 `dom-snapshot.ts` 中为其他已就绪的 `[data-glass-ready]` 宿主绘制零反馈环路的轻量化表面填充与 1px 细边框代理（`tinted` 主色/危险色按钮通过 `data-glass-proxy` 保留真实色值），顶栏滚动经过书签卡片与主色按钮时即可折射出完整圆角边框与彩色光带。（注：浏览器出于跨源/侧信道隔离限制，WebGL 仍需经 Canvas2D `dom-snapshot` 合成纹理，无法直接读取原生 GPU 合成层，本版通过减少无效重拍最大化降低主线程开销）；
+  3. **固定大面板（如 `#sidebar`）滚动零重拍**：`dom-snapshot.ts` 自动记录水平/垂直滚动带重叠标记（`scrollOverlapX` / `scrollOverlapY`）；当 `position: fixed` 面板（如停靠左侧的 `#sidebar`）背后无任何与滚动列重叠的滚动内容时，窗口滚动期间直接跳过 `onScroll` 唤醒与 `drawDom()`（同时支持通过 `data-glass-static-backdrop` 或 `data-tblu-backdrop="static"` 显式声明静态背景）；
+  4. **彻底消除快速滚回顶偶发 `0×0` 未加载**：将 `createMaterial` 与 `attachGlassLayer` 两个 `IntersectionObserver` 统一扩展至 `rootMargin: '200px 0px'` 预热区，并在 `attachGlassLayer` 挂载时以 `isNearViewport(200)` 同步初始化 `view.visible`、叠加 `onScroll` 兜底唤醒，彻底消除双 IO 竞争导致的画布卡在 `0×0`。
+- **最新交付包信息（`0.5.4`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.5.4.tgz`（`@tblu/ui@0.5.4`，`876.8 kB`，123 files）
+  - SHA-256：`B793A13C6B1DC40B926394551EADF2574C11D8655075654F36AAAEAA55CB94F1`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（166/166，含 `test/material-scroll-and-io.test.mjs` 4 项新增单测）、`npm run build`、`npm pack --ignore-scripts`、Chromium 浅/深双主题顶栏滚动折射与 `#/catalog` 3 次快速滚底回顶验证（`13/13` 可见宿主全部就绪，`0` 个 `0×0` 画布，0 报错）。
+
 ### 2026-12-29 · `0.5.3` 修复视频全屏模式下倍速菜单背景采样与深色磨砂/实色样式（无 Breaking Change）
 
 - **问题根因**：

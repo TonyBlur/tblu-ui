@@ -220,6 +220,8 @@ export type GlassView = {
   step: (dt: number, reducedMotion: boolean) => boolean
   /** The shape to draw, or null to clear. `refresh`: re-read sizes and colours. */
   refreshBackdrop?: boolean
+  /** Ask the engine to refresh the surrounding rim reflection texture (throttled for scrolling fixed bars). */
+  refreshReflection?: boolean
   lens: (refresh: boolean) => GlassLens | null
   /** The first frame reached the canvas. */
   drawn?: () => void
@@ -1768,6 +1770,8 @@ function createEngine(): GlassEngine | null {
   const AROUND_SCALE = 0.5
   /** It is taken again this often, at most (ms). */
   const AROUND_EVERY = 400
+  /** Faster cadence (ms) for fixed/moving glass whose surrounding scrolled content just changed. */
+  const AROUND_SCROLL = 140
   /**
    * While something on the page moves or is lit, a picture already taken is kept, at most this long
    * (ms), and taken again once all is still: taken half way, it would keep a neighbour lit by a
@@ -2440,6 +2444,8 @@ function createEngine(): GlassEngine | null {
     // Unlit glass mirrors nothing either. Glass that mirrors nothing takes no picture.
     // (Unlit is a strength of 1e-4, never 0: the shadow is divided by it. A mirror that faint is
     // under a thousandth of a level on screen, and its picture was a walk of the page for nothing.)
+    const refreshReflection = v.refreshReflection === true
+    v.refreshReflection = false
     const clear = r ? clamp((1 - r.frost) / 0.4) : 0
     const mirror = m.strength * Math.max(0, m.tune?.mirror ?? 1) * clear
     const f = mirror > 1e-3 ? m.reflection : undefined
@@ -2457,20 +2463,23 @@ function createEngine(): GlassEngine | null {
       const aw = Math.max(2, Math.ceil((m.width + 2 * reach) * AROUND_SCALE))
       const ah = Math.max(2, Math.ceil((m.height + 2 * reach) * AROUND_SCALE))
       const now = performance.now()
-      if (refresh || (f.live && repaint) || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
-      if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
+      const liveMirror = f.live || refreshReflection
+      const interval = refreshReflection ? AROUND_SCROLL : AROUND_EVERY
+      if (refresh || (liveMirror && repaint) || refreshReflection || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
+      if (a.due && a.w && busy && !liveMirror && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
-      } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
+      } else if (a.due && a.w && now - a.at < interval) {
         if (!a.timer)
           a.timer = window.setTimeout(
             () => {
               taken.timer = 0
               if (mirrored.get(v) !== taken) return
+              if (refreshReflection) v.refreshReflection = true
               v.repaint = true
               wake()
             },
-            AROUND_EVERY - (now - a.at),
+            interval - (now - a.at),
           )
       } else if (a.due) {
         a.due = false

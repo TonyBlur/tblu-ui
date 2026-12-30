@@ -607,7 +607,7 @@ export type DomSnapshotOptions = {
    * `pinned` gets every fixed or sticky element met, `touched` says one of them reaches the region,
    * and `loose` that something painted may move by itself (an animation, an inline transform, a fixed background).
    */
-  found?: { pinned: Element[]; touched: boolean; loose: boolean }
+  found?: { pinned: Element[]; touched: boolean; loose: boolean; scrollOverlapX?: boolean; scrollOverlapY?: boolean }
 }
 
 /**
@@ -695,7 +695,14 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         let rect: DOMRect | undefined
         if (childStyle.position !== 'fixed' && childStyle.position !== 'sticky' && childStyle.display !== 'contents') {
           rect = node.getBoundingClientRect()
-          if (isEmpty(rect) || !intersects(rect)) continue
+          if (isEmpty(rect)) continue
+          if (!intersects(rect)) {
+            if (found && region) {
+              if (rect.right > region.left && rect.left < region.right) found.scrollOverlapY = true
+              if (rect.bottom > region.top && rect.top < region.bottom) found.scrollOverlapX = true
+            }
+            continue
+          }
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)
         children.push({ node, childStyle, layer, z, rect })
@@ -705,6 +712,10 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       for (const { node, childStyle, rect } of children) {
         if (childStyle) walk(node as Element, opacity, false, childStyle, rect)
         else if (node.nodeType === Node.TEXT_NODE) {
+          if (found && !isDeferred && element !== activeRoot && node.nodeValue?.trim()) {
+            found.scrollOverlapX = true
+            found.scrollOverlapY = true
+          }
           ctx.globalAlpha = opacity
           drawText(ctx, node as Text, style, originX, originY, lang, intersects, range)
         }
@@ -738,12 +749,20 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       ctx.clip(shape)
     }
     try {
-      paintBox(element, style, rect, box, opacity, drawChildren)
+      const paintScroll = (moving: boolean) => {
+        if (!found || !moving) return
+        found.scrollOverlapX = true
+        found.scrollOverlapY = true
+      }
+      if (element === activeRoot) {
+        if (style.backgroundImage !== 'none' && !style.backgroundAttachment.includes('fixed')) paintScroll(true)
+      }
+      paintBox(element, style, rect, box, opacity, drawChildren, !isDeferred && element !== activeRoot ? paintScroll : undefined)
     } finally {
       if (shape) ctx.restore()
     }
   }
-  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void) => {
+  const paintBox = (element: Element, style: CSSStyleDeclaration, rect: DOMRect, box: Box, opacity: number, drawChildren: () => void, markScroll?: (moving: boolean) => void) => {
     const radius = Math.min(parseFloat(style.borderTopLeftRadius) || 0, rect.width / 2, rect.height / 2)
     // Frosted veil (backdrop-filter: blur): blur what is already painted beneath it first,
     // otherwise text behind a translucent veil shows up sharp in the glass.
@@ -752,13 +771,16 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     ctx.globalAlpha = opacity
     // `background-clip: text` paints the background inside the letters only: no box.
     const hasBox = style.backgroundClip !== 'text'
-    if (hasBox && isVisibleColor(style.backgroundColor)) {
+    const hasBgColor = hasBox && isVisibleColor(style.backgroundColor)
+    if (hasBgColor) {
+      markScroll?.(true)
       ctx.beginPath()
       ctx.roundRect(box.x, box.y, box.w, box.h, radius)
       ctx.fillStyle = style.backgroundColor
       ctx.fill()
     }
     if (hasBox && style.backgroundImage !== 'none') {
+      markScroll?.(!style.backgroundAttachment.includes('fixed'))
       // The part of the box inside the region: only the tiles that reach it are painted.
       const bounds = { ...box }
       if (region) {
@@ -777,7 +799,9 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       ctx.restore()
     }
     const borderWidth = parseFloat(style.borderTopWidth) || 0
-    if (borderWidth > 0 && style.borderTopStyle !== 'none' && isVisibleColor(style.borderTopColor)) {
+    const hasBorder = borderWidth > 0 && style.borderTopStyle !== 'none' && isVisibleColor(style.borderTopColor)
+    if (hasBorder) {
+      markScroll?.(true)
       ctx.beginPath()
       ctx.roundRect(box.x + borderWidth / 2, box.y + borderWidth / 2, box.w - borderWidth, box.h - borderWidth, Math.max(0, radius - borderWidth / 2))
       ctx.lineWidth = borderWidth
@@ -786,12 +810,35 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       ctx.stroke()
       ctx.setLineDash([])
     }
+    // Lower liquid-glass hosts hide their CSS fill & border once `data-glass-ready` is set and
+    // their own WebGL canvas is skipped to prevent feedback loops. Paint a lightweight surface +
+    // hairline proxy so upper glass bars refract the card silhouette and border cleanly.
+    if (hasBox && !hasBgColor && style.backgroundImage === 'none' && element.hasAttribute('data-glass-ready')) {
+      markScroll?.(true)
+      const proxy = element.getAttribute('data-glass-proxy')
+      const darkTone = element.getAttribute('data-glass-tone') === 'dark'
+      ctx.beginPath()
+      ctx.roundRect(box.x, box.y, box.w, box.h, radius)
+      ctx.fillStyle = proxy || (darkTone ? 'rgb(20 26 40 / 0.62)' : 'rgb(255 255 255 / 0.62)')
+      ctx.fill()
+      if (!hasBorder && !proxy) {
+        ctx.beginPath()
+        ctx.roundRect(box.x + 0.5, box.y + 0.5, Math.max(0, box.w - 1), Math.max(0, box.h - 1), Math.max(0, radius - 0.5))
+        ctx.lineWidth = 1
+        ctx.strokeStyle = darkTone ? 'rgb(215 230 255 / 0.18)' : 'rgb(23 32 50 / 0.12)'
+        ctx.stroke()
+      }
+    }
     if (element instanceof SVGSVGElement) {
+      markScroll?.(true)
       drawSvg(ctx, element, style.color, box, onStale, cacheKey)
       return
     }
     if (element instanceof HTMLCanvasElement) {
-      if (element.width && element.height && isClean(element)) ctx.drawImage(element, box.x, box.y, box.w, box.h)
+      if (element.width && element.height && isClean(element)) {
+        markScroll?.(true)
+        ctx.drawImage(element, box.x, box.y, box.w, box.h)
+      }
       return
     }
     if (element instanceof HTMLImageElement) {
@@ -799,12 +846,18 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       if (!src) return
       // The element itself when the canvas stays readable, otherwise our own CORS copy.
       const image = element.complete && element.naturalWidth && isClean(element, src) ? element : imageCopy(src)
-      if (isLoaded(image, onStale) && isClean(image, src)) drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
+      if (isLoaded(image, onStale) && isClean(image, src)) {
+        markScroll?.(true)
+        drawFitted(ctx, image, image.naturalWidth, image.naturalHeight, box, radius, style)
+      }
       return
     }
     if (element instanceof HTMLVideoElement) {
       // The current frame; `live` glass follows the playback.
-      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, radius, style)
+      if (element.readyState >= 2 && element.videoWidth && isClean(element, element.currentSrc)) {
+        markScroll?.(true)
+        drawFitted(ctx, element, element.videoWidth, element.videoHeight, box, radius, style)
+      }
       return
     }
     const clips = element !== activeRoot && style.overflow !== 'visible' && element !== document.body && element !== document.documentElement

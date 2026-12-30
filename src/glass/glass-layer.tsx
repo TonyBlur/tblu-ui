@@ -686,6 +686,10 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
       timer: 0,
       /** The glass this one melted into when the picture was taken (COHESION): left out of it. */
       near: undefined as Element[] | undefined,
+      /** Whether host is fixed-positioned and whether scrollable content overlaps its horizontal/vertical bands. */
+      fixed: false,
+      scrollOverlapX: true,
+      scrollOverlapY: true,
     }
     const press: Spring = { x: 0, v: 0 }
     const growX: Spring = { x: 0, v: 0 }
@@ -740,12 +744,16 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
       if (next) host.style.setProperty('--glass-bend', next)
       else host.style.removeProperty('--glass-bend')
     }
+    const isNearViewport = (margin = 200) => {
+      const r = host.getBoundingClientRect()
+      return r.width > 0 && r.height > 0 && r.right > -margin && r.left < innerWidth + margin && r.bottom > -margin && r.top < innerHeight + margin
+    }
     const maxScale = () => 1 + (2 * MAX_GROW_PX) / Math.max(w, h, 1)
     const view: GlassView = {
       canvas,
       ctx,
       dirty: true,
-      visible: false,
+      visible: isNearViewport(),
       // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
       // button and takes the flash of a press; one that holds still (a card) is a surface.
       button: swell,
@@ -817,6 +825,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
           const style = getComputedStyle(host)
+          page.fixed = style.position === 'fixed'
           const pxOf = (rounding: string) => (rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0)
           const px = pxOf(style.borderTopLeftRadius)
           corner = px >= Math.min(w, h) / 2 - 0.5 ? null : px
@@ -887,6 +896,10 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
             const changed = sampled && (now.some((v, i) => Math.abs(v - next[i]) > 0.004) || !!border !== !!nextBorder)
             color = [now, next]
             border = nextBorder ? [nowBorder, nextBorder] : null
+            if (!unpaintable) {
+              const proxy = rgbCss(next)
+              if (host.dataset.glassProxy !== proxy) host.dataset.glassProxy = proxy
+            } else delete host.dataset.glassProxy
             colorT = changed ? 0 : 1
             sampled = true
             if (changed) engine.wake()
@@ -1115,6 +1128,21 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
                     dy + h + padBottom < page.box.bottom + 0.05
                   const byScroll = page.scrolled
                   page.scrolled = false
+                  // A fixed panel whose backdrop column has no overlapping scrolling content (such as
+                  // a docked sidebar over solid page background) keeps its snapshot across window scroll.
+                  const hostStill = page.fixed && page.size === `${target.width}:${target.height}` && Math.abs(lx - page.lx) < 0.05 && Math.abs(ly - page.ly) < 0.05
+                  const staticBackdrop =
+                    !live &&
+                    hostStill &&
+                    (host.hasAttribute('data-glass-static-backdrop') ||
+                      host.dataset.tbluBackdrop === 'static' ||
+                      ((scrollY === page.sy || !page.scrollOverlapY) && (scrollX === page.sx || !page.scrollOverlapX)))
+                  if (staticBackdrop && !redraw && !page.stale && !recoloured && page.near === view.near) {
+                    page.key = key
+                    page.sx = scrollX
+                    page.sy = scrollY
+                    return false
+                  }
                   // Glass this one melts into (COHESION) is the same body now: the picture leaves it out.
                   if (page.near !== view.near) {
                     page.near = view.near
@@ -1133,6 +1161,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
+                    if (moved && !rides && !staticBackdrop) view.refreshReflection = true
                     page.stale = false
                     page.key = key
                     page.at = now
@@ -1161,7 +1190,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
                     pc2.setTransform(1, 0, 0, 1, 0, 0)
                     pc2.clearRect(0, 0, page.canvas.width, page.canvas.height)
                     pc2.setTransform(at.a, at.b, at.c, at.d, at.e + ex, at.f + ey)
-                    const found = { pinned: [] as Element[], touched: false, loose: false }
+                    const found = { pinned: [] as Element[], touched: false, loose: false, scrollOverlapX: false, scrollOverlapY: false }
                     drawDom(pc2, root, {
                       origin: { left: lx, top: ly },
                       region: reach,
@@ -1177,6 +1206,8 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
                     })
                     page.pinned = found.pinned
                     page.rigid = !found.loose
+                    page.scrollOverlapX = found.scrollOverlapX
+                    page.scrollOverlapY = found.scrollOverlapY
                     page.painted = []
                     page.pins = []
                     for (const el of found.touched ? found.pinned : []) {
@@ -1204,6 +1235,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
                       (timer) => (page.timer = timer),
                       () => {
                         page.stale = true
+                        view.refreshReflection = true
                         view.repaint = true
                         engine.wake()
                       },
@@ -1310,11 +1342,14 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
     target.addEventListener('focusout', focusChanged)
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
-    const io = new IntersectionObserver((entries) => {
-      // A resize can deliver leave + re-entry together for the same target.
-      view.visible = entries[entries.length - 1].isIntersecting
-      dirty()
-    })
+    const io = new IntersectionObserver(
+      (entries) => {
+        // A resize can deliver leave + re-entry together for the same target.
+        view.visible = entries[entries.length - 1].isIntersecting
+        dirty()
+      },
+      { rootMargin: '200px 0px' },
+    )
     io.observe(host)
     // Offscreen views defer drawing. A stale, absolutely positioned canvas can
     // otherwise keep a desktop-sized scroll extent on a phone until scrolled into view.
@@ -1363,8 +1398,24 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
     // elsewhere on the page is nothing to the glass: it draws nothing.
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
-      if (!box) page.scrolled = true
-      else if (box.contains(host)) page.stale = true
+      if (!view.visible && isNearViewport()) {
+        view.visible = true
+        view.dirty = true
+      }
+      if (!box) {
+        if (
+          page.fixed &&
+          page.size &&
+          !live &&
+          !page.stale &&
+          (host.hasAttribute('data-glass-static-backdrop') ||
+            host.dataset.tbluBackdrop === 'static' ||
+            ((scrollY === page.sy || !page.scrollOverlapY) && (scrollX === page.sx || !page.scrollOverlapX)))
+        ) {
+          return
+        }
+        page.scrolled = true
+      } else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
@@ -1397,6 +1448,7 @@ export function attachGlassLayer(canvas: HTMLCanvasElement, state: GlassSurfaceS
       target.removeEventListener('pointerleave', onLeave)
       delete host.dataset.glassReady
       delete host.dataset.glassTone
+      delete host.dataset.glassProxy
       if (ownedPosition) host.style.position = previousInlinePosition
       host.style.removeProperty('--glass-bend')
       for (const b of buds) for (const name of ['--glass-drop-x', '--glass-drop-size', '--glass-drop-out']) b.el.style.removeProperty(name)

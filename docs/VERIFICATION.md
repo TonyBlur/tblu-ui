@@ -1,5 +1,16 @@
 # Verification notes
 
+## `0.5.4` liquid glass scroll reflection, lower-card proxy, static fixed-sidebar skip & IO hardening (`main`, 2026-12-30)
+
+- **Liquid glass scroll & DOM adapter improvements (addressing `tblu-bookmark` feedback)**:
+  - **Scroll-driven rim reflection (`src/glass/engine.ts`, `src/glass/glass-layer.tsx`, `src/dom/material.js`)**: Added `view.refreshReflection` + `AROUND_SCROLL = 140ms` cadence so fixed/floating glass bars (such as topbars and floating toolbars) dynamically refresh their specular rim reflection whenever scrolled content moves underneath them — while riding cards keep zero reflection overhead. Also enabled optional `data-tblu-live` / `data-glass-live` opt-in for DOM surfaces over live media/canvases.
+  - **Lower glass card silhouette & border proxy (`src/glass/dom-snapshot.ts`, `src/glass/glass-layer.tsx`)**: Painted feedback-free translucent card surface + 1px border proxies (and real `data-glass-proxy` fill colors for tinted primary/danger controls) for lower `[data-glass-ready]` hosts during `drawDom()`, so upper floating bars refract both lower card borders/fills and colorful buttons instead of floating naked text.
+  - **Static fixed-panel scroll skip (`src/glass/dom-snapshot.ts`, `src/glass/glass-layer.tsx`)**: Tracked `scrollOverlapX` / `scrollOverlapY` during `drawDom()` (plus explicit `data-glass-static-backdrop` / `data-tblu-backdrop="static"` opt-in) so docked `position: fixed` panels like `#sidebar` with no overlapping scrolling content skip `onScroll` repaints and `drawDom()` completely during page scroll.
+  - **Fast-scroll IO hardening (`src/dom/material.js`, `src/glass/glass-layer.tsx`)**: Aligned both `createMaterial` and `attachGlassLayer` `IntersectionObserver`s on `rootMargin: '200px 0px'`, initialized `view.visible` synchronously via `isNearViewport(200)`, and added scroll-frame visibility recovery so fast scroll-to-top never stalls cards on a `0×0` canvas.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (166/166 passing, including 4 new tests in `test/material-scroll-and-io.test.mjs`), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.5.4.tgz`, 123 files, SHA-256 `B793A13C6B1DC40B926394551EADF2574C11D8655075654F36AAAEAA55CB94F1`).
+  - Live Chromium verification (`http://127.0.0.1:8791/`, `1280×860`, 0 console/page errors) across Light & Dark `#/actions` topbar scroll refraction (lower card borders + blue button rim reflection clearly visible) and `#/catalog` 3× fast scroll down/top recovery (`13/13` visible hosts with `data-glass-ready`, `0` `0×0` canvases).
+
 ## `0.5.3` fullscreen video speed menu backdrop & cinema dark fallback (`main`, 2026-12-29)
 
 - **Fullscreen backdrop snapshot fix**:

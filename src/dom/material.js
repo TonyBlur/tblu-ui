@@ -53,7 +53,7 @@ function stateFor(host) {
   const reduced = theme.dataset.tbluMotion === 'reduced';
   return {
     material: host.matches('[data-tblu-variant=primary], [data-tblu-variant=danger]') ? 'tinted' : 'clear',
-    live: false, roomX: 0, roomY: 0, fixedWidth: false,
+    live: host.hasAttribute('data-tblu-live') || host.hasAttribute('data-glass-live'), roomX: 0, roomY: 0, fixedWidth: false,
     swell: (!flat || field) && !reduced, pull: !flat && !field && !reduced,
     dropletRef: { current: 'none' },
     tuneRef: { current: { tint: liquidTint, blur: read('--tblu-lens-blur', liquidBlur), optics: {
@@ -124,7 +124,7 @@ export function createMaterial({ root = document, themeRoot = root.nodeType === 
       if (entry.isIntersecting) { visible.add(element); attach(element); }
       else { visible.delete(element); owned.get(element)?.destroy(); owned.delete(element); }
     }
-  });
+  }, { rootMargin: '200px 0px' });
   function update() {
     if (destroyed) return;
     const candidates = new Set(root.querySelectorAll(selector));
