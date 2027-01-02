@@ -164,11 +164,11 @@ export function SidebarLayout({ mode, cycle, width, onWidthChange, onModeChange,
     style={{ '--sidebar-width': `${fitWidth(width)}px`, '--sidebar-mobile-width': `${fitWidth(mobileWidth)}px` } as CSSProperties}>
     <aside className="tblu-sidebar" data-glass-stage="" id={`${id}-sidebar`} inert={mode === 'hidden' && !preview}
       onPointerEnter={event => { if (preview) showPreview(event.pointerType) }} onPointerLeave={hidePreview}>
-      <GlassCard className="tblu-sidebar__surface tblu-shell__surface" data-glass-passive=""><div className="tblu-sidebar__brand">{brand}</div>{nav(false)}</GlassCard>
+      <GlassCard surfaceRole="chrome" className="tblu-sidebar__surface tblu-shell__surface" data-glass-passive=""><div className="tblu-sidebar__brand">{brand}</div>{nav(false)}</GlassCard>
       {mode === 'expanded' && resizeHandle(false)}
     </aside>
     <div className="tblu-shell__work">
-      <GlassCard as="header" className="tblu-shell__header tblu-shell__surface" data-glass-stage="" data-glass-passive="">
+      <GlassCard as="header" surfaceRole="chrome" className="tblu-shell__header tblu-shell__surface" data-glass-stage="" data-glass-passive="">
         <div className="tblu-shell__desktop-toggle" onPointerEnter={event => showPreview(event.pointerType)} onPointerLeave={hidePreview}><GlassButton size="sm" pull={false} aria-controls={`${id}-sidebar`} aria-expanded={mode !== 'hidden' || preview} aria-label={labels[nextMode]} title={labels[nextMode]}
           className="tblu-shell__nav-trigger" onClick={() => { setPeek(false); onModeChange(nextMode) }}><ModeIcon size={17} /></GlassButton></div>
         <div className="tblu-shell__mobile-toggle"><GlassButton size="sm" pull={false} aria-label={labels.open} aria-haspopup="dialog" aria-expanded={drawerOpen}
@@ -184,7 +184,7 @@ export function SidebarLayout({ mode, cycle, width, onWidthChange, onModeChange,
         if (backdropPress.current && event.currentTarget === event.target) drawer.current?.close()
         backdropPress.current = false
       }}>
-      <GlassCard className="tblu-sidebar-drawer__content tblu-shell__surface" data-glass-passive="">
+      <GlassCard surfaceRole="chrome" className="tblu-sidebar-drawer__content tblu-shell__surface" data-glass-passive="">
         <div className="tblu-sidebar__brand" autoFocus tabIndex={-1}>{brand}</div>
         {nav(true)}
       </GlassCard>

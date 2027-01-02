@@ -26,6 +26,7 @@
   --tblu-border-default: rgb(20 29 47 / 0.13);
   --tblu-border-strong: rgb(20 29 47 / 0.22);
   --tblu-highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.72);
+  --tblu-frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.26) 0%, transparent 48%);
   --tblu-shadow-1: 0 1px 2px rgb(15 23 42 / 0.05), 0 1px 1px rgb(15 23 42 / 0.03), var(--tblu-highlight-top);
   --tblu-shadow-2: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.05), var(--tblu-highlight-top);
   --tblu-shadow-3: 0 16px 40px -8px rgb(15 23 42 / 0.14), 0 4px 12px -2px rgb(15 23 42 / 0.06), var(--tblu-highlight-top);
@@ -37,6 +38,7 @@
   --tblu-hover: #323e5310;
   --tblu-accent-base: #3291ff;
   --tblu-accent: color-mix(in srgb, var(--tblu-accent-base) 62%, #050e25);
+  --tblu-focus-ring: 0 0 0 2px var(--tblu-surface-base), 0 0 0 4px var(--tblu-accent-base);
   --tblu-success: #16805a;
   --tblu-success-soft: color-mix(in srgb, var(--tblu-success) 13%, transparent);
   --tblu-success-border: color-mix(in srgb, var(--tblu-success) 32%, var(--tblu-border-default));
@@ -100,6 +102,7 @@
   --tblu-border-default: rgb(205 220 255 / 0.14);
   --tblu-border-strong: rgb(205 220 255 / 0.24);
   --tblu-highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --tblu-frost-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, transparent 44%);
   --tblu-shadow-1: 0 1px 2px rgb(0 0 0 / 0.34), var(--tblu-highlight-top);
   --tblu-shadow-2: 0 6px 18px -4px rgb(0 0 0 / 0.48), 0 2px 6px -1px rgb(0 0 0 / 0.32), var(--tblu-highlight-top);
   --tblu-shadow-3: 0 20px 48px -10px rgb(0 0 0 / 0.68), 0 6px 16px -4px rgb(0 0 0 / 0.44), var(--tblu-highlight-top);
@@ -135,7 +138,30 @@
     border-color: rgb(215 230 255 / 15%);
   }
 }
-:where(.tblu-shell, .tblu-picker) :focus-visible { outline: 2px solid var(--tblu-accent); outline-offset: 3px; }
+:where(.tblu-shell, .tblu-picker) :focus-visible { outline: none; box-shadow: var(--tblu-focus-ring); }
+@media (forced-colors: active) {
+  :where(.tblu-shell, .tblu-picker) :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; box-shadow: none; }
+}
+.tblu-glass-card-shadow {
+  z-index: -2;
+  box-shadow: 0 10px 28px -8px rgb(15 23 42 / 0.09), 0 2px 8px -2px rgb(15 23 42 / 0.04);
+}
+[data-glass-role=chrome] > .tblu-glass-card-shadow {
+  box-shadow: 0 16px 38px -8px rgb(15 23 42 / 0.12), 0 4px 12px -2px rgb(15 23 42 / 0.05);
+}
+:root[data-theme="dark"] .tblu-glass-card-shadow {
+  box-shadow: 0 14px 32px -10px rgb(0 0 0 / 0.44);
+}
+:root[data-theme="dark"] [data-glass-role=chrome] > .tblu-glass-card-shadow {
+  box-shadow: 0 20px 44px -10px rgb(0 0 0 / 0.56);
+}
+:root[data-tblu-material=solid] .tblu-glass-card-shadow,
+:root[data-tblu-material=frosted] [data-glass-role=content] > .tblu-glass-card-shadow {
+  opacity: 0;
+}
+:root[data-tblu-material=frosted] [data-glass-role=chrome] > .tblu-glass-card-shadow {
+  box-shadow: var(--tblu-shadow-2);
+}
 /* Clip the scrolling content only. The glass canvas includes a shadow and a moving neck. */
 [data-glass-popup], [data-glass-submenu] {
   border-radius: var(--tblu-menu-radius);
@@ -845,13 +871,18 @@ canvas[data-glass-fallback] + .tblu-checkbox-fallback {
 @keyframes tblu-detail-drawer-bottom { from { translate: 0 36px; opacity: 0; } }
 :where(:root[data-tblu-material=frosted]) :where(.tblu-glass-base, .tblu-glass-textarea, [data-glass-popup][data-glass-off], [data-glass-layered-search]:not([data-glass-ready])) {
   background: var(--tblu-frost-background, color-mix(in srgb, var(--tblu-surface-base) 70%, transparent));
-  -webkit-backdrop-filter: var(--tblu-frost-filter, blur(15px) saturate(1.3));
-  backdrop-filter: var(--tblu-frost-filter, blur(15px) saturate(1.3));
+  background-image: var(--tblu-frost-sheen);
+  -webkit-backdrop-filter: var(--tblu-frost-filter, blur(15px) saturate(1.42));
+  backdrop-filter: var(--tblu-frost-filter, blur(15px) saturate(1.42));
   border-color: var(--tblu-border-default);
   box-shadow: var(--tblu-shadow-1);
 }
+:where(:root[data-tblu-material=frosted]) :where(button, a, [role=button], [role=combobox]).tblu-glass-base:not(:disabled):not([aria-disabled=true]):hover {
+  border-color: var(--tblu-border-strong);
+}
 :where(:root[data-tblu-material=frosted]) :where([data-glass-popup][data-glass-off], .tblu-floating-toolbar) {
   background: color-mix(in srgb, var(--tblu-surface-elevated) 84%, transparent);
+  background-image: var(--tblu-frost-sheen);
   box-shadow: var(--tblu-shadow-3);
 }
 :where(:root[data-tblu-material=solid]) :where(.tblu-glass-base, .tblu-glass-textarea, [data-glass-popup][data-glass-off], [data-glass-layered-search]:not([data-glass-ready])) {
@@ -863,6 +894,12 @@ canvas[data-glass-fallback] + .tblu-checkbox-fallback {
 }
 :where(:root[data-tblu-material=solid]) :where(button, a, [role=button], [role=combobox], [data-glass-field]).tblu-glass-base {
   background: var(--tblu-surface-elevated);
+}
+:where(:root[data-tblu-material=solid]) :where(button, a, [role=button], [role=combobox]).tblu-glass-base:not(:disabled):not([aria-disabled=true]):hover {
+  border-color: var(--tblu-border-strong);
+}
+:where(:root[data-tblu-material=solid]) :where(button, a, [role=button], [role=combobox]).tblu-glass-base:not(:disabled):not([aria-disabled=true]):active {
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12);
 }
 :where(:root[data-tblu-material=solid]) :where([data-glass-popup][data-glass-off], .tblu-floating-toolbar) {
   background: var(--tblu-surface-elevated);

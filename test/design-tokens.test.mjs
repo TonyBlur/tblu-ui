@@ -10,6 +10,12 @@ import {
   requiredSharedTokens,
   contrastRatio,
 } from '../src/tokens/foundation.mjs';
+import {
+  liquidOptics,
+  liquidContentOptics,
+  liquidTint,
+  liquidContentTint,
+} from '../src/glass/liquid-material.ts';
 
 function extractTokens(cssBlock) {
   const map = new Map();
@@ -98,8 +104,26 @@ test('Built library/styles.css and library/dom-styles.css both emit the unified 
     '--tblu-text-base:',
     '--tblu-text-lg:',
     '--tblu-text-2xl:',
+    '--tblu-frost-sheen:',
+    '--tblu-focus-ring:',
   ]) {
     assert.ok(reactBuilt.includes(token), `library/styles.css must emit ${token}`);
     assert.ok(domBuilt.includes(token), `library/dom-styles.css must emit ${token}`);
   }
+  assert.ok(reactBuilt.includes('saturate(1.42)'), 'library/styles.css must emit upgraded Frosted saturate(1.42)');
+  assert.ok(domBuilt.includes('saturate(1.42)'), 'library/dom-styles.css must emit upgraded Frosted saturate(1.42)');
+  assert.ok(reactBuilt.includes('.tblu-glass-card-shadow'), 'library/styles.css must control card shadow via .tblu-glass-card-shadow');
+});
+
+test('Liquid Glass separates calm content-layer optics from vibrant control/chrome optics', () => {
+  assert.ok(liquidContentTint > liquidTint, 'Content cards must carry a calmer tint floor than floating controls');
+  assert.ok(liquidContentOptics.refraction < liquidOptics.refraction, 'Content refraction must be calmer than chrome');
+  assert.ok(liquidContentOptics.dispersion < liquidOptics.dispersion, 'Content dispersion must be calmer than chrome');
+  assert.ok(liquidContentOptics.rim < liquidOptics.rim, 'Content rim intensity must be calmer than chrome');
+  assert.ok(liquidContentOptics.fresnel < liquidOptics.fresnel, 'Content fresnel must be calmer than chrome');
+  assert.ok(liquidContentOptics.mirror < liquidOptics.mirror, 'Content mirror reflection must be calmer than chrome');
+
+  const domMaterialSource = fs.readFileSync(new URL('../src/dom/material.js', import.meta.url), 'utf8');
+  assert.match(domMaterialSource, /liquidContentOptics/, 'DOM material engine must apply liquidContentOptics to content cards');
+  assert.match(domMaterialSource, /liquidContentTint/, 'DOM material engine must apply liquidContentTint to content cards');
 });

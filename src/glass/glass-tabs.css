@@ -42,7 +42,7 @@
 .tblu-glass-tabs__item:hover { color: inherit; }
 .tblu-glass-tabs__item[aria-checked=true] { color: color-mix(in srgb, var(--tblu-accent, var(--tblu-color-accent-ink, #185fc3)) 82%, #050e25); }
 :where([data-theme=dark]) .tblu-glass-tabs__item[aria-checked=true] { color: var(--tblu-accent, var(--tblu-color-accent-ink, #98c9ff)); }
-.tblu-glass-tabs__item:focus-visible { outline: 2px solid #3291ff; outline-offset: 2px; }
+.tblu-glass-tabs__item:focus-visible { outline: none; box-shadow: var(--tblu-focus-ring, 0 0 0 2px #f8f9fc, 0 0 0 4px #3291ff); }
 .tblu-glass-tabs__highlight {
   position: absolute;
   inset: 0;

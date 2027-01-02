@@ -13,7 +13,8 @@ export { GlassActionButton, type GlassActionButtonProps, type GlassActionState, 
 export { GlassTabs, type GlassTabsProps, type GlassTabOption } from './glass-tabs'
 export { GlassBadge, type GlassBadgeProps } from './glass-badge'
 export { GlassSlideToConfirm, type GlassSlideToConfirmProps, type GlassSlideState, type GlassSlideSize } from './glass-slide-to-confirm'
-export { GlassCard, type GlassCardProps } from './glass-card'
+export { GlassCard, type GlassCardProps, type GlassSurfaceRole } from './glass-card'
+export { liquidOptics, liquidContentOptics, liquidTint, liquidContentTint } from './liquid-material'
 export {
   GlassButtonGroup,
   GlassButtonGroupItem,

@@ -51,7 +51,8 @@ Shape is configurable per component family through `ui.setTheme({radii:{...}})` 
 | Typography | `--tblu-font-body`, `--tblu-text-xs` .. `--tblu-text-2xl`, `--tblu-tracking-tight/normal/wide` | Base type scale belongs to the framework with tabular numerals on counters/metrics and balanced wrapping on headings. |
 | Spacing | `--tblu-space-1` .. `--tblu-space-8` | Strictly use the 4px spatial grid (`4 / 8 / 12 / 16 / 20 / 24 / 32 px`). Do not invent arbitrary odd-pixel gaps (`7px`, `9px`, `13px`, `15px`, `25px`). |
 | Motion | `--tblu-duration-press/exit/enter/modal`, `--tblu-motion-enter`, `--tblu-motion-exit`, `--tblu-ease` | Use shared asymmetric timings (exit faster than enter) and honor both explicit and system reduced-motion preferences. |
-| Material | `--tblu-lens-blur`, `--tblu-lens-brightness`, `--tblu-shadow-control`, `--tblu-shadow-floating` | Use material API/configuration; do not fake a second rim with extra borders. |
+| Material | `--tblu-lens-blur`, `--tblu-lens-brightness`, `--tblu-frost-sheen`, `--tblu-shadow-control`, `--tblu-shadow-floating` | Liquid Glass separates floating chrome/controls (`surfaceRole="chrome"`, `liquidOptics`) from calm reading cards (`surfaceRole="content"`, `liquidContentOptics`). Frosted uses satin top sheen + `saturate(1.42)`; Solid uses crisp hairline borders + hover/press tactility without double-stacked shadows. |
+| Focus | `--tblu-focus-ring` | Unified double-ring `:focus-visible` (`2px` base-surface offset + `2px` `--tblu-accent-base` outer ring, preserving `forced-colors` `Highlight` outline) across React and DOM. |
 
 Public API preferences are validated and applied consistently. Treat implementation-only optics variables as private. A token change affects the whole theme and must be reviewed across the state matrix.
 

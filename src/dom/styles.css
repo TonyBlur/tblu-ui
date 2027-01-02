@@ -27,27 +27,38 @@
 .tblu-root[data-tblu-theme=light] { color-scheme: light; }
 .tblu-root[data-tblu-material=liquid] [data-tblu-glass-surface]:not([data-glass-ready]) { -webkit-backdrop-filter: blur(var(--tblu-lens-blur, 3px)); backdrop-filter: blur(var(--tblu-lens-blur, 3px)); }
 .tblu-root[data-tblu-material=frosted] :is([data-tblu-surface], .tblu-card, .tblu-panel, .tblu-overlay-panel, .tblu-dialog, .tblu-sidebar, .tblu-floating-header, .tblu-floating-toolbar, .tblu-list-group):not([data-tblu-variant=quiet]) {
+  background-image: var(--tblu-frost-sheen);
   -webkit-backdrop-filter: var(--tblu-frost-filter);
   backdrop-filter: var(--tblu-frost-filter);
 }
 .tblu-root[data-tblu-material=frosted] :is(.tblu-overlay-panel, .tblu-dialog, .tblu-floating-toolbar, .tblu-toast) {
   background: var(--tblu-frost-overlay-background);
+  background-image: var(--tblu-frost-sheen);
 }
 .tblu-root[data-tblu-material=frosted] :is(.tblu-glass-base, [data-glass-popup][data-glass-off]) {
   background: var(--tblu-frost-background);
+  background-image: var(--tblu-frost-sheen);
   -webkit-backdrop-filter: var(--tblu-frost-filter);
   backdrop-filter: var(--tblu-frost-filter);
   border-color: var(--tblu-color-border);
 }
 .tblu-root[data-tblu-material=frosted] [data-glass-popup][data-glass-off] {
   background: var(--tblu-frost-overlay-background);
+  background-image: var(--tblu-frost-sheen);
 }
 .tblu-root[data-tblu-material=solid] :is([data-tblu-surface], .tblu-card, .tblu-panel, .tblu-overlay-panel, .tblu-dialog, .tblu-sidebar, .tblu-floating-header, .tblu-floating-toolbar, .tblu-list-group) {
+  background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
 .tblu-root[data-tblu-material=solid] :is(.tblu-button, .tblu-icon-button, .tblu-input, .tblu-control, .tblu-search):not([data-tblu-variant=primary]):not([data-tblu-variant=danger]):not([data-tblu-variant=quiet]) {
   background: var(--tblu-surface-elevated);
+}
+.tblu-root:is([data-tblu-material=solid], [data-tblu-material=frosted]) :is(.tblu-button, .tblu-icon-button):not(:disabled):not([aria-disabled=true]):not([data-tblu-variant=quiet]):hover {
+  box-shadow: inset 0 0 0 1px var(--tblu-border-strong), var(--tblu-shadow-1);
+}
+.tblu-root[data-tblu-material=solid] :is(.tblu-button, .tblu-icon-button):not(:disabled):not([aria-disabled=true]):not([data-tblu-variant=quiet]):active {
+  box-shadow: inset 0 0 0 1px var(--tblu-border-strong), inset 0 1px 2px rgb(0 0 0 / 0.12);
 }
 .tblu-root[data-tblu-material=solid] :is(.tblu-glass-base, [data-glass-popup][data-glass-off]) {
   background: var(--tblu-color-surface);

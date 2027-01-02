@@ -1,5 +1,19 @@
 # Verification notes
 
+## `0.7.0` three-material craft polish & unified double-ring focus (`main`, 2027-01-02)
+
+- **Liquid Glass control-vs-content optical separation (React + DOM)**:
+  - Exported `liquidContentOptics` (`refraction: 0.55, dispersion: 0.04, rim: 0.55, fresnel: 0.38, inner: 0.16, reflection: 0.42, mirror: 0.25`) and `liquidContentTint = 0.78` in `src/glass/liquid-material.ts` (re-exported via `src/glass/index.ts`).
+  - Added `surfaceRole?: 'content' | 'chrome'` (`GlassSurfaceRole`, `data-glass-role`) on `GlassCard` (`src/glass/glass-card.tsx`), marked shell chrome (`sidebar`, `topbar`, `drawer`) as `surfaceRole="chrome"` in `src/sidebar.tsx`, and wired DOM content cards (`data-tblu-surface="card"`) in `src/dom/material.js` to apply `liquidContentOptics` + `liquidContentTint` automatically.
+  - Replaced hardcoded inline `55.9px` drop shadow on `GlassCard` with `.tblu-glass-card-shadow` governed by material & role CSS (`opacity: 0` in Solid and Frosted content cards, eliminating double shadows on cards and nested `StatCard`s).
+- **Frosted satin sheen, Solid precision & unified double-ring `:focus-visible`**:
+  - Added shared `--tblu-frost-sheen` (Light 26% / Dark 6% top highlight gradient) and upgraded Frosted `backdrop-filter` saturation to `saturate(1.42)` across `src/styles.css`, `src/dom/tokens.css`, `src/dom/styles.css`, `src/dom/index.js`, and `src/studio/materials.ts`.
+  - Upgraded Solid and Frosted interactive controls with `:hover` border brightening (`--tblu-border-strong`) and Solid `:active` press depression (`inset 0 1px 2px rgb(0 0 0 / 0.12)`).
+  - Unified double-ring `:focus-visible` (`--tblu-focus-ring: 0 0 0 2px var(--tblu-surface-base), 0 0 0 4px var(--tblu-accent-base)`) across React (`src/styles.css`, `GlassButton`, `glass-tabs.css`) and DOM (`src/dom/tokens.css`, `src/dom/styles.css`), preserving `forced-colors` `Highlight` outline.
+- **Verification**:
+  - `npm run check`, `npm run build:library`, `npm test` (170/170 passing, including `test/design-tokens.test.mjs` optical-separation & token emission assertions and `test/package-contract.test.mjs` `GlassSurfaceRole` `.d.ts` contract), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.7.0.tgz`, 123 files, `879.4 kB`, SHA-256 `064690010ED695E8864DE8C6D7F0884D30C0ED388D3ED290C67D393D8B22B1C7`).
+  - Live Chromium visual verification (`http://127.0.0.1:8791/`, `1280×860`, 0 console/page errors) across Liquid Light/Dark (`#/overview`, `#/actions`), Frosted Light/Dark (`#/overview`, `#/content`), and Solid Light/Dark (`#/actions`, `#/content`) confirming `data-glass-role` separation, zero double shadows on content cards/`StatCard`, and crisp `--tblu-focus-ring` double-ring on keyboard `Tab`.
+
 ## `0.6.0` unified design token foundation, 4-tier surface depth & WCAG AA contrast contract (`main`, 2027-01-02)
 
 - **Single Source of Truth across React (`src/styles.css`) & DOM (`src/dom/tokens.css`, `src/dom/theme.mjs`)**:

@@ -255,6 +255,23 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
 
+### 2027-01-02 · `0.7.0` 三材质质感精细化（Liquid 控件/内容光学分层、Frosted 缎面光感、Solid 精准触感与双端统一双环焦点，无 Breaking Change）
+
+- **核心升级（React + DOM 双端生效，无需业务侧改动代码）**：
+  1. **Liquid Glass 控件层 vs 内容层光学分离（对齐 Apple HIG）**：
+     - 新增克制阅读卡片光学配置 `liquidContentOptics`（降低折射/色散/边缘光晕与镜面反射）与 `liquidContentTint = 0.78`；
+     - React `GlassCard` 新增可选 `surfaceRole?: 'content' | 'chrome'`（输出 `data-glass-role`，顶栏/侧栏/抽屉标记为 `chrome` 保留灵动高光，内容卡片默认 `content` 保持静谧易读）；DOM 适配层 `createMaterial` 对普通 `.tblu-card`（`data-tblu-surface="card"` 且非 `data-tblu-optics="lens"`）自动启用内容层克制光学；
+     - 将原 `GlassCard` 硬编码的 `55.9px` 内联阴影迁移至 `.tblu-glass-card-shadow` 并交由材质样式接管，彻底消除 Solid 与 Frosted 内容卡片及嵌套 `StatCard` 的多余双层阴影。
+  2. **Frosted 缎面高光与 Solid 精准触感**：
+     - 双端新增 `--tblu-frost-sheen` 顶部缎面光泽渐变，并将 Frosted 背景滤波饱和度统一升级为 `saturate(1.42)`（覆盖 CSS 与 DOM `mountUI` 运行时令牌）；
+     - Solid 与 Frosted 交互控件补齐 `:hover` 细边提亮（`--tblu-border-strong`），Solid 按压态补齐微内凹触感（`inset 0 1px 2px rgb(0 0 0 / 0.12)`）。
+  3. **双端统一双环键盘焦点（`--tblu-focus-ring`）**：
+     - React（`src/styles.css`、`GlassButton`、`glass-tabs.css`）与 DOM（`src/dom/tokens.css`、`src/dom/styles.css`）统一采用 `2px` 底色隔离环 + `2px` 强调色外环（`--tblu-focus-ring`），消除硬编码 `#3291FF` 焦点样式并保留高对比度模式 `Highlight` 轮廓。
+- **最新交付包信息（`0.7.0`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.7.0.tgz`（`@tblu/ui@0.7.0`，`879.4 kB`，123 files）
+  - SHA-256：`064690010ED695E8864DE8C6D7F0884D30C0ED388D3ED290C67D393D8B22B1C7`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（170/170，含 `test/design-tokens.test.mjs` 光学分层与双端令牌契约断言及 `GlassSurfaceRole` `.d.ts` 校验）、`npm run build`、`npm pack --ignore-scripts`、Chromium 深浅双主题 × 液态/磨砂/实色三材质与键盘 `Tab` 焦点实机验收（0 报错）。
+
 ### 2027-01-02 · `0.6.0` 统一设计令牌底座（React + DOM 单一真理源、四级表面深度、三档精度细边、语义色阶与 WCAG AA 对比度门禁，无 Breaking Change）
 
 - **核心升级（React + DOM 完全对齐，所有旧令牌别名 100% 向下兼容）**：

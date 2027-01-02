@@ -96,7 +96,7 @@ export function GlassButton({
   // (the stylesheet's order, not the class order, would otherwise decide which one wins).
   const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
-  const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 aria-busy:cursor-progress aria-busy:opacity-80 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
+  const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-(--tblu-accent-base,#3291FF) focus-visible:ring-offset-2 focus-visible:ring-offset-(--tblu-surface-base,#f8f9fc) disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 aria-busy:cursor-progress aria-busy:opacity-80 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
   const spinnerSize = size === 'sm' ? 'xs' : size === 'xl' ? 'md' : 'sm'
   const leadingIcon = loading ? <Spinner size={spinnerSize} decorative /> : iconPosition === 'start' ? icon : null
   const trailingIcon = !loading && iconPosition === 'end' ? icon : null

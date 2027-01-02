@@ -1,6 +1,6 @@
 import { attachGlassLayer, GLASS_CSS } from '../glass/glass-layer';
 import { createMorph, GLASS_POPUP_CSS } from '../glass/glass-popup';
-import { liquidBlur, liquidOptics, liquidTint } from '../glass/liquid-material';
+import { liquidBlur, liquidContentOptics, liquidContentTint, liquidOptics, liquidTint } from '../glass/liquid-material';
 import { getGlassEngine } from '../glass/engine';
 
 const instances = new WeakMap();
@@ -50,16 +50,18 @@ function stateFor(host) {
   };
   const flat = host.dataset.tbluSurface !== 'control' || host.classList.contains('tblu-control') || host.matches('label, form, .tblu-search, .global-search');
   const field = host.matches('.tblu-control-input, .tblu-control-textarea, .tblu-search, .global-search');
+  const contentCard = host.dataset.tbluSurface === 'card' && host.dataset.tbluOptics !== 'lens';
+  const baseOptics = contentCard ? liquidContentOptics : liquidOptics;
   const reduced = theme.dataset.tbluMotion === 'reduced';
   return {
     material: host.matches('[data-tblu-variant=primary], [data-tblu-variant=danger]') ? 'tinted' : 'clear',
     live: host.hasAttribute('data-tblu-live') || host.hasAttribute('data-glass-live'), roomX: 0, roomY: 0, fixedWidth: false,
     swell: (!flat || field) && !reduced, pull: !flat && !field && !reduced,
     dropletRef: { current: 'none' },
-    tuneRef: { current: { tint: liquidTint, blur: read('--tblu-lens-blur', liquidBlur), optics: {
-      ...liquidOptics,
-      refraction: read('--tblu-refraction', liquidOptics.refraction),
-      dispersion: read('--tblu-dispersion', liquidOptics.dispersion),
+    tuneRef: { current: { tint: contentCard ? liquidContentTint : liquidTint, blur: read('--tblu-lens-blur', liquidBlur), optics: {
+      ...baseOptics,
+      refraction: read('--tblu-refraction', liquidOptics.refraction) * (contentCard ? (liquidContentOptics.refraction ?? 0.55) : 1),
+      dispersion: read('--tblu-dispersion', liquidOptics.dispersion) * (contentCard ? 0.35 : 1),
     } }},
     pulseHoldRef: { current: undefined }, pokeRef: { current: null }, pulseRef: { current: null }, nodRef: { current: null },
   };

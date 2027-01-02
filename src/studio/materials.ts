@@ -10,7 +10,7 @@ export function studioCardMaterial(material: StudioMaterial, optics: StudioOptic
     blur: optics.blur,
     optics: { refraction: optics.bend, dispersion: optics.dispersion, rim: optics.rim },
     style: material === 'frosted' ? {
-      backdropFilter: `blur(${optics.blur * 3}px) saturate(1.3)`,
+      backdropFilter: `blur(${optics.blur * 3}px) saturate(1.42)`,
       backgroundColor: `color-mix(in srgb, var(--tblu-panel) ${optics.tint * 100}%, transparent)`,
     } : undefined,
   }

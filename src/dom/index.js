@@ -60,7 +60,7 @@ async function initialize(root, options) {
     themeRoot.style.setProperty('--tblu-motion-enter',duration+'ms');themeRoot.style.setProperty('--tblu-motion-exit',Math.round(duration*.6875)+'ms');themeRoot.style.setProperty('--tblu-motion-press',Math.round(duration*.375)+'ms');themeRoot.style.setProperty('--tblu-motion-distance',config.motionDistance+'px');themeRoot.style.setProperty('--tblu-press-scale',String(config.motion==='reduced'?1:config.pressScale));
     themeRoot.style.setProperty('--tblu-color-accent',config.accent);
     themeRoot.style.setProperty('--tblu-lens-blur',`${config.blur}px`);
-    themeRoot.style.setProperty('--tblu-frost-filter',`blur(${config.blur * 3}px) saturate(1.3)`);
+    themeRoot.style.setProperty('--tblu-frost-filter',`blur(${config.blur * 3}px) saturate(1.42)`);
     themeRoot.style.setProperty('--tblu-frost-background','color-mix(in srgb,var(--tblu-color-surface) 68%,transparent)');
     themeRoot.style.setProperty('--tblu-refraction',String(config.refraction));
     themeRoot.style.setProperty('--tblu-dispersion',String(config.dispersion));

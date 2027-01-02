@@ -72,6 +72,8 @@ export const requiredSharedTokens = Object.freeze([
   ...Object.keys(typeScale),
   ...Object.keys(motionDurations),
   '--tblu-highlight-top',
+  '--tblu-frost-sheen',
+  '--tblu-focus-ring',
   '--tblu-shadow-1',
   '--tblu-shadow-2',
   '--tblu-shadow-3',

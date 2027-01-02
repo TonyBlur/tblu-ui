@@ -131,11 +131,11 @@ test('frosted material applies frost tokens, updates blur dynamically, and resto
   const ui=await mountUI(root,{enhanceNative:false,material:'frosted',blur:5});
   assert.equal(ui.theme.material,'frosted');
   assert.equal(root.getAttribute('data-tblu-material'),'frosted');
-  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(15px) saturate(1.3)');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(15px) saturate(1.42)');
   assert.equal(root.style.getPropertyValue('--tblu-frost-background'),'color-mix(in srgb,var(--tblu-color-surface) 68%,transparent)');
   ui.setTheme({material:'solid',blur:4});
   assert.equal(root.getAttribute('data-tblu-material'),'solid');
-  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(12px) saturate(1.3)');
+  assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'blur(12px) saturate(1.42)');
   await ui.destroy();
   assert.equal(root.hasAttribute('data-tblu-material'),false);
   assert.equal(root.style.getPropertyValue('--tblu-frost-filter'),'none');

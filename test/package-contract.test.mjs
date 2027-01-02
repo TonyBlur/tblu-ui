@@ -33,6 +33,9 @@ test('package.json exports resolve to existing built files when library is built
   assert.match(popoverTypes, /persistentTrigger\?:\s*boolean/, 'GlassPopoverProps must expose persistentTrigger');
   const glassIndexTypes = fs.readFileSync(new URL('../library/types/glass/index.d.ts', import.meta.url), 'utf8');
   assert.match(glassIndexTypes, /GlassSurfaceContext/, 'Public glass entry must export GlassSurfaceContext');
+  assert.match(glassIndexTypes, /GlassSurfaceRole/, 'Public glass entry must export GlassSurfaceRole');
+  const glassCardTypes = fs.readFileSync(new URL('../library/types/glass/glass-card.d.ts', import.meta.url), 'utf8');
+  assert.match(glassCardTypes, /surfaceRole\?:\s*GlassSurfaceRole/, 'GlassCardProps must expose surfaceRole');
   const progressTypes = fs.readFileSync(new URL('../library/types/progress.d.ts', import.meta.url), 'utf8');
   for (const symbol of ['Progress', 'CircularProgress', 'Spinner', 'Skeleton']) {
     assert.match(progressTypes, new RegExp(`export declare function ${symbol}\\b`), `progress.d.ts must export ${symbol}`);
