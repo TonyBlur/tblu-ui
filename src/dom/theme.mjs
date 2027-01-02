@@ -6,7 +6,7 @@ export function normalizeRadii(value={}){
   return Object.freeze({...radiusDefaults,...value});
 }
 export function normalizeTheme(value = {}) {
-  const result = {theme:'system',material:'liquid',motion:'full',lighting:true,accent:'#0284c7',blur:3,contrast:.18,refraction:1,dispersion:.12,motionDuration:320,motionDistance:14,pressScale:.97,textOverflow:'wrap',...value};
+  const result = {theme:'system',material:'liquid',motion:'full',lighting:true,accent:'#3291ff',blur:3,contrast:.18,refraction:1,dispersion:.12,motionDuration:320,motionDistance:14,pressScale:.97,textOverflow:'wrap',...value};
   if (!['system','light','dark'].includes(result.theme) || !['liquid','frosted','solid'].includes(result.material) || !['full','reduced'].includes(result.motion) || !/^#[0-9a-f]{6}$/i.test(result.accent)) throw new TypeError('Invalid UI theme');
   if (typeof result.lighting !== 'boolean') throw new TypeError('Invalid lighting option');
   for (const [key,min,max] of [['blur',1,16],['contrast',0,.4],['refraction',0,2],['dispersion',0,.3],['motionDuration',100,1000],['motionDistance',0,48],['pressScale',.9,1]]) if (!Number.isFinite(result[key]) || result[key] < min || result[key] > max) throw new TypeError(`Invalid ${key}`);

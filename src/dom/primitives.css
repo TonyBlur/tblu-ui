@@ -30,9 +30,9 @@
   .tblu-status { display:inline-flex; gap:6px; align-items:center; border-radius:999px; padding:4px 10px; color:var(--tblu-status-color,var(--tblu-color-accent-ink)); background:color-mix(in srgb,var(--tblu-status-color,var(--tblu-color-accent)) 10%,transparent); font-size:12px; }
   /* Keep empty live outputs available to assistive tools without painting a blank badge. */
   output.tblu-status:empty { position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0; }
-  [data-status=success] { --tblu-status-color:var(--tblu-color-success,#369d84); }
-  [data-status=warning] { --tblu-status-color:var(--tblu-color-warning,#c38c36); }
-  [data-status=danger],[data-status=error] { --tblu-status-color:var(--tblu-color-danger); }
+  [data-status=success] { --tblu-status-color:var(--tblu-success); }
+  [data-status=warning] { --tblu-status-color:var(--tblu-warning); }
+  [data-status=danger],[data-status=error] { --tblu-status-color:var(--tblu-danger); }
   [data-status=info] { --tblu-status-color:var(--tblu-color-accent-ink); }
   .tblu-alert { display:flex; align-items:start; gap:12px; padding:16px; border-radius:20px; background:color-mix(in srgb,var(--tblu-status-color,var(--tblu-color-accent)) 9%,var(--tblu-menu-fill)); color:var(--tblu-color-text); }
   .tblu-alert>svg { width:20px; height:20px; flex-shrink:0; color:var(--tblu-status-color,var(--tblu-color-accent-ink)); }
@@ -49,7 +49,7 @@
   .tblu-empty h3,.tblu-empty p { margin:0; }
   .tblu-dialog { --tblu-surface-position:fixed; position:fixed; inset:0; margin:auto; height:fit-content; max-width:min(var(--tblu-dialog-width,640px),calc(100vw - 32px)); width:100%; max-height:calc(100dvh - 48px); overflow:auto; padding:24px; box-shadow:var(--tblu-shadow-floating); }
   .tblu-dialog::backdrop { background:#10222b55; -webkit-backdrop-filter:blur(var(--tblu-dialog-backdrop-blur,5px)); backdrop-filter:blur(var(--tblu-dialog-backdrop-blur,5px)); }
-  .tblu-root [data-tblu-elevation="2"] { --tblu-surface-fill:var(--tblu-menu-fill); }
+  .tblu-root [data-tblu-elevation="2"] { --tblu-surface-fill:var(--tblu-surface-elevated); box-shadow:var(--tblu-shadow-2); }
   .tblu-dialog-header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px; padding:0; border:0; background:transparent; position:relative; }
   .tblu-dialog-header h2 { margin:0; font-size:20px; }
   .tblu-dialog-body { min-width:0; padding:0; }

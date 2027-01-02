@@ -43,12 +43,14 @@ Shape is configurable per component family through `ui.setTheme({radii:{...}})` 
 
 | Family | Public examples | Rule |
 | --- | --- | --- |
-| Color | `--tblu-color-bg`, `--tblu-color-surface`, `--tblu-color-text`, `--tblu-color-muted`, `--tblu-color-accent`, `--tblu-color-danger`, `--tblu-color-border` | Use semantic variables instead of per-screen colors. |
+| Surface Depth | `--tblu-surface-canvas`, `--tblu-surface-sunken`, `--tblu-surface-base`, `--tblu-surface-elevated` | Four-tier surface ladder shared identically by React and DOM (`canvas -> sunken -> base -> elevated`). |
+| Color & Contrast | `--tblu-ink-primary`, `--tblu-ink-secondary`, `--tblu-ink-tertiary`, `--tblu-accent-base`, `--tblu-success`, `--tblu-warning`, `--tblu-danger` (+ `-soft` / `-border`) | Single canonical palette (`src/tokens/foundation.mjs`) verified for WCAG 2.1 AA/AAA contrast on base surfaces; never hardcode per-screen semantic hex values. |
+| Borders & Elevation | `--tblu-border-subtle`, `--tblu-border-default`, `--tblu-border-strong`, `--tblu-highlight-top`, `--tblu-shadow-1..3` | Use three hairline border tiers, top catchlight rim, and layered key+ambient shadows instead of heavy single drop shadows. |
 | Geometry | `--tblu-radius-control`, `--tblu-radius-card`, `--tblu-radius-panel` | Geometry is a system rule; do not replace it on an individual control. |
 | Size | `--tblu-control-sm`, `--tblu-control-height`, `--tblu-control-lg` | Small: 32 px; medium: 40 px; large: 48 px. Text and icon controls at the same size have equal height. |
-| Typography | `--tblu-font-body`, `--tblu-font-size`, `--tblu-line-height` | Base typography belongs to the framework; content headings may use the application layer. |
+| Typography | `--tblu-font-body`, `--tblu-text-xs` .. `--tblu-text-2xl`, `--tblu-tracking-tight/normal/wide` | Base type scale belongs to the framework with tabular numerals on counters/metrics and balanced wrapping on headings. |
 | Spacing | `--tblu-space-1` .. `--tblu-space-8` | Strictly use the 4px spatial grid (`4 / 8 / 12 / 16 / 20 / 24 / 32 px`). Do not invent arbitrary odd-pixel gaps (`7px`, `9px`, `13px`, `15px`, `25px`). |
-| Motion | `--tblu-motion-enter`, `--tblu-motion-exit`, `--tblu-motion-press`, `--tblu-ease` | Use shared timings and honor both explicit and system reduced-motion preferences. |
+| Motion | `--tblu-duration-press/exit/enter/modal`, `--tblu-motion-enter`, `--tblu-motion-exit`, `--tblu-ease` | Use shared asymmetric timings (exit faster than enter) and honor both explicit and system reduced-motion preferences. |
 | Material | `--tblu-lens-blur`, `--tblu-lens-brightness`, `--tblu-shadow-control`, `--tblu-shadow-floating` | Use material API/configuration; do not fake a second rim with extra borders. |
 
 Public API preferences are validated and applied consistently. Treat implementation-only optics variables as private. A token change affects the whole theme and must be reviewed across the state matrix.

@@ -46,6 +46,9 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+.tblu-root[data-tblu-material=solid] :is(.tblu-button, .tblu-icon-button, .tblu-input, .tblu-control, .tblu-search):not([data-tblu-variant=primary]):not([data-tblu-variant=danger]):not([data-tblu-variant=quiet]) {
+  background: var(--tblu-surface-elevated);
+}
 .tblu-root[data-tblu-material=solid] :is(.tblu-glass-base, [data-glass-popup][data-glass-off]) {
   background: var(--tblu-color-surface);
   -webkit-backdrop-filter: none;

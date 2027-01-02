@@ -21,7 +21,7 @@ body { margin: 0; overflow-x: clip; background: var(--tblu-bg); color: var(--tbl
 .studio-page__heading { display: grid; gap: var(--tblu-space-2); margin-bottom: var(--tblu-space-6); }
 .studio-page__heading h1, .studio-hero h1 { font-family: 'Cal Sans', Geist, system-ui, sans-serif; line-height: 1.08; font-weight: 520; letter-spacing: -.04em; font-size: clamp(36px, 5.5vw, 56px); overflow-wrap: anywhere; }
 .studio-page__heading p, .studio-hero p { color: var(--tblu-muted); max-width: 60ch; line-height: 1.6; }
-.studio-hero { display: grid; position: relative; overflow: clip; align-items: center; min-height: clamp(256px, 40vw, 400px); border-radius: 32px; background: var(--tblu-panel); border: 1px solid var(--tblu-line); isolation: isolate; margin-bottom: var(--tblu-space-6); }
+.studio-hero { display: grid; position: relative; overflow: clip; align-items: center; min-height: clamp(256px, 40vw, 400px); border-radius: 32px; background: var(--tblu-surface-base); border: 1px solid var(--tblu-border-default); box-shadow: var(--tblu-shadow-1); isolation: isolate; margin-bottom: var(--tblu-space-6); }
 .studio-hero__content { z-index: 1; border-radius: inherit; width: 100%; align-self: stretch; align-content: center; display: grid; justify-items: start; gap: var(--tblu-space-4); padding: clamp(24px, 4.5vw, 56px); }
 .studio-hero h1 { font-size: clamp(52px, 9vw, 104px); font-weight: 530; }
 .studio-hero__optics {
@@ -114,7 +114,7 @@ body { margin: 0; overflow-x: clip; background: var(--tblu-bg); color: var(--tbl
 .studio-materials { display: grid; grid-template-columns: minmax(280px, 3fr) minmax(0, 4fr); align-items: start; gap: var(--tblu-space-4); }
 .studio-panel { display: flex; flex-direction: column; align-items: start; gap: var(--tblu-space-4); width: 100%; min-width: 0; padding: clamp(16px, 2.5vw, 24px); border-radius: var(--tblu-radius); }
 .studio-panel[data-wide], .studio-wide, .studio-examples > [data-wide] { grid-column: 1 / -1; }
-.studio-panel > h2 { font-size: 16px; letter-spacing: -.02em; font-weight: 620; margin: 0; }
+.studio-panel > h2 { font-size: var(--tblu-text-lg); letter-spacing: var(--tblu-tracking-tight); font-weight: 620; margin: 0; text-wrap: balance; }
 .studio-panel > :where(.studio-row, .studio-stack, .tblu-interval, .studio-optic-preview) { width: 100%; }
 .studio-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tblu-space-3); min-width: 0; }
 .studio-stack > :where(button, [data-glass-host]) { justify-self: start; max-width: 100%; }

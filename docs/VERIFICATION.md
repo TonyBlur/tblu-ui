@@ -1,5 +1,15 @@
 # Verification notes
 
+## `0.6.0` unified design token foundation, 4-tier surface depth & WCAG AA contrast contract (`main`, 2027-01-02)
+
+- **Single Source of Truth across React (`src/styles.css`) & DOM (`src/dom/tokens.css`, `src/dom/theme.mjs`)**:
+  - Created canonical foundation manifest `src/tokens/foundation.mjs` unifying Light & Dark palettes across React and DOM (`--tblu-surface-canvas / sunken / base / elevated`, `--tblu-ink-primary / secondary / tertiary`, `--tblu-border-subtle / default / strong`, `--tblu-highlight-top`, `--tblu-shadow-1..3`, default accent `#3291ff`, semantic `--tblu-success / warning / danger` + `-soft` / `-border`, type scale `--tblu-text-xs..2xl` + tracking, and asymmetric motion duration tokens `--tblu-duration-press / exit / enter / modal`).
+  - Eliminated 14+ duplicated hardcoded semantic hex overrides across `src/styles.css`, `src/dom/patterns.css`, and `src/dom/primitives.css`; upgraded Solid and Frosted surfaces with layered key+ambient shadows, 1px top catchlights, sunken wells (`CodeBlock`, `EmptyState`, `Dropzone`, `Kbd`), and elevated interactive controls (`--tblu-surface-elevated`) inside Solid cards.
+- **Automated contract & WCAG 2.1 verification**:
+  - Added `test/design-tokens.test.mjs` verifying React/DOM source parity, built CSS token emission, and computed WCAG 2.1 relative luminance contrast ratios (`ink-primary >= 7.0:1 AAA`, `ink-secondary / ink-tertiary / success / warning / danger >= 4.5:1 AA` in both Light and Dark modes).
+  - `npm run check`, `npm run build:library`, `npm test` (169/169 passing), `npm run build`, and `npm pack --ignore-scripts` (`tblu-ui-0.6.0.tgz`, 123 files, SHA-256 `565818D05836DCCDE316CD2CEFF8F5A5ED4FAE66FD030DBD2820DCA25DB83833`).
+  - Live Chromium visual verification (`http://127.0.0.1:8791/`, `1280×860`, 0 console/page errors) across Dark Solid (`#/overview`, `#/feedback`), Light Solid (`#/content` `StatCard` & `CodeBlock`), Light Frosted (`#/workflow`), and Dark Liquid (`#/overview`).
+
 ## `0.5.4` liquid glass scroll reflection, lower-card proxy, static fixed-sidebar skip & IO hardening (`main`, 2026-12-30)
 
 - **Liquid glass scroll & DOM adapter improvements (addressing `tblu-bookmark` feedback)**:

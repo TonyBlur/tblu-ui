@@ -255,6 +255,20 @@ npm.cmd run build
 
 > 每次 `tblu-ui` 在 `main` 上有面向下游的更新时，都会实时同步追加到本节并产出新的锁定包（不覆盖已交付版本号）。自 `0.5.0` 起遵循标准 SemVer 2.0.0：正式 `1.0.0` 之前统一使用简洁的 `0.y.z`，不再使用 `-rc.xx` 后缀。
 
+### 2027-01-02 · `0.6.0` 统一设计令牌底座（React + DOM 单一真理源、四级表面深度、三档精度细边、语义色阶与 WCAG AA 对比度门禁，无 Breaking Change）
+
+- **核心升级（React + DOM 完全对齐，所有旧令牌别名 100% 向下兼容）**：
+  1. **双端单一真理源（`src/tokens/foundation.mjs`）**：彻底消除 React（`src/styles.css`）与 DOM（`src/dom/tokens.css`、`src/dom/theme.mjs`）之间原有的背景色相、面板亮度与默认强调色分裂；统一默认强调色为 `#3291ff`，并使 DOM 端 `--tblu-color-accent-ink` 在深浅双主题下均采用与 React 一致的自动明度派生（确保浅色文字对比度 ≥ 4.5:1）；
+  2. **四级表面深度 + 三档精度细边 + 分层物理投影**：
+     - 表面阶梯：`--tblu-surface-canvas` → `--tblu-surface-sunken`（凹槽/代码块/空状态/拖放区）→ `--tblu-surface-base`（卡片/面板）→ `--tblu-surface-elevated`（浮层/弹窗/实色模式下的交互按钮与输入框）；
+     - 边界与光感：`--tblu-border-subtle / default / strong` 三档透明细边、`--tblu-highlight-top`（1px 顶部微高光棱线）与 `--tblu-shadow-1 / 2 / 3`（接触阴影 + 漫反射阴影双层组合），显著提升磨砂与实色模式的实体层次质感；
+  3. **完整四态语义色阶与字阶/动效令牌**：新增 `--tblu-success / warning / danger` 及其 `-soft` / `-border` 派生令牌（清除 14+ 处组件硬编码色值）、`--tblu-text-xs..2xl` / `--tblu-tracking-tight/normal/wide` 字阶与 `--tblu-duration-press / exit / enter / modal` 非对称动效时长令牌；
+  4. **自动化契约与 WCAG 2.1 对比度门禁**：新增 `test/design-tokens.test.mjs`，机器级校验 React/DOM 双端核心令牌一致以及深浅主题下全部文字与语义色达到 WCAG 2.1 AA（≥ 4.5:1）/ AAA（≥ 7.0:1）标准。
+- **最新交付包信息（`0.6.0`）**：
+  - 文件路径：`D:\Documents\tblu-ui\tblu-ui-0.6.0.tgz`（`@tblu/ui@0.6.0`，`877.7 kB`，123 files）
+  - SHA-256：`565818D05836DCCDE316CD2CEFF8F5A5ED4FAE66FD030DBD2820DCA25DB83833`
+  - 已测范围：`npm run check`、`npm run build:library`、`npm test`（169/169，含 `test/design-tokens.test.mjs`）、`npm run build`、`npm pack --ignore-scripts`、Chromium 深浅双主题 × 实色/磨砂/液态三材质实机视觉验收（0 报错）。
+
 ### 2026-12-30 · `0.5.4` 回应 `tblu-bookmark` 液态玻璃四项机制反馈：滚动反射刷新、下层卡片边框代理、固定侧栏免重拍与视口防漏加载（React + DOM 双端生效，无 Breaking Change）
 
 - **逐项修复与机制说明**：
